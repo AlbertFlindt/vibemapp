@@ -38,6 +38,7 @@ How things work: `docs/SPEC.md`.
 The immediate ones. The milestones after them are in `ROADMAP.md`.
 1. Check the Voyager items under "Not verified" above.
 2. Publish on the AUR: an AUR account with an SSH key, then `packaging/arch/aur-publish.sh --push`.
+   Sign-up was closed on 2026-12-02 (spam and malware cleanup); Arch account support can create one.
 3. Ask for feedback (where and how: `ROADMAP.md`, 2.0).
 
 ## Decisions
