@@ -37,8 +37,8 @@ How things work: `docs/SPEC.md`.
 ## Next steps
 The immediate ones. The milestones after them are in `ROADMAP.md`.
 1. Check the Voyager items under "Not verified" above.
-2. Publish on the AUR: an AUR account with an SSH key, then `packaging/arch/aur-publish.sh --push`.
-   Sign-up was closed on 2026-12-02 (spam and malware cleanup); Arch account support can create one.
+2. Publish on the AUR: sign-up is closed with no request route, so an upload by an existing
+   maintainer via aur-general (`ROADMAP.md` 2.0), then `packaging/arch/aur-publish.sh --push`.
 3. Ask for feedback (where and how: `ROADMAP.md`, 2.0).
 
 ## Decisions
@@ -66,11 +66,11 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
   half spacing is a 0–100 % value, not a toggle.
 - **PKGBUILD builds the GitHub tag, not the working tree:** reproducible packages. Tag and push
   before `makepkg`; use `./run-dev.sh` for untagged work.
-- **Distribution, if any, is the AUR** (2026-10-18): no AppImage or Flatpak (GTK4 bundling; the sandbox
-  blocks hidraw, the Hyprland socket and `/proc` for Steam). `appstreamcli` is an optional lint in `check.sh`.
+- **Distribution is the AUR** (2026-10-18): no Flatpak (its sandbox blocks hidraw, the Hyprland socket and
+  `/proc` for Steam); AppImage to reconsider (`docs/desktops.md`). `appstreamcli` linting is optional.
 - **PKGBUILD in `packaging/arch/`:** `makepkg -c/-C` deletes `./src`, which at the repo root was our code.
 - **System Python, PyGObject and libadwaita:** nothing from pip, no Rust toolchain.
-- **Hyprland only as focus source:** it's the target desktop. `FocusWatcher` is pluggable.
+- **Hyprland first, then Plasma, then GNOME** (`ROADMAP.md`): `FocusWatcher` is the plug-in point.
 - **No flashing or EEPROM writes:** by design; the command allow-list enforces it.
 - **`uaccess` udev rules instead of ZSA's `plugdev` group:** no group membership needed.
 - **Restore layer 0 on exit:** otherwise the keyboard stays on the last app's layer.
