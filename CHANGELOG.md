@@ -3,6 +3,13 @@
 All notable changes to Vibemapp. Each version is a tag and a GitHub release; the version at the
 top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on every merge.
 
+## 1.10.1 (unreleased)
+
+### Changed
+- The Arch package is ready for the AUR. It no longer claims to replace the old
+  `keymappforlinux` package (it still conflicts with it), and installing it prints only the
+  replug and autostart hints, because pacman already reloads the udev rules.
+
 ## 1.10.0 (2026-11-13)
 
 ### Added

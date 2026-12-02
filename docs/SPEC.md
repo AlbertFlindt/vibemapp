@@ -411,5 +411,10 @@ temp dir, because opening a fixed-path schema at another path aborts GIO.
 - `meson.build` installs the package to `$datadir/vibemapp/`, the `vibemapp` launcher, desktop
   file, metainfo, icons, the compiled gschema and `/usr/lib/udev/rules.d/50-zsa.rules`.
 - `packaging/arch/PKGBUILD` builds the `v$pkgver` tag from GitHub:
-  `depends=(python python-gobject gtk4 libadwaita glib2)`, `makedepends=(meson git)`,
-  optdepends `hyprland` and `gtk4-layer-shell`. Its `check()` runs the test suite.
+  `depends=(python python-gobject python-cairo gtk4 libadwaita glib2)`, `makedepends=(meson git)`,
+  optdepends `hyprland` and `gtk4-layer-shell`. Its `check()` runs the test suite. The repo copy
+  has `sha256sums=('SKIP')` because CI only creates the tag after the release PR is merged.
+- `packaging/arch/aur-publish.sh` publishes it to the AUR: it clones
+  `ssh://aur@aur.archlinux.org/vibemapp.git` into `packaging/arch/aur/` (git-ignored), copies the
+  PKGBUILD and `vibemapp.install`, pins the tag's git checksum with `updpkgsums`, writes `.SRCINFO`,
+  runs `namcap` if installed and commits. It pushes only with `--push`. Only stable tags go to the AUR.

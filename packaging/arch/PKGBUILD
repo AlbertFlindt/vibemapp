@@ -13,9 +13,10 @@ makedepends=('meson' 'git')
 optdepends=('hyprland: Smart Layers focus tracking'
             'gtk4-layer-shell: on-screen layout overlay (required for it)')
 conflicts=('keymappforlinux')
-replaces=('keymappforlinux')
 install=vibemapp.install
-# Builds the tagged release from GitHub, not the local working tree.
+# Builds the tagged release from GitHub, not the local working tree. The tag only exists once CI
+# publishes the release, so the repo copy can't carry its checksum: aur-publish.sh pins it
+# (git source checksum) in the AUR copy.
 # (PKGBUILD lives in packaging/arch/ so makepkg -c/-C, which runs rm -rf ./src,
 # never touches the repo's own src/ directory.)
 source=("$pkgname::git+$url.git#tag=v$pkgver")
