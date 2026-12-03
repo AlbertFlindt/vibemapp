@@ -6,9 +6,8 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
 ## 1.10.1 (unreleased)
 
 ### Changed
-- The Arch package is ready for the AUR. It no longer claims to replace the old
-  `keymappforlinux` package (it still conflicts with it), and installing it prints only the
-  replug and autostart hints, because pacman already reloads the udev rules.
+- The Arch package no longer replaces the old `keymappforlinux` package; it still conflicts with
+  it. The replug and autostart hints show on install only, and pacman reloads the udev rules.
 
 ## 1.10.0 (2026-11-13)
 
