@@ -43,6 +43,8 @@ Then, on a release branch:
 5. After the merge, confirm it appeared (`mcp__github__get_release_by_tag`, or
    `gh release view vX.Y.Z`). If the workflow failed,
    rerun it from the Actions tab.
-6. Install: `cd packaging/arch && makepkg -si`, then replug the keyboard. The PKGBUILD builds
+6. AUR: `packaging/arch/aur-publish.sh` pins the tag's checksum in a clone of the AUR repo,
+   writes `.SRCINFO` and commits; check it, then rerun with `--push`.
+7. Install: `cd packaging/arch && makepkg -si`, then replug the keyboard. The PKGBUILD builds
    stable tags only; to use a pre-release day to day, quit the installed app and run
    `./run-dev.sh` on `main`.
