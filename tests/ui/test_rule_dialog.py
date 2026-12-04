@@ -37,6 +37,25 @@ class OnScreenKeysTests(unittest.TestCase):
                          (False, True, True))
         self.assertEqual((built.match, built.layer_index), (RuleMatch.STEAM_GAME, 1))
 
+    def test_hidden_without_layer_shell_and_values_kept(self) -> None:
+        from vibemapp.ui import overlay_page
+        from vibemapp.ui.rule_dialog import RuleDialog
+        layout = Layout("x", "X", (), (Layer(0, "Base", None, ()), Layer(1, "Game", None, ())))
+        rule = AppRule("", "All Steam Games", 1, match=RuleMatch.STEAM_GAME,
+                       show_held_modifiers=False, show_pointer=True)
+        original = overlay_page.layer_shell_available
+        try:
+            for available in (True, False):
+                overlay_page.layer_shell_available = lambda a=available: a
+                dialog = RuleDialog(layout=layout, running=[], existing=[rule],
+                                    on_done=lambda _r: None, rule=rule)
+                self.assertEqual(dialog.onscreen_group.get_visible(), available)
+                built = dialog.build_rule()
+                self.assertEqual((built.show_hold_actions, built.show_held_modifiers,
+                                  built.show_pointer), (True, False, True))
+        finally:
+            overlay_page.layer_shell_available = original
+
 
 @unittest.skipUnless(HAVE_DISPLAY, "needs a display")
 class PrefilledAppTests(unittest.TestCase):

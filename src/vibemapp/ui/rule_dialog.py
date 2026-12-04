@@ -19,6 +19,7 @@ from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
 
 from ..models import AppRule, Layout, RuleMatch, RunningApp  # noqa: E402
 from .apps import AppEntry, AppIndex  # noqa: E402
+from . import overlay_page  # noqa: E402
 from .i18n import _  # noqa: E402
 from .resources import ui_file  # noqa: E402
 from .rows import plain_text  # noqa: E402
@@ -134,6 +135,7 @@ class RuleDialog(Adw.Dialog):
     pattern_row: Adw.EntryRow = Gtk.Template.Child()
     pattern_hint: Gtk.Label = Gtk.Template.Child()
     remove_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    onscreen_group: Adw.PreferencesGroup = Gtk.Template.Child()
     hold_actions_row: Adw.SwitchRow = Gtk.Template.Child()
     held_modifiers_row: Adw.SwitchRow = Gtk.Template.Child()
     pointer_row: Adw.SwitchRow = Gtk.Template.Child()
@@ -157,6 +159,9 @@ class RuleDialog(Adw.Dialog):
         self._index = AppIndex.get()
 
         self.remove_group.set_visible(rule is not None and on_remove is not None)
+        # Nothing on screen without layer-shell (GNOME, or the package missing);
+        # the switches stay hidden and the rule keeps its values.
+        self.onscreen_group.set_visible(overlay_page.layer_shell_available())
         self.layer_row.set_model(Gtk.StringList.new(
             [layer_label(layer, layer.index) for layer in layout.layers]))
         self.kind_steam_any_row_icon.set_from_gicon(steam_client_icon())

@@ -17,6 +17,11 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
 
 ### Fixed
 - Keys, apps and layers whose names contain `<` or `&` no longer log GTK markup warnings.
+- Without an on-screen overlay (GNOME, or gtk4-layer-shell missing), the rule dialog no longer
+  offers On-Screen Activity switches that do nothing, and the Trackpad page keeps its live view
+  and explains only the on-screen part.
+- Icons no longer show as a red "missing" square with icon themes that lack them, such as
+  Breeze (Smart Layers, Overlay and Insights in the sidebar, the drag handle, Steam games).
 
 ### Changed
 - The Arch package is ready for the AUR. It no longer claims to replace the old

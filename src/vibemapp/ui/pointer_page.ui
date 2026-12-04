@@ -75,7 +75,59 @@
                       </object>
                     </child>
                     <child>
-                      <object class="AdwPreferencesGroup">
+                      <object class="AdwPreferencesGroup" id="unsupported_group">
+                        <property name="title" translatable="yes">On-Screen Activity</property>
+                        <property name="visible">False</property>
+                        <child>
+                          <object class="GtkOverlay" id="install_card">
+                            <property name="child">
+                              <object class="GtkBox">
+                                <style>
+                                  <class name="card"/>
+                                </style>
+                                <child>
+                                  <object class="GtkLabel" id="install_label">
+                                    <property name="hexpand">True</property>
+                                    <property name="xalign">0</property>
+                                    <property name="wrap">True</property>
+                                    <property name="wrap-mode">char</property>
+                                    <property name="margin-top">12</property>
+                                    <property name="margin-bottom">12</property>
+                                    <property name="margin-start">12</property>
+                                    <property name="margin-end">48</property>
+                                    <accessibility>
+                                      <property name="label" translatable="yes">Install command</property>
+                                    </accessibility>
+                                    <style>
+                                      <class name="monospace"/>
+                                    </style>
+                                  </object>
+                                </child>
+                              </object>
+                            </property>
+                            <child type="overlay">
+                              <object class="GtkButton">
+                                <property name="icon-name">edit-copy-symbolic</property>
+                                <property name="halign">end</property>
+                                <property name="valign">start</property>
+                                <property name="margin-top">6</property>
+                                <property name="margin-end">6</property>
+                                <property name="tooltip-text" translatable="yes">Copy</property>
+                                <signal name="clicked" handler="on_copy_install_clicked"/>
+                                <accessibility>
+                                  <property name="label" translatable="yes">Copy the install command</property>
+                                </accessibility>
+                                <style>
+                                  <class name="flat"/>
+                                </style>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup" id="onscreen_group">
                         <property name="title" translatable="yes">On-Screen Activity</property>
                         <child>
                           <object class="AdwSwitchRow" id="pill_row">
@@ -152,7 +204,7 @@
                       </object>
                     </child>
                     <child>
-                      <object class="AdwPreferencesGroup">
+                      <object class="AdwPreferencesGroup" id="overlay_group">
                         <property name="title" translatable="yes">Overlay</property>
                         <property name="description" translatable="yes">Position, monitor, size and opacity are set on the Overlay page. A layer the keyboard turns on when you touch the trackpad, such as a Mouse layer, is chosen there too.</property>
                         <child>
@@ -176,71 +228,6 @@
                     <property name="icon-name">input-touchpad-symbolic</property>
                     <property name="title" translatable="yes">No Trackpad or Trackball</property>
                     <property name="description" translatable="yes">This keyboard has no trackpad or trackball. A trackball shows up after it first moves.</property>
-                  </object>
-                </property>
-              </object>
-            </child>
-            <child>
-              <object class="GtkStackPage">
-                <property name="name">unavailable</property>
-                <property name="child">
-                  <object class="AdwStatusPage" id="unavailable_page">
-                    <property name="icon-name">video-display-symbolic</property>
-                    <property name="title" translatable="yes">Overlay Unavailable</property>
-                    <property name="description" translatable="yes">Showing pointer activity on screen needs the gtk4-layer-shell package, like the overlay. The rest of Vibemapp works without it.
-
-Install it, then restart Vibemapp.</property>
-                    <property name="child">
-                      <object class="AdwClamp">
-                        <property name="maximum-size">400</property>
-                        <property name="child">
-                          <object class="GtkOverlay">
-                            <property name="child">
-                              <object class="GtkBox">
-                                <style>
-                                  <class name="card"/>
-                                </style>
-                                <child>
-                                  <object class="GtkLabel" id="install_label">
-                                    <property name="hexpand">True</property>
-                                    <property name="xalign">0</property>
-                                    <property name="wrap">True</property>
-                                    <property name="wrap-mode">char</property>
-                                    <property name="margin-top">12</property>
-                                    <property name="margin-bottom">12</property>
-                                    <property name="margin-start">12</property>
-                                    <property name="margin-end">48</property>
-                                    <accessibility>
-                                      <property name="label" translatable="yes">Install command</property>
-                                    </accessibility>
-                                    <style>
-                                      <class name="monospace"/>
-                                    </style>
-                                  </object>
-                                </child>
-                              </object>
-                            </property>
-                            <child type="overlay">
-                              <object class="GtkButton">
-                                <property name="icon-name">edit-copy-symbolic</property>
-                                <property name="halign">end</property>
-                                <property name="valign">start</property>
-                                <property name="margin-top">6</property>
-                                <property name="margin-end">6</property>
-                                <property name="tooltip-text" translatable="yes">Copy</property>
-                                <signal name="clicked" handler="on_copy_install_clicked"/>
-                                <accessibility>
-                                  <property name="label" translatable="yes">Copy the install command</property>
-                                </accessibility>
-                                <style>
-                                  <class name="flat"/>
-                                </style>
-                              </object>
-                            </child>
-                          </object>
-                        </property>
-                      </object>
-                    </property>
                   </object>
                 </property>
               </object>

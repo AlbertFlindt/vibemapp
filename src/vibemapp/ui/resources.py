@@ -61,7 +61,10 @@ def load_css() -> None:
     provider.load_from_path(ui_file("style.css"))
     Gtk.StyleContext.add_provider_for_display(
         display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    theme = Gtk.IconTheme.get_for_display(display)
+    # Adwaita icons that themes such as Breeze lack (README.md there).
+    theme.add_search_path(str(Path(__file__).resolve().parent / "icons"))
     data = source_data_dir()
     if data is not None:
-        Gtk.IconTheme.get_for_display(display).add_search_path(str(data / "icons"))
+        theme.add_search_path(str(data / "icons"))
     _css_loaded = True

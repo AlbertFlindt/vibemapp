@@ -68,7 +68,10 @@ class PointerPage(Adw.Bin):
     window_title: Adw.WindowTitle = Gtk.Template.Child()
     stack: Gtk.Stack = Gtk.Template.Child()
     install_label: Gtk.Label = Gtk.Template.Child()
-    unavailable_page: Adw.StatusPage = Gtk.Template.Child()
+    unsupported_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    install_card: Gtk.Widget = Gtk.Template.Child()
+    onscreen_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    overlay_group: Adw.PreferencesGroup = Gtk.Template.Child()
     live_view: PointerView = Gtk.Template.Child()
     live_caption: Gtk.Stack = Gtk.Template.Child()
     live_label: Gtk.Label = Gtk.Template.Child()
@@ -91,22 +94,28 @@ class PointerPage(Adw.Bin):
         self._syncing = False
         self._layer_shell = True
         self.install_label.set_label(INSTALL_COMMAND)
-        self._install_description = self.unavailable_page.get_description()
-        self._install_title = self.unavailable_page.get_title()
-        self.set_desktop(desktop.current_desktop())
+        self._desktop = desktop.current_desktop()
         self.connect("map", lambda *_a: self._sync_tracking())
         self.connect("unmap", lambda *_a: self._sync_tracking())
 
     def set_desktop(self, desktop_name: str) -> None:
-        """On GNOME there's no layer-shell at all: explain instead of the install hint."""
-        reason = (_("Showing pointer activity on screen isn't supported on GNOME yet. "
-                    "The rest of Vibemapp works.")
-                  if desktop_name == desktop.GNOME else None)
-        self.unavailable_page.set_description(reason or self._install_description)
-        self.unavailable_page.set_title(_("Not Supported on GNOME Yet")
-                                        if desktop_name == desktop.GNOME
-                                        else self._install_title)
-        self.unavailable_page.get_child().set_visible(reason is None)
+        self._desktop = desktop_name
+        self._sync_layer_shell()
+
+    def _sync_layer_shell(self) -> None:
+        """The live view needs nothing; on-screen activity needs layer-shell.
+        Without it, one group says why (GNOME: not supported yet; elsewhere:
+        install gtk4-layer-shell, with the command)."""
+        on_gnome = self._desktop == desktop.GNOME
+        self.onscreen_group.set_visible(self._layer_shell)
+        self.overlay_group.set_visible(self._layer_shell)
+        self.unsupported_group.set_visible(not self._layer_shell)
+        self.unsupported_group.set_description(
+            _("Showing pointer activity on screen isn't supported on GNOME yet.")
+            if on_gnome else
+            _("Showing pointer activity on screen needs the gtk4-layer-shell package, like "
+              "the overlay. Install it, then restart Vibemapp."))
+        self.install_card.set_visible(not on_gnome)
 
     def setup(self, service: KeyboardService, settings: Gio.Settings,
               add_toast: Callable[[Adw.Toast], None]) -> None:
@@ -114,6 +123,7 @@ class PointerPage(Adw.Bin):
         self.settings = settings
         self._add_toast = add_toast
         self._layer_shell = layer_shell_available()
+        self._sync_layer_shell()
         connect = self._handlers.append
         for key in (PILL_KEY, ACTIONS_KEY, OVERLAY_KEY, *SPIN_KEYS):
             connect((settings, settings.connect(f"changed::{key}", lambda *_a: self._sync())))
@@ -147,10 +157,7 @@ class PointerPage(Adw.Bin):
         self.window_title.set_title(device_title(kind))
         self.live_view.set_kind(kind)
         self.live_label.set_label(idle_hint(kind))
-        if not self._layer_shell:
-            self.stack.set_visible_child_name("unavailable")
-        else:
-            self.stack.set_visible_child_name("settings" if kind is not None else "none")
+        self.stack.set_visible_child_name("settings" if kind is not None else "none")
         self._sync_side()
         self._sync_tracking()
 

@@ -318,7 +318,7 @@
                       </object>
                     </child>
                     <child>
-                      <object class="AdwPreferencesGroup">
+                      <object class="AdwPreferencesGroup" id="onscreen_group">
                         <property name="title" translatable="yes">On-Screen Activity</property>
                         <property name="description" translatable="yes">While a matching window is focused. Needs Show Hold Actions or Show Held Modifiers on the Overlay page, or Show Pointer Activity on the Trackpad page.</property>
                         <child>
