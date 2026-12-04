@@ -51,7 +51,7 @@ def unavailable_description(desktop_name: str) -> str | None:
     gtk4-layer-shell (the page's own text)."""
     if desktop_name == desktop.GNOME:
         return _("GNOME doesn't let apps draw on top of other windows, so the overlay and "
-                 "the on-screen keys aren't available. The rest of Vibemapp works.")
+                 "other on-screen activity aren't available. The rest of Vibemapp works.")
     return None
 
 

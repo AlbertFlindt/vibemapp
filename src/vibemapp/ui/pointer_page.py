@@ -18,10 +18,12 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
+from .. import desktop  # noqa: E402
 from ..models import PointerAction, PointerActivity  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
 from .i18n import _  # noqa: E402
-from .overlay_page import INSTALL_COMMAND, layer_shell_available  # noqa: E402
+from .overlay_page import (INSTALL_COMMAND, layer_shell_available,  # noqa: E402
+                           unavailable_description)
 from .pointer_activity import (ACTIONS, device_title, idle_hint,  # noqa: E402
                                live_label, want_pointer)
 from .pointer_view import PointerView  # noqa: E402,F401  (used by the template)
@@ -67,6 +69,7 @@ class PointerPage(Adw.Bin):
     window_title: Adw.WindowTitle = Gtk.Template.Child()
     stack: Gtk.Stack = Gtk.Template.Child()
     install_label: Gtk.Label = Gtk.Template.Child()
+    unavailable_page: Adw.StatusPage = Gtk.Template.Child()
     live_view: PointerView = Gtk.Template.Child()
     live_caption: Gtk.Stack = Gtk.Template.Child()
     live_label: Gtk.Label = Gtk.Template.Child()
@@ -89,8 +92,16 @@ class PointerPage(Adw.Bin):
         self._syncing = False
         self._layer_shell = True
         self.install_label.set_label(INSTALL_COMMAND)
+        self._install_description = self.unavailable_page.get_description()
+        self.set_desktop(desktop.current_desktop())
         self.connect("map", lambda *_a: self._sync_tracking())
         self.connect("unmap", lambda *_a: self._sync_tracking())
+
+    def set_desktop(self, desktop_name: str) -> None:
+        """On GNOME there's no layer-shell at all: explain instead of the install hint."""
+        reason = unavailable_description(desktop_name)
+        self.unavailable_page.set_description(reason or self._install_description)
+        self.unavailable_page.get_child().set_visible(reason is None)
 
     def setup(self, service: KeyboardService, settings: Gio.Settings,
               add_toast: Callable[[Adw.Toast], None]) -> None:
