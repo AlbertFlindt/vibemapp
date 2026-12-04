@@ -25,6 +25,7 @@ from .hold_actions import (hold_action_subtitle, key_id, layout_hold_actions,  #
 from .i18n import _  # noqa: E402
 from .pointer_activity import device_title  # noqa: E402
 from .resources import ui_file  # noqa: E402
+from .rows import plain_text  # noqa: E402
 from .rules_model import layer_label  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -377,8 +378,8 @@ class OverlayPage(Adw.Bin):
             return
         for action in actions:
             key = key_id(action.layer, action.index)
-            row = Adw.SwitchRow(title=action.combo, use_markup=False,
-                                subtitle=hold_action_subtitle(action, layout))
+            row = plain_text(Adw.SwitchRow(), action.combo,
+                             hold_action_subtitle(action, layout))
             row.connect("notify::active", self._on_hold_key_active, key)
             self.hold_keys_row.add_row(row)
             self._hold_children.append(row)
@@ -397,7 +398,7 @@ class OverlayPage(Adw.Bin):
             self.layers_list.append(empty)
             return
         for layer in layout.layers:
-            row = Adw.SwitchRow(title=layer_label(layer, layer.index), use_markup=False)
+            row = plain_text(Adw.SwitchRow(), layer_label(layer, layer.index))
             if layer.index == 0:
                 row.set_subtitle(_("Shows the overlay whenever no other layer is active"))
             row.connect("notify::active", self._on_layer_active, layer.index)

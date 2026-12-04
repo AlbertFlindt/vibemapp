@@ -11,6 +11,9 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
   and the overlay's follow-the-focused-monitor all work there. Preferences gain **Start at
   Login** outside Hyprland, and the Overlay page says where to add its shortcut on Plasma.
 
+### Fixed
+- Keys, apps and layers whose names contain `<` or `&` no longer log GTK markup warnings.
+
 ### Changed
 - The Arch package is ready for the AUR. It no longer claims to replace the old
   `keymappforlinux` package (it still conflicts with it), and installing it prints only the

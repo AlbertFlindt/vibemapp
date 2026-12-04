@@ -21,6 +21,7 @@ from ..models import AppRule, Layout, RuleMatch, RunningApp  # noqa: E402
 from .apps import AppEntry, AppIndex  # noqa: E402
 from .i18n import _  # noqa: E402
 from .resources import ui_file  # noqa: E402
+from .rows import plain_text  # noqa: E402
 from .rules_model import (classes_matching, is_own_app_class, layer_label,  # noqa: E402
                           validate_pattern)
 
@@ -76,8 +77,8 @@ class AppRow(Adw.ActionRow):
     __gtype_name__ = "KmlAppRow"
 
     def __init__(self, entry: AppEntry, *, subtitle: str, has_rule: bool) -> None:
-        super().__init__(activatable=True, use_markup=False, title=entry.name,
-                         subtitle=subtitle, subtitle_lines=1)
+        super().__init__(activatable=True, subtitle_lines=1)
+        plain_text(self, entry.name, subtitle)
         self.entry = entry
         self.search_text = " ".join((entry.name, entry.app_class, entry.keywords,
                                      subtitle)).casefold()

@@ -17,6 +17,7 @@ from . import autostart  # noqa: E402
 from .i18n import _  # noqa: E402
 from .overlay_page import toggle_layer  # noqa: E402
 from .resources import ui_file  # noqa: E402
+from .rows import plain_text  # noqa: E402
 from .rules_model import layer_label  # noqa: E402
 
 AUTOSTART_SNIPPET = """hl.on("hyprland.start", function ()
@@ -140,7 +141,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
             self._add_silent_row(hint)
             return
         for layer in layout.layers:
-            row = Adw.SwitchRow(title=layer_label(layer, layer.index), use_markup=False)
+            row = plain_text(Adw.SwitchRow(), layer_label(layer, layer.index))
             row.connect("notify::active", self._on_silent_layer_active, layer.index)
             self._add_silent_row(row)
             self._layer_rows[layer.index] = row
