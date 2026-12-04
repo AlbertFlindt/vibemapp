@@ -31,6 +31,9 @@ Moonlander, ErgoDox EZ, Planck EZ) running Oryx firmware.
   **Layout**, **Smart Layers**, **Heatmap**, **Overlay**, **Insights** and **Trackpad** (Ctrl+1–6;
   4.3.3). The window always opens on Layout. The header has a device menu and the primary menu (Preferences, Keyboard
   Shortcuts, About). Errors show as `Adw.Toast`s.
+- Icons are Adwaita names. `ui/icons/` holds copies of the ones other themes (Breeze) lack, on
+  the icon search path as a hicolor fallback; the user's theme still wins. Add a copy there when
+  using an Adwaita-only icon.
 - App lifecycle, tray and actions live in `main.py`. Settings are GSettings
   (`io.github.albertflindt.Vibemapp`, fixed path).
 - Dev runs (`./run-dev.sh`, `VIBEMAPP_DEVEL=1`) use app ID `io.github.albertflindt.Vibemapp.Devel`
@@ -155,8 +158,9 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
   `org.gnome.Shell.Extensions` (`ui/gnome_extension.py`, live via `ExtensionStateChanged`): not
   found → log out and back in; disabled → an **Enable** button (`EnableExtension`); error/out of
   date → couldn't start; enabled without events → isn't responding.
-- **No overlay on GNOME** (Mutter has no layer-shell): the Overlay and Trackpad pages and
-  `--toggle-overlay` say it isn't supported on GNOME yet, instead of the install hint. With no tray host, Preferences names the
+- **No overlay on GNOME** (Mutter has no layer-shell): the Overlay page, the Trackpad page's
+  on-screen settings and `--toggle-overlay` say it isn't supported on GNOME yet, instead of the
+  install hint. With no tray host, Preferences names the
   AppIndicator extension.
 - `tests/backend/gnome_nested.py` runs the extension in `gnome-shell --headless` on a private bus
   (GSettings in memory, own XDG dirs) with a test-only helper extension that leaves the overview
@@ -224,7 +228,8 @@ exists but can't be opened.
   `show_held_modifiers` and `show_pointer` (missing = true). While the focused window matches an
   enabled rule with one off, that pill (4.3.1–4.3.3) doesn't show, e.g. no Ctrl in games via All
   Steam Games. Checked at key press (pointer report) from the focused window, also while Smart
-  Layers itself is paused. Switches in the rule dialog's On-Screen Activity group.
+  Layers itself is paused. Switches in the rule dialog's On-Screen Activity group, hidden
+  without gtk4-layer-shell (the rule keeps its values).
 - First enabled matching rule wins; no match → fallback layer (`None` = don't change, the
   default). Set-layer is only sent when the target differs from the keyboard's layer; focus
   flips are debounced ~50 ms.
@@ -384,7 +389,9 @@ The keyboard's trackpad or trackball (3.5), drawn live on the hold pill's surfac
   `PointerView` and a one-line, ellipsized caption whose height never changes: a homogeneous stack
   with a hidden probe holding the arrows, which come from a taller fallback font), On-Screen
   Activity (switch, Show For expander, Stay Visible, Fade Duration), Overlay (`overlay-pointer`; its
-  subtitle names the half from `Layout.navigators`). "Overlay Unavailable" without gtk4-layer-shell. A Smart
+  subtitle names the half from `Layout.navigators`). Without gtk4-layer-shell the live view stays;
+  On-Screen Activity and Overlay are replaced by one group saying why (GNOME: not supported yet;
+  elsewhere: the install command with a copy button). A Smart
   Layers rule can turn the pill off (4.2).
 
 ### 4.4 Heatmap

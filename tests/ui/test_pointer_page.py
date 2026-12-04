@@ -154,25 +154,30 @@ class PageTests(unittest.TestCase):
             with self.subTest(width=width):
                 self.assertEqual(len(set(heights.values())), 1, heights)
 
-    def test_unavailable_without_layer_shell(self) -> None:
+    def test_without_layer_shell_only_the_live_view(self) -> None:
         self.mod.layer_shell_available = lambda: False
         page = self.mod.PointerPage()
+        page.set_desktop("hyprland")
         service = FakeService()
         service.kind = PointerKind.TRACKPAD
         page.setup(service, MemorySettings(), lambda _t: None)
-        self.assertEqual(page.stack.get_visible_child_name(), "unavailable")
+        self.assertEqual(page.stack.get_visible_child_name(), "settings")
+        self.assertTrue(page.live_view.get_visible())
+        self.assertFalse(page.onscreen_group.get_visible())
+        self.assertFalse(page.overlay_group.get_visible())
+        self.assertTrue(page.unsupported_group.get_visible())
+        self.assertIn("gtk4-layer-shell", page.unsupported_group.get_description())
+        self.assertTrue(page.install_card.get_visible())
+        page.set_desktop("gnome")
+        self.assertIn("GNOME", page.unsupported_group.get_description())
+        self.assertFalse(page.install_card.get_visible())
         page.teardown()
 
-    def test_gnome_explains_instead_of_install(self) -> None:
-        page = self.mod.PointerPage()
-        page.set_desktop("gnome")
-        self.assertEqual(page.unavailable_page.get_title(), "Not Supported on GNOME Yet")
-        self.assertIn("GNOME", page.unavailable_page.get_description())
-        self.assertFalse(page.unavailable_page.get_child().get_visible())
-        page.set_desktop("hyprland")
-        self.assertEqual(page.unavailable_page.get_title(), "Overlay Unavailable")
-        self.assertIn("gtk4-layer-shell", page.unavailable_page.get_description())
-        self.assertTrue(page.unavailable_page.get_child().get_visible())
+    def test_with_layer_shell_no_explanation(self) -> None:
+        self.page.set_desktop("gnome")
+        self.assertTrue(self.page.onscreen_group.get_visible())
+        self.assertTrue(self.page.overlay_group.get_visible())
+        self.assertFalse(self.page.unsupported_group.get_visible())
 
 
 @unittest.skipUnless(HAVE_DISPLAY, "needs a display")
