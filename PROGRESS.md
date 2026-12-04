@@ -15,13 +15,14 @@ How things work: `docs/SPEC.md`.
   both monitors, half spacing, SUPER+O `--toggle-overlay` bind with the installed package.
 - Heatmap per key, per app and Insights recording. Steam game focus with a real game.
 - Tray (Noctalia), migration from `keymappforlinux`, dev app ID. Moonlander geometry and key order.
+- Plasma 6.8 with a Moonlander (2026-12-04): KWin focus source, app rule → layer 1 and the
+  fallback back to 0 on focus changes.
 - Trackpad and trackball (1.10): Navigator input, side and kind, the page, pill and overlay pad.
 
 **Not verified:**
 - ErgoDox EZ and Planck EZ: geometry and key order come from QMK data; thumb-key angles are
   estimates.
-- Plasma (2026-12-04): the KWin script works on Plasma 6.8 (live and `kwin_nested.py`); not yet
-  layer switching on a board, Steam games, Start at Login, overlay monitor follow, or Plasma 5.
+- Plasma: Steam games, Start at Login, overlay monitor follow, and Plasma 5.
 - Overlay with fractional monitor scaling, and the overlay on a Planck (no halves).
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
@@ -32,7 +33,7 @@ How things work: `docs/SPEC.md`.
 
 ## Next steps
 The immediate ones. The milestones after them are in `ROADMAP.md`.
-1. Test Smart Layers on Plasma with the Moonlander (see "Not verified").
+1. Check the Plasma items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
 3. Smart Layers on GNOME (`ROADMAP.md`, 2.0).
 
