@@ -11,6 +11,8 @@ license=('GPL-3.0-or-later')
 depends=('python' 'python-gobject' 'python-cairo' 'gtk4' 'libadwaita' 'glib2')
 makedepends=('meson' 'git')
 optdepends=('hyprland: Smart Layers focus tracking'
+            'kwin: Smart Layers on KDE Plasma (a KWin script Vibemapp loads itself)'
+            'gnome-shell: Smart Layers on GNOME (with the bundled Shell extension)'
             'gtk4-layer-shell: on-screen layout overlay (required for it)')
 conflicts=('keymappforlinux')
 install=vibemapp.install

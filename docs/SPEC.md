@@ -10,13 +10,14 @@ Moonlander, ErgoDox EZ, Planck EZ) running Oryx firmware.
 - **In scope:** live layout view, Smart Layers (per-app layer switching), layout overlay,
   opt-in heatmap, tray icon, device handling, Arch packaging.
 - **Out of scope:** firmware flashing, EEPROM writes, layout editing, Keymapp's gRPC API,
-  focus sources other than Hyprland and KWin (GNOME is planned).
+  focus sources other than Hyprland, KWin and GNOME Shell.
 
 ## 2. Architecture
 
 ```
  Hyprland .socket2.sock ──► HyprlandFocusWatcher ─┐
- KWin script ─D-Bus─────► KWinFocusWatcher ─────┴─focus/monitor──► SmartLayersEngine ──set-layer──► OryxConnection ──► /dev/hidrawN
+ KWin script ─D-Bus─────► KWinFocusWatcher ─────┤
+ GNOME Shell extension ─► GnomeFocusWatcher ────┴─focus/monitor──► SmartLayersEngine ──set-layer──► OryxConnection ──► /dev/hidrawN
                                                                        ▲ rules (JSON per layout)          │ LAYER/KEYDOWN/KEYUP events
  sysfs / hidraw hotplug ──► DeviceMonitor ──────────────────────────┐   │                                  ▼
  Oryx GraphQL / cache ──► LayoutRepository ──────────────────────► ZsaKeyboardService (KeyboardService) ──signals──► UI, tray, overlay
@@ -112,7 +113,7 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
 - Hyprland config is Lua (`hl.on`, `hl.exec_cmd`, `hl.bind`, `hl.dsp.exec_cmd`).
 - **Which source** (`focus.create_focus_watcher`, `desktop.current_desktop`): Hyprland when an
   instance socket or `HYPRLAND_INSTANCE_SIGNATURE` exists, else KWin when `XDG_CURRENT_DESKTOP`
-  has `KDE` (or `KDE_FULL_SESSION=true`), else Hyprland when `$XDG_RUNTIME_DIR/hypr` exists (it
+  has `KDE` (or `KDE_FULL_SESSION=true`), else GNOME Shell when it has `GNOME`, else Hyprland when `$XDG_RUNTIME_DIR/hypr` exists (it
   reconnects once Hyprland starts), else none.
 
 ### 3.4.1 Focus source (KDE Plasma / KWin)
@@ -122,9 +123,11 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
   `start`). Plugin `vibemapp-focus`, or `vibemapp-focus-devel` for the dev app ID, so both can run.
 - The script calls `Event(s json)` on our **unique** bus name at
   `/io/github/albertflindt/Vibemapp/KWinFocus` (`io.github.albertflindt.Vibemapp.KWinFocus`) with
-  `callDBus`. Events: `focus` (`class`, `title`, `pid`, `output`; on `windowActivated` and once at
-  start), `title` (`captionChanged` of the active window), `output` (it moved monitor) and
-  `windows` (normal windows, topmost first, on add/remove; `list_running_apps` returns these).
+  `callDBus`. The JSON events and the state they build are shared with GNOME
+  (`focus/events.py`, `EventFocusWatcher`): `focus` (`class`, `title`, `pid`, `output`; on
+  `windowActivated` and once at start), `title` (the active window's caption), `output` (it moved
+  monitor), `windows` (normal windows, topmost first, on add/remove; `list_running_apps` returns
+  these) and `bye` (unavailable).
 - The class is KWin's `resourceClass`: the Wayland app ID, as on Hyprland. For X11 windows KWin
   lower-cases `WM_CLASS`, so an X11 app rule made on Hyprland with capitals won't match there.
 - Calls not sent by `org.kde.KWin`'s current name holder are refused. Available from the script's
@@ -133,6 +136,32 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
 - Plain ES5 with Plasma 5 fallbacks (`clientActivated`, `activeClient`, `screen`); only Plasma 6
   is tested. `tests/backend/kwin_nested.py` runs it in a headless `kwin_wayland --virtual` on a
   private bus with two GTK windows (manual, not in `check.sh`).
+
+### 3.4.2 Focus source (GNOME Shell extension)
+- Mutter tells clients nothing about other windows, so `data/gnome-shell/vibemapp@albertflindt.github.io`
+  (ESM, GNOME 45+; only 51 is tested) runs inside GNOME Shell. meson installs it to
+  `/usr/share/gnome-shell/extensions/`; GNOME Shell on Wayland only finds new extensions at login.
+- It exports `/io/github/albertflindt/Vibemapp/Shell` (`io.github.albertflindt.Vibemapp.Shell`:
+  `Hello()`, signal `Event(s json)`, `ApiVersion` = 1) on GNOME Shell's own connection and emits
+  `events.py` events: `focus` on `notify::focus-window` (class `get_wm_class()`, X11 classes as
+  is; `output` always `""`), `title` on the focused window's `notify::title`, `windows` (`get_tab_list`,
+  most recent first, deferred to idle after focus, create and unmanage) and `bye` in `disable()`
+  (also on screen lock).
+- `backend/focus/gnome.py` subscribes to `Event` from `org.gnome.Shell` (signals from another
+  sender are dropped) and calls `Hello()` whenever `org.gnome.Shell` appears, which re-sends the
+  state. Without the extension `Hello` fails and the source stays unavailable; enabling it later
+  sends the state by itself.
+- **UI:** on GNOME the Smart Layers banner follows the extension's state from
+  `org.gnome.Shell.Extensions` (`ui/gnome_extension.py`, live via `ExtensionStateChanged`): not
+  found → log out and back in; disabled → an **Enable** button (`EnableExtension`); error/out of
+  date → couldn't start; enabled without events → isn't responding.
+- **No overlay on GNOME** (Mutter has no layer-shell): the Overlay page says so instead of the
+  install hint, as does `--toggle-overlay`. With no tray host, Preferences names the
+  AppIndicator extension.
+- `tests/backend/gnome_nested.py` runs the extension in `gnome-shell --headless` on a private bus
+  (GSettings in memory, own XDG dirs) with a test-only helper extension that leaves the overview
+  and activates windows (manual, not in `check.sh`). From source, install the extension with
+  `gnome-extensions install`, or symlink it into `~/.local/share/gnome-shell/extensions/`.
 
 ### 3.5 Pointing device (Navigator)
 `backend/pointer.py` (pure logic), read by `zsa_service.py`; contract: `PointerKind`,
@@ -225,7 +254,7 @@ exists but can't be opened.
   redistributables are filtered out.
 - **UI:** master `Adw.SwitchRow`, focus status row ("Focused: kitty → Layer 1", Steam game
   names), rules list (layer combo, enable switch, remove), fallback combo, `Adw.Banner` when
-  no focus source is found ("requires Hyprland or KDE Plasma"). Clicking the focus status row (when rules are editable) opens the
+  no focus source is found (text per desktop, `smart_layers_page.banner_text`; GNOME in 3.4.2). Clicking the focus status row (when rules are editable) opens the
   window's rule (`rules_model.rule_for_window`: the winning rule, else a disabled app rule for
   that exact class) or Add Rule on the details step prefilled with the window's class (a Steam
   game keeps its name and icon; Back leads to the rule kinds, e.g. All Steam Games). Add Rule offers **App** (running or installed apps), **All Steam
@@ -238,7 +267,7 @@ A see-through, click-through drawing of the active layer with live key presses. 
 docstring for sizing and half-spacing rules), `ui/overlay_page.py`/`.ui`.
 - **Requires `gtk4-layer-shell`** (optional package, no fallback window). `vibemapp/_preload.py`
   loads the library before any Gtk import. Without it the page shows "Overlay Unavailable"
-  with the install command, the tray item is hidden and `--toggle-overlay` prints a hint.
+  with the install command (on GNOME, which has no layer-shell, why instead), the tray item is hidden and `--toggle-overlay` prints a hint.
 - Surfaces: plain `Gtk.Window`s not attached to the application, layer OVERLAY (above
   fullscreen windows), keyboard mode NONE, namespace `vibemapp-overlay`, exclusive zone -1,
   empty input region. One surface for a joined board, two when the halves are spaced apart.

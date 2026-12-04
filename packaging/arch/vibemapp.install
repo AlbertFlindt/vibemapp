@@ -5,4 +5,6 @@ post_install() {
   echo '>>     hl.on("hyprland.start", function ()'
   echo '>>       hl.exec_cmd("vibemapp --background")'
   echo '>>     end)'
+  echo ">> On GNOME, log out and back in, then enable the Vibemapp extension"
+  echo ">> (Smart Layers shows an Enable button). On KDE Plasma nothing else is needed."
 }

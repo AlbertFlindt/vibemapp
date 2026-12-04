@@ -16,8 +16,8 @@ from gi.repository import Gio, GLib
 from tests.tray.test_tray import new_connection, spin
 from vibemapp.backend.focus import (HyprlandFocusWatcher, KWinFocusWatcher, NullFocusWatcher,
                                     create_focus_watcher)
-from vibemapp.backend.focus.kwin import (KWIN_IFACE, KWIN_PATH, parse_event, plugin_name,
-                                         render_script)
+from vibemapp.backend.focus.events import parse_event
+from vibemapp.backend.focus.kwin import KWIN_IFACE, KWIN_PATH, plugin_name, render_script
 from vibemapp.models import RunningApp
 
 SCRIPTING_XML = """
@@ -89,7 +89,7 @@ class FactoryTests(unittest.TestCase):
 
     def test_other_desktop(self) -> None:
         self.assertIsInstance(create_focus_watcher(self.runtime, environ={
-            "XDG_CURRENT_DESKTOP": "GNOME"}), NullFocusWatcher)
+            "XDG_CURRENT_DESKTOP": "XFCE"}), NullFocusWatcher)
 
 
 class FakeKWin:

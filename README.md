@@ -29,7 +29,7 @@
 | Feature | What it does |
 |---|---|
 | **Live Layout** | Your Oryx layout, the active layer and the keys you press, live. |
-| **Smart Layers** | Switches the keyboard's layer when the focused app changes (Hyprland, KDE Plasma). |
+| **Smart Layers** | Switches the keyboard's layer when the focused app changes (Hyprland, KDE Plasma, GNOME). |
 | **Overlay** | A see-through, click-through view of the layer you're on. |
 | **Trackpad and Trackball** | Shows what your ZSA Navigator does: fingers, scrolls, taps and clicks, live. |
 | **Heatmap and Insights** | Opt-in key-press counts and finger load. Counts only, never what you type. |
@@ -47,8 +47,9 @@ Transparent keys show the key they fall through to. Hover a key for details.
 ### Smart Layers
 
 Switches your keyboard's layer when the focused app changes. Rules can match one app, a
-window-class regex or all Steam games, with a fallback layer for everything else. Works on Hyprland and KDE Plasma 6 (through a
-small KWin script Vibemapp loads by itself).
+window-class regex or all Steam games, with a fallback layer for everything else. Works on Hyprland, KDE Plasma 6 (through a
+small KWin script Vibemapp loads by itself) and GNOME 45+ (through the bundled GNOME Shell
+extension: log out and back in after installing, then press Enable on the Smart Layers page).
 
 ![Smart Layers rules for Firefox, kitty, Blender and all Steam games](data/screenshots/smart-layers.png)
 
@@ -78,7 +79,8 @@ layer. It never takes focus, and it follows the focused monitor or stays on a fi
 
 Needs `gtk4-layer-shell`: the overlay is a layer-shell surface (namespace `vibemapp-overlay`)
 that sits above fullscreen windows and panels. Without the package the overlay is off, its
-page says what to install, and the rest of Vibemapp works as usual.
+page says what to install, and the rest of Vibemapp works as usual. GNOME doesn't support
+layer-shell, so there's no overlay on GNOME.
 
 ### Trackpad and Trackball
 
@@ -143,7 +145,7 @@ makepkg -si
 
 Unplug and replug the keyboard afterwards so the udev rules give you access to it.
 
-On KDE Plasma, turn on Preferences › Start at Login. To start Vibemapp in the tray when
+On KDE Plasma and GNOME, turn on Preferences › Start at Login. To start Vibemapp in the tray when
 Hyprland starts, add this to `~/.config/hypr/autostart.lua`:
 
 ```lua

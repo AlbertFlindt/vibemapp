@@ -120,8 +120,11 @@ class Application(Adw.Application):
             # Runs in the primary instance; never opens the window. The hint
             # goes to the stderr of the process that was started.
             if self.overlay is None or not self.overlay.available:
-                command_line.printerr_literal(
-                    _("The overlay needs the gtk4-layer-shell package") + "\n")
+                from . import desktop
+                from .ui.overlay_page import unavailable_description
+                hint = (unavailable_description(desktop.current_desktop())
+                        or _("The overlay needs the gtk4-layer-shell package"))
+                command_line.printerr_literal(hint + "\n")
                 return 1
             self.activate_action("toggle-overlay", None)
             return 0

@@ -10,8 +10,10 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
+from .. import desktop  # noqa: E402
 from ..models import AppRule, FocusedWindow, Layout  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
+from . import gnome_extension as gx  # noqa: E402
 from . import rules_model as rm  # noqa: E402
 from .apps import AppEntry, AppIndex  # noqa: E402
 from .controller import DeviceController  # noqa: E402
@@ -272,6 +274,22 @@ class RuleRow(Adw.ActionRow):
         return True
 
 
+def banner_text(desktop_name: str, extension_state: str = gx.UNKNOWN) -> tuple[str, str | None]:
+    """(title, button label or None) for the banner shown without a focus source."""
+    if desktop_name == desktop.GNOME:
+        if extension_state == gx.DISABLED:
+            return _("Smart Layers needs Vibemapp's GNOME Shell extension"), _("_Enable")
+        if extension_state == gx.MISSING:
+            return (_("Log out and back in to load Vibemapp's GNOME Shell extension"),
+                    None)
+        if extension_state == gx.FAILED:
+            return _("Vibemapp's GNOME Shell extension couldn't start"), None
+        return _("Vibemapp's GNOME Shell extension isn't responding"), None
+    if desktop_name == desktop.PLASMA:
+        return _("KWin isn't responding, so Smart Layers can't see the focused app"), None
+    return _("Smart Layers requires Hyprland, KDE Plasma or GNOME"), None
+
+
 @Gtk.Template(filename=ui_file("smart_layers_page.ui"))
 class SmartLayersPage(Adw.Bin):
     __gtype_name__ = "KmlSmartLayersPage"
@@ -317,10 +335,16 @@ class SmartLayersPage(Adw.Bin):
             row.set_compact(compact)
 
     def setup(self, service: KeyboardService, controller: DeviceController,
-              show_toast: Callable[[Adw.Toast], None]) -> None:
+              show_toast: Callable[[Adw.Toast], None], *, desktop_name: str | None = None,
+              extension: gx.GnomeExtension | None = None) -> None:
+        """``extension`` is made on GNOME when not given."""
         self.service = service
         self.controller = controller
         self._toast = show_toast
+        self._desktop = desktop_name or desktop.current_desktop()
+        self._extension = extension
+        if self._extension is None and self._desktop == desktop.GNOME:
+            self._extension = gx.GnomeExtension()
         self._binding = service.bind_property(
             "smart-layers-enabled", self.enable_row, "active",
             GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
@@ -335,7 +359,11 @@ class SmartLayersPage(Adw.Bin):
                                       lambda *_a: self._update_status())),
             (controller, controller.connect("notify::state",
                                             lambda *_a: self._reload(force=True))),
+            (self.banner, self.banner.connect("button-clicked", self._on_banner_clicked)),
         ]
+        if self._extension is not None:
+            self._handlers.append((self._extension, self._extension.connect(
+                "changed", lambda *_a: self._sync_banner())))
         focused = service.get_focused_window()
         if focused and focused.app_class and not rm.is_own_app_class(focused.app_class):
             self._focus = focused
@@ -345,6 +373,9 @@ class SmartLayersPage(Adw.Bin):
         for obj, handler in getattr(self, "_handlers", []):
             obj.disconnect(handler)
         self._handlers = []
+        if getattr(self, "_extension", None) is not None:
+            self._extension.close()
+            self._extension = None
         if getattr(self, "_binding", None) is not None:
             self._binding.unbind()
             self._binding = None
@@ -358,7 +389,7 @@ class SmartLayersPage(Adw.Bin):
 
     def _reload(self, force: bool = False) -> None:
         assert self.service is not None and self.controller is not None
-        self.banner.set_revealed(not self.service.focus_source_available())
+        self._sync_banner()
         layout = self.service.get_layout() if self.controller.state == "ready" else None
         layout_changed = layout is not self._layout
         self._layout = layout
@@ -448,8 +479,24 @@ class SmartLayersPage(Adw.Bin):
 
     # --- status ----------------------------------------------------------
 
+    def _sync_banner(self) -> None:
+        if self.service is None or self.service.focus_source_available():
+            self.banner.set_revealed(False)
+            return
+        state = self._extension.state() if self._extension is not None else gx.UNKNOWN
+        title, button = banner_text(self._desktop, state)
+        self.banner.set_title(title)
+        self.banner.set_button_label(button)
+        self.banner.set_revealed(True)
+
+    def _on_banner_clicked(self, _banner: Adw.Banner) -> None:
+        if self._extension is not None and not self._extension.enable():
+            self._toast(Adw.Toast(title=_("Couldn't enable the extension. "
+                                          "Try the Extensions app.")))
+        self._sync_banner()
+
     def _on_focus_source_changed(self, _service: KeyboardService, available: bool) -> None:
-        self.banner.set_revealed(not available)
+        self._sync_banner()
         if not available:
             self._focus = None
         self._update_status()
@@ -464,7 +511,7 @@ class SmartLayersPage(Adw.Bin):
             window = FocusedWindow(app_class, title)
         self._focus = window if app_class else None
         if self.service is not None:
-            self.banner.set_revealed(not self.service.focus_source_available())
+            self._sync_banner()
         self._update_status()
 
     def _update_status(self) -> None:

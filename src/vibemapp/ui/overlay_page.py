@@ -46,6 +46,15 @@ POINTER_KEY = "overlay-pointer"
 
 # --- pure helpers (unit tested) -------------------------------------------
 
+def unavailable_description(desktop_name: str) -> str | None:
+    """Why the overlay can't work on this desktop, or None to suggest installing
+    gtk4-layer-shell (the page's own text)."""
+    if desktop_name == desktop.GNOME:
+        return _("GNOME doesn't let apps draw on top of other windows, so the overlay and "
+                 "the on-screen keys aren't available. The rest of Vibemapp works.")
+    return None
+
+
 def shortcut_hint(desktop_name: str) -> tuple[str, str]:
     """(group description, text to copy) for binding the overlay toggle."""
     intro = _("Apps can't add system-wide shortcuts on Wayland.")
@@ -205,6 +214,7 @@ class OverlayPage(Adw.Bin):
     modifier_linger_row: Adw.SpinRow = Gtk.Template.Child()
     modifier_fade_row: Adw.SpinRow = Gtk.Template.Child()
     snippet_label: Gtk.Label = Gtk.Template.Child()
+    unavailable_page: Adw.StatusPage = Gtk.Template.Child()
     shortcut_group: Adw.PreferencesGroup = Gtk.Template.Child()
 
     def __init__(self) -> None:
@@ -225,6 +235,7 @@ class OverlayPage(Adw.Bin):
         self._syncing = False
         self._writing_monitor = False
         self._app: Gio.ActionGroup | None = None
+        self._install_description = self.unavailable_page.get_description()
         self.set_desktop(desktop.current_desktop())
         self.install_label.set_label(INSTALL_COMMAND)
         # Leaving the page or hiding the window unmaps it: stop previewing.
@@ -573,6 +584,11 @@ class OverlayPage(Adw.Bin):
     # --- shortcut --------------------------------------------------------
 
     def set_desktop(self, desktop_name: str) -> None:
+        # GNOME has no layer-shell at all, so installing the package wouldn't help.
+        on_gnome = desktop_name == desktop.GNOME
+        self.unavailable_page.set_description(
+            unavailable_description(desktop_name) or self._install_description)
+        self.unavailable_page.get_child().set_visible(not on_gnome)
         description, self._shortcut = shortcut_hint(desktop_name)
         self.shortcut_group.set_description(description)
         self.snippet_label.set_label(self._shortcut)
