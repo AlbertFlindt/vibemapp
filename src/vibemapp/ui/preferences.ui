@@ -51,6 +51,14 @@
           <object class="AdwPreferencesGroup">
             <property name="title" translatable="yes">Startup</property>
             <child>
+              <object class="AdwSwitchRow" id="login_row">
+                <property name="title" translatable="yes">Start at _Login</property>
+                <property name="use-underline">True</property>
+                <property name="subtitle" translatable="yes">Start in the background when you log in</property>
+                <property name="visible">False</property>
+              </object>
+            </child>
+            <child>
               <object class="AdwSwitchRow" id="smart_layers_row">
                 <property name="title" translatable="yes">Enable _Smart Layers on Startup</property>
                 <property name="use-underline">True</property>
@@ -66,7 +74,7 @@
           </object>
         </child>
         <child>
-          <object class="AdwPreferencesGroup">
+          <object class="AdwPreferencesGroup" id="hyprland_group">
             <property name="title" translatable="yes">Start With Hyprland</property>
             <property name="description" translatable="yes">To start in the background when you log in, add this to ~/.config/hypr/autostart.lua (or any file required from hyprland.lua)</property>
             <child>

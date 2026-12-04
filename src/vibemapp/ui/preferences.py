@@ -10,8 +10,10 @@ from collections.abc import Iterable  # noqa: E402
 
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
+from .. import desktop  # noqa: E402
 from ..models import Layout  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
+from . import autostart  # noqa: E402
 from .i18n import _  # noqa: E402
 from .overlay_page import toggle_layer  # noqa: E402
 from .resources import ui_file  # noqa: E402
@@ -45,11 +47,21 @@ class PreferencesDialog(Adw.PreferencesDialog):
     notify_layer_row: Adw.SwitchRow = Gtk.Template.Child()
     silent_layers_row: Adw.ExpanderRow = Gtk.Template.Child()
     snippet_label: Gtk.Label = Gtk.Template.Child()
+    login_row: Adw.SwitchRow = Gtk.Template.Child()
+    hyprland_group: Adw.PreferencesGroup = Gtk.Template.Child()
 
     def __init__(self, settings: Gio.Settings, tray: object | None = None,
-                 service: KeyboardService | None = None) -> None:
+                 service: KeyboardService | None = None,
+                 desktop_name: str | None = None, config_dir: str | None = None) -> None:
         super().__init__()
         self.snippet_label.set_label(AUTOSTART_SNIPPET)
+        # Hyprland ignores XDG autostart entries; other desktops run them.
+        on_hyprland = (desktop_name or desktop.current_desktop()) == desktop.HYPRLAND
+        self.hyprland_group.set_visible(on_hyprland)
+        self.login_row.set_visible(not on_hyprland)
+        self._config_dir = config_dir
+        self.login_row.set_active(autostart.is_enabled(config_dir))
+        self.login_row.connect("notify::active", self._on_login_active)
         self._tray = tray
         self._settings = settings
         self._tray_handler = (tray.connect("notify::active", lambda *_a: self._sync_tray())
@@ -89,6 +101,16 @@ class PreferencesDialog(Adw.PreferencesDialog):
         else:
             self.tray_row.set_subtitle(
                 _("Closing the window keeps Vibemapp running in the tray"))
+
+    def _on_login_active(self, row: Adw.SwitchRow, _pspec: object) -> None:
+        if row.get_active() == autostart.is_enabled(self._config_dir):
+            return
+        try:
+            autostart.set_enabled(row.get_active(), self._config_dir)
+        except OSError as exc:
+            self.add_toast(Adw.Toast(title=_("Couldn't change the autostart entry: {error}")
+                                     .format(error=exc.strerror or exc)))
+            row.set_active(autostart.is_enabled(self._config_dir))
 
     # --- silent layers ----------------------------------------------------
 

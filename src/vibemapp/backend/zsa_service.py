@@ -1,4 +1,4 @@
-"""Production ``KeyboardService``: hidraw + Oryx + Hyprland + Smart Layers.
+"""Production ``KeyboardService``: hidraw + Oryx + focus source + Smart Layers.
 
 Threading: device I/O runs on the ``OryxConnection`` worker thread and layout
 fetches on a short-lived thread. Everything that touches service state or

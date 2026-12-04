@@ -10,12 +10,13 @@ Moonlander, ErgoDox EZ, Planck EZ) running Oryx firmware.
 - **In scope:** live layout view, Smart Layers (per-app layer switching), layout overlay,
   opt-in heatmap, tray icon, device handling, Arch packaging.
 - **Out of scope:** firmware flashing, EEPROM writes, layout editing, Keymapp's gRPC API,
-  focus sources other than Hyprland (the design allows them later).
+  focus sources other than Hyprland and KWin (GNOME is planned).
 
 ## 2. Architecture
 
 ```
- Hyprland .socket2.sock ──► HyprlandFocusWatcher ──focus/monitor──► SmartLayersEngine ──set-layer──► OryxConnection ──► /dev/hidrawN
+ Hyprland .socket2.sock ──► HyprlandFocusWatcher ─┐
+ KWin script ─D-Bus─────► KWinFocusWatcher ─────┴─focus/monitor──► SmartLayersEngine ──set-layer──► OryxConnection ──► /dev/hidrawN
                                                                        ▲ rules (JSON per layout)          │ LAYER/KEYDOWN/KEYUP events
  sysfs / hidraw hotplug ──► DeviceMonitor ──────────────────────────┐   │                                  ▼
  Oryx GraphQL / cache ──► LayoutRepository ──────────────────────► ZsaKeyboardService (KeyboardService) ──signals──► UI, tray, overlay
@@ -107,8 +108,31 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
   `focusedmonv2>>` for the overlay's monitor.
 - Read-only queries on `.socket.sock`: `j/clients`, `j/activewindow`, `j/monitors`. Vibemapp
   never changes Hyprland state.
-- Reconnects with backoff. `FocusWatcher` is the base class for future GNOME/KDE/X11 sources.
+- Reconnects with backoff. `FocusWatcher` is the base class for every focus source.
 - Hyprland config is Lua (`hl.on`, `hl.exec_cmd`, `hl.bind`, `hl.dsp.exec_cmd`).
+- **Which source** (`focus.create_focus_watcher`, `desktop.current_desktop`): Hyprland when an
+  instance socket or `HYPRLAND_INSTANCE_SIGNATURE` exists, else KWin when `XDG_CURRENT_DESKTOP`
+  has `KDE` (or `KDE_FULL_SESSION=true`), else Hyprland when `$XDG_RUNTIME_DIR/hypr` exists (it
+  reconnects once Hyprland starts), else none.
+
+### 3.4.1 Focus source (KDE Plasma / KWin)
+- KWin has no focus stream for clients, so `backend/focus/kwin.py` writes a JS KWin script to
+  `$XDG_RUNTIME_DIR/vibemapp/<plugin>.js` and loads it over `org.kde.KWin /Scripting`
+  (`org.kde.kwin.Scripting`: `unloadScript` (a copy left by a crash), `loadScript(path, plugin)`,
+  `start`). Plugin `vibemapp-focus`, or `vibemapp-focus-devel` for the dev app ID, so both can run.
+- The script calls `Event(s json)` on our **unique** bus name at
+  `/io/github/albertflindt/Vibemapp/KWinFocus` (`io.github.albertflindt.Vibemapp.KWinFocus`) with
+  `callDBus`. Events: `focus` (`class`, `title`, `pid`, `output`; on `windowActivated` and once at
+  start), `title` (`captionChanged` of the active window), `output` (it moved monitor) and
+  `windows` (normal windows, topmost first, on add/remove; `list_running_apps` returns these).
+- The class is KWin's `resourceClass`: the Wayland app ID, as on Hyprland. For X11 windows KWin
+  lower-cases `WM_CLASS`, so an X11 app rule made on Hyprland with capitals won't match there.
+- Calls not sent by `org.kde.KWin`'s current name holder are refused. Available from the script's
+  first report; `org.kde.KWin` leaving the bus makes it unavailable, and its return reloads the
+  script. Quit unloads it (a flushed no-reply call) and deletes the file.
+- Plain ES5 with Plasma 5 fallbacks (`clientActivated`, `activeClient`, `screen`); only Plasma 6
+  is tested. `tests/backend/kwin_nested.py` runs it in a headless `kwin_wayland --virtual` on a
+  private bus with two GTK windows (manual, not in `check.sh`).
 
 ### 3.5 Pointing device (Navigator)
 `backend/pointer.py` (pure logic), read by `zsa_service.py`; contract: `PointerKind`,
@@ -201,7 +225,7 @@ exists but can't be opened.
   redistributables are filtered out.
 - **UI:** master `Adw.SwitchRow`, focus status row ("Focused: kitty → Layer 1", Steam game
   names), rules list (layer combo, enable switch, remove), fallback combo, `Adw.Banner` when
-  Hyprland isn't found. Clicking the focus status row (when rules are editable) opens the
+  no focus source is found ("requires Hyprland or KDE Plasma"). Clicking the focus status row (when rules are editable) opens the
   window's rule (`rules_model.rule_for_window`: the winning rule, else a disabled app rule for
   that exact class) or Add Rule on the details step prefilled with the window's class (a Steam
   game keeps its name and icon; Back leads to the rule kinds, e.g. All Steam Games). Add Rule offers **App** (running or installed apps), **All Steam
@@ -234,8 +258,9 @@ docstring for sizing and half-spacing rules), `ui/overlay_page.py`/`.ui`.
   full strength); fade duration. Drawing: outlines and tap labels only, white with a dark halo, no hold labels
   or tooltips; a layer-name pill.
 - **Control:** a Preview switch on the page (`app.overlay-preview`), a tray checkbox,
-  `app.toggle-overlay` / `vibemapp --toggle-overlay` for a Hyprland bind (the page shows the
-  snippet). Toggle remembers the last non-off mode in memory.
+  `app.toggle-overlay` / `vibemapp --toggle-overlay` for a desktop shortcut (the page shows a
+  Hyprland `hl.bind` snippet, or on Plasma and elsewhere the command and where to add it;
+  `overlay_page.shortcut_hint`). Works on KWin's layer-shell too. Toggle remembers the last non-off mode in memory.
 - **Trackpad or trackball** (`overlay-pointer`, off; switch on the Trackpad page and in
   Appearance, grayed out without a device): one pad per `Layout.navigators` entry (its kind, lit
   only by activity of that kind), on the surface of its half. When `navigators_known` is False (a
@@ -396,8 +421,11 @@ Preferences / Quit. Re-registers if the watcher restarts.
 ### 4.6 Preferences
 `Adw.PreferencesDialog`: run in background, show in tray, notify on layer changes and a Silent Layers
 expander (one switch per layer of the loaded layout, insensitive while notifications are off,
-a hint row with no layout; writes `notify-excluded-layers`) (Smart Layers group), Smart Layers on startup, auto-connect, plus the Hyprland Lua autostart hint
-(`hl.on("hyprland.start", function () hl.exec_cmd("vibemapp --background") end)`).
+a hint row with no layout; writes `notify-excluded-layers`) (Smart Layers group), Smart Layers on startup, auto-connect. On Hyprland the Lua autostart hint
+(`hl.on("hyprland.start", function () hl.exec_cmd("vibemapp --background") end)`); elsewhere
+(Hyprland ignores XDG autostart) a **Start at Login** switch writes or removes the XDG autostart entry
+`$XDG_CONFIG_HOME/autostart/io.github.albertflindt.Vibemapp.desktop` (`vibemapp --background`,
+`ui/autostart.py`; `Hidden=true` counts as off).
 
 ## 5. Rename and migration
 Formerly KeyMapp for Linux. On first start, `~/.config/keymappforlinux/` and

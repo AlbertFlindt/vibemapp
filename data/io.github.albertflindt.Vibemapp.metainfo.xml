@@ -23,7 +23,7 @@
       <li>Runs quietly in the tray or in the background</li>
     </ul>
     <p>
-      Smart Layers currently requires the Hyprland compositor.
+      Smart Layers works on Hyprland and KDE Plasma.
     </p>
   </description>
   <launchable type="desktop-id">io.github.albertflindt.Vibemapp.desktop</launchable>

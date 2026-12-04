@@ -16,6 +16,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
+from .. import desktop  # noqa: E402
 from ..models import Layout  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
 from .controller import DeviceController  # noqa: E402
@@ -34,6 +35,7 @@ ANCHORS = ("bottom", "bottom-left", "bottom-right", "top", "top-left", "top-righ
 PREVIEW_ACTION = "overlay-preview"
 
 SHORTCUT_SNIPPET = 'hl.bind("SUPER + O", hl.dsp.exec_cmd("vibemapp --toggle-overlay"))'
+TOGGLE_COMMAND = "vibemapp --toggle-overlay"
 INSTALL_COMMAND = "sudo pacman -S gtk4-layer-shell"
 HOLD_PILL_KEY = "hold-pill"
 HOLD_EXCLUDED_KEY = "hold-pill-excluded"
@@ -42,6 +44,22 @@ POINTER_KEY = "overlay-pointer"
 
 
 # --- pure helpers (unit tested) -------------------------------------------
+
+def shortcut_hint(desktop_name: str) -> tuple[str, str]:
+    """(group description, text to copy) for binding the overlay toggle."""
+    intro = _("Apps can't add system-wide shortcuts on Wayland.")
+    if desktop_name == desktop.HYPRLAND:
+        return (intro + " " + _("To show or hide the overlay with a key, add this to "
+                                "~/.config/hypr/keybindings.lua (or any file required from "
+                                "hyprland.lua)"), SHORTCUT_SNIPPET)
+    if desktop_name == desktop.PLASMA:
+        return (intro + " " + _("To show or hide the overlay with a key, add a shortcut in "
+                                "System Settings › Keyboard › Shortcuts (Add New › Command or "
+                                "Script) that runs this command"), TOGGLE_COMMAND)
+    return (intro + " " + _("To show or hide the overlay with a key, add a custom shortcut "
+                            "in your desktop's keyboard settings that runs this command"),
+            TOGGLE_COMMAND)
+
 
 def choice_index(choices: Sequence[str], value: str) -> int:
     """Combo position of a GSettings choice; unknown values fall back to 0."""
@@ -186,6 +204,7 @@ class OverlayPage(Adw.Bin):
     modifier_linger_row: Adw.SpinRow = Gtk.Template.Child()
     modifier_fade_row: Adw.SpinRow = Gtk.Template.Child()
     snippet_label: Gtk.Label = Gtk.Template.Child()
+    shortcut_group: Adw.PreferencesGroup = Gtk.Template.Child()
 
     def __init__(self) -> None:
         super().__init__()
@@ -205,7 +224,7 @@ class OverlayPage(Adw.Bin):
         self._syncing = False
         self._writing_monitor = False
         self._app: Gio.ActionGroup | None = None
-        self.snippet_label.set_label(SHORTCUT_SNIPPET)
+        self.set_desktop(desktop.current_desktop())
         self.install_label.set_label(INSTALL_COMMAND)
         # Leaving the page or hiding the window unmaps it: stop previewing.
         self.connect("unmap", lambda *_a: self.stop_preview())
@@ -552,9 +571,14 @@ class OverlayPage(Adw.Bin):
 
     # --- shortcut --------------------------------------------------------
 
+    def set_desktop(self, desktop_name: str) -> None:
+        description, self._shortcut = shortcut_hint(desktop_name)
+        self.shortcut_group.set_description(description)
+        self.snippet_label.set_label(self._shortcut)
+
     @Gtk.Template.Callback()
     def on_copy_clicked(self, button: Gtk.Button) -> None:
-        self._copy(button, SHORTCUT_SNIPPET)
+        self._copy(button, self._shortcut)
 
     @Gtk.Template.Callback()
     def on_copy_install_clicked(self, button: Gtk.Button) -> None:

@@ -8,7 +8,8 @@ worked on right now is under "Next steps" in `PROGRESS.md`.
 Goal: Smart Layers on the big desktops, not only Hyprland. `FocusWatcher` is the plug-in point;
 the layout view works anywhere already.
 - [ ] Everything under "Not verified" in `PROGRESS.md` that a Voyager can check is checked.
-- [ ] KDE Plasma: a KWin script that reports the active window over D-Bus.
+- [x] KDE Plasma: a KWin script that reports the active window over D-Bus (2.0 pre-release;
+      check on hardware, see `PROGRESS.md`).
 - [ ] GNOME: needs a Shell extension for the focused window. Mutter has no layer-shell, so no
       overlay there; the UI must say so.
 - [ ] Maybe niri: it has a focus event stream over IPC, so it's cheap.
@@ -21,7 +22,7 @@ what's missing.
 - [ ] Bug report, feature request and "my desktop" issue forms, so feedback arrives in one shape.
 - [ ] Announced where ZSA and Linux desktop users are (ZSA's community, r/ErgoMechKeyboards,
       r/hyprland, r/kde, r/gnome), asking which desktop and keyboard people use.
-- [ ] Moonlander, ErgoDox EZ and Planck EZ confirmed by people who own one.
+- [ ] ErgoDox EZ and Planck EZ confirmed by people who own one.
 - [ ] Sway, if the feedback asks for it.
 
 ## Later

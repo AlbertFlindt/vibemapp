@@ -274,9 +274,8 @@
                       </object>
                     </child>
                     <child>
-                      <object class="AdwPreferencesGroup">
+                      <object class="AdwPreferencesGroup" id="shortcut_group">
                         <property name="title" translatable="yes">Keyboard Shortcut</property>
-                        <property name="description" translatable="yes">Apps can't add system-wide shortcuts on Wayland. To show or hide the overlay with a key, add this to ~/.config/hypr/keybindings.lua (or any file required from hyprland.lua)</property>
                         <child>
                           <object class="GtkOverlay">
                             <property name="child">
@@ -296,7 +295,7 @@
                                     <property name="margin-start">12</property>
                                     <property name="margin-end">48</property>
                                     <accessibility>
-                                      <property name="label" translatable="yes">Hyprland shortcut snippet</property>
+                                      <property name="label" translatable="yes">Overlay shortcut</property>
                                     </accessibility>
                                     <style>
                                       <class name="monospace"/>
@@ -315,7 +314,7 @@
                                 <property name="tooltip-text" translatable="yes">Copy</property>
                                 <signal name="clicked" handler="on_copy_clicked"/>
                                 <accessibility>
-                                  <property name="label" translatable="yes">Copy the Hyprland shortcut snippet</property>
+                                  <property name="label" translatable="yes">Copy the overlay shortcut</property>
                                 </accessibility>
                                 <style>
                                   <class name="flat"/>
