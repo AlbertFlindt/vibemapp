@@ -4,15 +4,6 @@ Each milestone is a major version. Its items land as minor releases on the way; 
 release comes when the milestone is done. Order within a milestone is a suggestion. What's being
 worked on right now is under "Next steps" in `PROGRESS.md`.
 
-## 2.0: More desktops
-Goal: Smart Layers on the big desktops, not only Hyprland. `FocusWatcher` is the plug-in point;
-the layout view works anywhere already.
-- [ ] Everything under "Not verified" in `PROGRESS.md` that a Voyager can check is checked.
-- [x] KDE Plasma: a KWin script that reports the active window over D-Bus.
-- [x] GNOME: a Shell extension for the focused window. Mutter has no layer-shell, so no
-      overlay there; the UI says so.
-- [ ] Maybe niri: it has a focus event stream over IPC, so it's cheap.
-
 ## 3.0: Ready for other people
 Goal: someone with a ZSA keyboard on Hyprland, Plasma or GNOME can install it, and tells us
 what's missing.
@@ -27,3 +18,4 @@ what's missing.
 ## Later
 - [ ] Translations: `po/` (`POTFILES`, `LINGUAS`) and meson `i18n.gettext('vibemapp')`. Strings
       are already in `_()`.
+- [ ] niri: it has a focus event stream over IPC, so it's cheap.

@@ -1,6 +1,6 @@
 # Progress / handoff
 
-**Last updated:** 2026-12-04. **Latest release:** 1.10.0 (details in `CHANGELOG.md`).
+**Last updated:** 2026-12-04. **Latest release:** 2.0.0 (details in `CHANGELOG.md`).
 How things work: `docs/SPEC.md`.
 
 ## Current state
@@ -36,7 +36,7 @@ How things work: `docs/SPEC.md`.
 The immediate ones. The milestones after them are in `ROADMAP.md`.
 1. Check the Plasma and GNOME items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
-3. Maybe niri (`ROADMAP.md`, 2.0), or call 2.0 done.
+3. 3.0 (`ROADMAP.md`): publish on the AUR (`packaging/arch/aur-publish.sh`).
 
 ## Decisions
 - **Vibemapp owns the overlay's behaviour, not the compositor** (e.g. our own fade animation).
