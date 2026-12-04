@@ -50,8 +50,7 @@ def unavailable_description(desktop_name: str) -> str | None:
     """Why the overlay can't work on this desktop, or None to suggest installing
     gtk4-layer-shell (the page's own text)."""
     if desktop_name == desktop.GNOME:
-        return _("GNOME doesn't let apps draw on top of other windows, so the overlay and "
-                 "the on-screen keys aren't available. The rest of Vibemapp works.")
+        return _("The overlay isn't supported on GNOME yet. The rest of Vibemapp works.")
     return None
 
 
@@ -236,6 +235,7 @@ class OverlayPage(Adw.Bin):
         self._writing_monitor = False
         self._app: Gio.ActionGroup | None = None
         self._install_description = self.unavailable_page.get_description()
+        self._install_title = self.unavailable_page.get_title()
         self.set_desktop(desktop.current_desktop())
         self.install_label.set_label(INSTALL_COMMAND)
         # Leaving the page or hiding the window unmaps it: stop previewing.
@@ -588,6 +588,9 @@ class OverlayPage(Adw.Bin):
         on_gnome = desktop_name == desktop.GNOME
         self.unavailable_page.set_description(
             unavailable_description(desktop_name) or self._install_description)
+        self.unavailable_page.set_title(_("Not Supported on GNOME Yet")
+                                        if desktop_name == desktop.GNOME
+                                        else self._install_title)
         self.unavailable_page.get_child().set_visible(not on_gnome)
         description, self._shortcut = shortcut_hint(desktop_name)
         self.shortcut_group.set_description(description)

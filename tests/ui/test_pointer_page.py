@@ -163,6 +163,17 @@ class PageTests(unittest.TestCase):
         self.assertEqual(page.stack.get_visible_child_name(), "unavailable")
         page.teardown()
 
+    def test_gnome_explains_instead_of_install(self) -> None:
+        page = self.mod.PointerPage()
+        page.set_desktop("gnome")
+        self.assertEqual(page.unavailable_page.get_title(), "Not Supported on GNOME Yet")
+        self.assertIn("GNOME", page.unavailable_page.get_description())
+        self.assertFalse(page.unavailable_page.get_child().get_visible())
+        page.set_desktop("hyprland")
+        self.assertEqual(page.unavailable_page.get_title(), "Overlay Unavailable")
+        self.assertIn("gtk4-layer-shell", page.unavailable_page.get_description())
+        self.assertTrue(page.unavailable_page.get_child().get_visible())
+
 
 @unittest.skipUnless(HAVE_DISPLAY, "needs a display")
 class SidebarTests(unittest.TestCase):

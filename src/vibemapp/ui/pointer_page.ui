@@ -184,7 +184,7 @@
               <object class="GtkStackPage">
                 <property name="name">unavailable</property>
                 <property name="child">
-                  <object class="AdwStatusPage">
+                  <object class="AdwStatusPage" id="unavailable_page">
                     <property name="icon-name">video-display-symbolic</property>
                     <property name="title" translatable="yes">Overlay Unavailable</property>
                     <property name="description" translatable="yes">Showing pointer activity on screen needs the gtk4-layer-shell package, like the overlay. The rest of Vibemapp works without it.
