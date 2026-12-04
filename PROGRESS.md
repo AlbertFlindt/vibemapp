@@ -15,15 +15,15 @@ How things work: `docs/SPEC.md`.
   both monitors, half spacing, SUPER+O `--toggle-overlay` bind with the installed package.
 - Heatmap per key, per app and Insights recording. Steam game focus with a real game.
 - Tray (Noctalia), migration from `keymappforlinux`, dev app ID. Moonlander geometry and key order.
-- Plasma 6.8 with a Moonlander (2026-12-04): KWin focus source, app rule → layer 1 and the
-  fallback back to 0 on focus changes.
+- Smart Layers with a Moonlander on Plasma 6.8 and GNOME 51.2 (2026-12-04): rule → layer 1,
+  fallback → 0; on GNOME also the banner states, Enable, title and pid (extension from the repo).
 - Trackpad and trackball (1.10): Navigator input, side and kind, the page, pill and overlay pad.
 
 **Not verified:**
 - ErgoDox EZ and Planck EZ: geometry and key order come from QMK data; thumb-key angles are
   estimates.
 - Plasma: Steam games, Start at Login, overlay monitor follow, and Plasma 5.
-- GNOME: only headless Shell 51 (`gnome_nested.py`); no real login, Enable button, lock, 45–50.
+- GNOME: screen lock (extension `bye`/re-enable), the installed package, and GNOME 45–50.
 - Overlay with fractional monitor scaling, and the overlay on a Planck (no halves).
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
@@ -34,7 +34,7 @@ How things work: `docs/SPEC.md`.
 
 ## Next steps
 The immediate ones. The milestones after them are in `ROADMAP.md`.
-1. Try GNOME on a real login (see "Not verified"), then check the Plasma items in daily use.
+1. Check the Plasma and GNOME items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
 3. Maybe niri (`ROADMAP.md`, 2.0), or call 2.0 done.
 
