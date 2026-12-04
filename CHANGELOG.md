@@ -10,6 +10,9 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
   app is focused; there's nothing to install or enable. Rules, Steam games, the running-app list
   and the overlay's follow-the-focused-monitor all work there. Preferences gain **Start at
   Login** outside Hyprland, and the Overlay page says where to add its shortcut on Plasma.
+- **Smart Layers on GNOME 45+**, through a small GNOME Shell extension that comes with Vibemapp.
+  After installing, log out and back in, then press **Enable** on the Smart Layers page. GNOME
+  can't show overlays, so the Overlay page explains that instead of asking for gtk4-layer-shell.
 
 ### Fixed
 - Keys, apps and layers whose names contain `<` or `&` no longer log GTK markup warnings.

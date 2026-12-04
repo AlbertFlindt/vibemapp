@@ -1,0 +1,8 @@
+{
+  "uuid": "vibemapp@albertflindt.github.io",
+  "name": "Vibemapp",
+  "description": "Tells Vibemapp which window is focused, so Smart Layers can switch your ZSA keyboard's layer per app. It only reports the focused window's app ID, title and process to Vibemapp over D-Bus, and has no settings.",
+  "url": "https://github.com/AlbertFlindt/vibemapp",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "version-name": "1"
+}

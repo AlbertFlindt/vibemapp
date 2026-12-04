@@ -10,18 +10,21 @@ from collections.abc import Mapping
 
 HYPRLAND = "hyprland"
 PLASMA = "plasma"
+GNOME = "gnome"
 OTHER = "other"
 
 
 def current_desktop(environ: Mapping[str, str] | None = None) -> str:
-    """``HYPRLAND``, ``PLASMA`` or ``OTHER``, from the session's environment."""
+    """``HYPRLAND``, ``PLASMA``, ``GNOME`` or ``OTHER``, from the session's environment."""
     env = os.environ if environ is None else environ
     desktops = env.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
     if env.get("HYPRLAND_INSTANCE_SIGNATURE") or "HYPRLAND" in desktops:
         return HYPRLAND
     if "KDE" in desktops or env.get("KDE_FULL_SESSION") == "true":
         return PLASMA
+    if "GNOME" in desktops:      # also Ubuntu's "ubuntu:GNOME"
+        return GNOME
     return OTHER
 
 
-__all__ = ["HYPRLAND", "PLASMA", "OTHER", "current_desktop"]
+__all__ = ["HYPRLAND", "PLASMA", "GNOME", "OTHER", "current_desktop"]

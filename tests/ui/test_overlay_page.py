@@ -142,6 +142,15 @@ class PageTests(unittest.TestCase):
         self.service.layout = layout(*titles)
         self.controller.state = "ready"
 
+    def test_unavailable_on_gnome_explains_instead_of_install(self) -> None:
+        self.assertIsNone(op.unavailable_description("plasma"))
+        self.page.set_desktop("gnome")
+        self.assertIn("GNOME", self.page.unavailable_page.get_description())
+        self.assertFalse(self.page.unavailable_page.get_child().get_visible())
+        self.page.set_desktop("plasma")
+        self.assertIn("gtk4-layer-shell", self.page.unavailable_page.get_description())
+        self.assertTrue(self.page.unavailable_page.get_child().get_visible())
+
     def test_shortcut_follows_desktop(self) -> None:
         self.page.set_desktop("plasma")
         self.assertEqual(self.page.snippet_label.get_label(), "vibemapp --toggle-overlay")

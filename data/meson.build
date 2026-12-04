@@ -12,6 +12,11 @@ install_data('io.github.albertflindt.Vibemapp.gschema.xml',
   install_dir: datadir / 'glib-2.0' / 'schemas',
 )
 
+# Smart Layers on GNOME: the Shell extension that reports the focused window.
+install_subdir('gnome-shell/vibemapp@albertflindt.github.io',
+  install_dir: datadir / 'gnome-shell' / 'extensions',
+)
+
 install_subdir('icons/hicolor',
   install_dir: datadir / 'icons',
 )

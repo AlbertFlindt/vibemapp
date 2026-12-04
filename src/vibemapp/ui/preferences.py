@@ -57,7 +57,8 @@ class PreferencesDialog(Adw.PreferencesDialog):
         super().__init__()
         self.snippet_label.set_label(AUTOSTART_SNIPPET)
         # Hyprland ignores XDG autostart entries; other desktops run them.
-        on_hyprland = (desktop_name or desktop.current_desktop()) == desktop.HYPRLAND
+        self._desktop = desktop_name or desktop.current_desktop()
+        on_hyprland = self._desktop == desktop.HYPRLAND
         self.hyprland_group.set_visible(on_hyprland)
         self.login_row.set_visible(not on_hyprland)
         self._config_dir = config_dir
@@ -97,8 +98,11 @@ class PreferencesDialog(Adw.PreferencesDialog):
             self.tray_row.set_subtitle(_("Tray support isn't available in this build"))
             self.tray_row.set_sensitive(False)
         elif self._settings.get_boolean("show-in-tray") and not self._tray.props.active:
-            self.tray_row.set_subtitle(_("No tray found. Your desktop needs a "
-                                         "StatusNotifierItem tray."))
+            self.tray_row.set_subtitle(
+                _("No tray found. On GNOME, install the AppIndicator and "
+                  "KStatusNotifierItem Support extension.")
+                if self._desktop == desktop.GNOME else
+                _("No tray found. Your desktop needs a StatusNotifierItem tray."))
         else:
             self.tray_row.set_subtitle(
                 _("Closing the window keeps Vibemapp running in the tray"))

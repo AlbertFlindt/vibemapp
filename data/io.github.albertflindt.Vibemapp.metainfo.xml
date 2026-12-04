@@ -23,7 +23,7 @@
       <li>Runs quietly in the tray or in the background</li>
     </ul>
     <p>
-      Smart Layers works on Hyprland and KDE Plasma.
+      Smart Layers works on Hyprland, KDE Plasma and GNOME.
     </p>
   </description>
   <launchable type="desktop-id">io.github.albertflindt.Vibemapp.desktop</launchable>
