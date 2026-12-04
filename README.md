@@ -30,7 +30,7 @@
 |---|---|
 | **Live Layout** | Your Oryx layout, the active layer and the keys you press, live. |
 | **Smart Layers** | Switches the keyboard's layer when the focused app changes (Hyprland, KDE Plasma, GNOME). |
-| **Overlay** | A see-through, click-through view of the layer you're on. |
+| **Overlay** | A see-through, click-through view of the layer you're on (Hyprland, KDE Plasma). |
 | **Trackpad and Trackball** | Shows what your ZSA Navigator does: fingers, scrolls, taps and clicks, live. |
 | **Heatmap and Insights** | Opt-in key-press counts and finger load. Counts only, never what you type. |
 | **Tray Icon** | Keeps Smart Layers running with the window closed. |
@@ -67,11 +67,14 @@ layer. It never takes focus, and it follows the focused monitor or stays on a fi
 - **Size** is a percentage of your keyboard's real size, so it looks the same on every
   monitor (computed from each monitor's physical width).
 - **Half spacing** moves the keyboard halves apart, up to the two corners of the screen edge.
-- **Toggle** it from the tray ("Show Overlay"), or bind a key in `~/.config/hypr/keybindings.lua`:
+- **Toggle** it from the tray ("Show Overlay") or with a key that runs
+  `vibemapp --toggle-overlay`. On Hyprland, in `~/.config/hypr/keybindings.lua`:
 
   ```lua
   hl.bind("SUPER + O", hl.dsp.exec_cmd("vibemapp --toggle-overlay"))
   ```
+
+  On KDE Plasma: System Settings › Keyboard › Shortcuts › Add New › Command or Script.
 
 <p align="center">
   <img src="data/screenshots/overlay.png" alt="Overlay settings with the Symbols and Media layers selected" width="600">
@@ -80,7 +83,7 @@ layer. It never takes focus, and it follows the focused monitor or stays on a fi
 Needs `gtk4-layer-shell`: the overlay is a layer-shell surface (namespace `vibemapp-overlay`)
 that sits above fullscreen windows and panels. Without the package the overlay is off, its
 page says what to install, and the rest of Vibemapp works as usual. GNOME doesn't support
-layer-shell, so there's no overlay on GNOME.
+layer-shell, so the overlay isn't supported on GNOME yet; the Overlay page says so.
 
 ### Trackpad and Trackball
 
@@ -88,8 +91,9 @@ For a ZSA Navigator (trackpad or trackball). A live drawing shows your fingers o
 two-finger scrolls with a trail, taps as ripples and clicks, or the ball rolling. Turn on
 **Show Pointer Activity** and the same small drawing appears on screen where held modifiers
 show, so `Ctrl` + a scroll reads as a zoom; turn on **Show on Overlay** and it sits beside its
-half of the keyboard. Which half, and whether it's a trackpad or a trackball, comes from your
-layout in Oryx. The page is greyed out on a keyboard without a Navigator.
+half of the keyboard (both need the overlay's `gtk4-layer-shell`, so not on GNOME yet; the live
+drawing in the window works everywhere). Which half, and whether it's a trackpad or a trackball,
+comes from your layout in Oryx. The page is greyed out on a keyboard without a Navigator.
 
 <p align="center">
   <img src="data/screenshots/trackpad.png" alt="Trackpad page with a live two-finger scroll on the round pad" width="600">
@@ -113,7 +117,8 @@ comfortable share per finger, and the split between your hands. Filter it by per
 
 ### Tray Icon
 
-Closing the window keeps Vibemapp, and Smart Layers, running in the tray. The menu shows the
+Closing the window keeps Vibemapp, and Smart Layers, running in the tray. On GNOME the tray
+needs the AppIndicator and KStatusNotifierItem Support extension. The menu shows the
 keyboard and current layer, and toggles Smart Layers and the overlay.
 
 <p align="center">
@@ -127,10 +132,12 @@ keyboard and current layer, and toggles Smart Layers and the overlay.
   - Runtime: `python python-gobject gtk4 libadwaita glib2`
   - Build: `meson git`
 - Optional:
-  - `hyprland`, the only focus source Smart Layers supports.
-  - A StatusNotifier tray host such as Noctalia or Waybar, for the tray icon.
+  - For Smart Layers, one of: `hyprland`, KDE Plasma 6 (`kwin`) or GNOME 45+ (`gnome-shell`,
+    with the bundled extension).
+  - A StatusNotifier tray host, for the tray icon: built into Plasma, Noctalia or Waybar on
+    Hyprland, the AppIndicator extension on GNOME.
   - Steam, for Steam-game rules.
-  - `gtk4-layer-shell`, for the overlay.
+  - `gtk4-layer-shell`, for the overlay (Hyprland, Plasma; GNOME can't show it).
 
 Nothing is installed from pip.
 
@@ -143,7 +150,9 @@ cd vibemapp/packaging/arch
 makepkg -si
 ```
 
-Unplug and replug the keyboard afterwards so the udev rules give you access to it.
+Unplug and replug the keyboard afterwards so the udev rules give you access to it. On GNOME,
+log out and back in so GNOME Shell finds the bundled extension, then press Enable on the Smart
+Layers page.
 
 On KDE Plasma and GNOME, turn on Preferences › Start at Login. To start Vibemapp in the tray when
 Hyprland starts, add this to `~/.config/hypr/autostart.lua`:

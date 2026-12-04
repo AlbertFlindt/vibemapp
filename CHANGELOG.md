@@ -3,7 +3,7 @@
 All notable changes to Vibemapp. Each version is a tag and a GitHub release; the version at the
 top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on every merge.
 
-## 1.11.0 (unreleased)
+## 2.0.0 (2026-12-04)
 
 ### Added
 - **Smart Layers on KDE Plasma 6.** Vibemapp loads a small KWin script by itself to see which
