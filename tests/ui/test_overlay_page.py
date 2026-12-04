@@ -145,6 +145,7 @@ class PageTests(unittest.TestCase):
     def test_unavailable_on_gnome_explains_instead_of_install(self) -> None:
         self.assertIsNone(op.unavailable_description("plasma"))
         self.page.set_desktop("gnome")
+        self.assertEqual(self.page.unavailable_page.get_title(), "Not Supported on GNOME Yet")
         self.assertIn("GNOME", self.page.unavailable_page.get_description())
         self.assertFalse(self.page.unavailable_page.get_child().get_visible())
         self.page.set_desktop("plasma")

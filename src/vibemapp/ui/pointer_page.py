@@ -22,8 +22,7 @@ from .. import desktop  # noqa: E402
 from ..models import PointerAction, PointerActivity  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
 from .i18n import _  # noqa: E402
-from .overlay_page import (INSTALL_COMMAND, layer_shell_available,  # noqa: E402
-                           unavailable_description)
+from .overlay_page import INSTALL_COMMAND, layer_shell_available  # noqa: E402
 from .pointer_activity import (ACTIONS, device_title, idle_hint,  # noqa: E402
                                live_label, want_pointer)
 from .pointer_view import PointerView  # noqa: E402,F401  (used by the template)
@@ -93,14 +92,20 @@ class PointerPage(Adw.Bin):
         self._layer_shell = True
         self.install_label.set_label(INSTALL_COMMAND)
         self._install_description = self.unavailable_page.get_description()
+        self._install_title = self.unavailable_page.get_title()
         self.set_desktop(desktop.current_desktop())
         self.connect("map", lambda *_a: self._sync_tracking())
         self.connect("unmap", lambda *_a: self._sync_tracking())
 
     def set_desktop(self, desktop_name: str) -> None:
         """On GNOME there's no layer-shell at all: explain instead of the install hint."""
-        reason = unavailable_description(desktop_name)
+        reason = (_("Showing pointer activity on screen isn't supported on GNOME yet. "
+                    "The rest of Vibemapp works.")
+                  if desktop_name == desktop.GNOME else None)
         self.unavailable_page.set_description(reason or self._install_description)
+        self.unavailable_page.set_title(_("Not Supported on GNOME Yet")
+                                        if desktop_name == desktop.GNOME
+                                        else self._install_title)
         self.unavailable_page.get_child().set_visible(reason is None)
 
     def setup(self, service: KeyboardService, settings: Gio.Settings,

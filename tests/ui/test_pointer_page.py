@@ -166,9 +166,11 @@ class PageTests(unittest.TestCase):
     def test_gnome_explains_instead_of_install(self) -> None:
         page = self.mod.PointerPage()
         page.set_desktop("gnome")
+        self.assertEqual(page.unavailable_page.get_title(), "Not Supported on GNOME Yet")
         self.assertIn("GNOME", page.unavailable_page.get_description())
         self.assertFalse(page.unavailable_page.get_child().get_visible())
         page.set_desktop("hyprland")
+        self.assertEqual(page.unavailable_page.get_title(), "Overlay Unavailable")
         self.assertIn("gtk4-layer-shell", page.unavailable_page.get_description())
         self.assertTrue(page.unavailable_page.get_child().get_visible())
 

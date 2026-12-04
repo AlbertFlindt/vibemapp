@@ -155,8 +155,8 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
   `org.gnome.Shell.Extensions` (`ui/gnome_extension.py`, live via `ExtensionStateChanged`): not
   found → log out and back in; disabled → an **Enable** button (`EnableExtension`); error/out of
   date → couldn't start; enabled without events → isn't responding.
-- **No overlay on GNOME** (Mutter has no layer-shell): the Overlay page says so instead of the
-  install hint, as does `--toggle-overlay`. With no tray host, Preferences names the
+- **No overlay on GNOME** (Mutter has no layer-shell): the Overlay and Trackpad pages and
+  `--toggle-overlay` say it isn't supported on GNOME yet, instead of the install hint. With no tray host, Preferences names the
   AppIndicator extension.
 - `tests/backend/gnome_nested.py` runs the extension in `gnome-shell --headless` on a private bus
   (GSettings in memory, own XDG dirs) with a test-only helper extension that leaves the overview
