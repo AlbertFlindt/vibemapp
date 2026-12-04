@@ -1,6 +1,6 @@
 # Progress / handoff
 
-**Last updated:** 2026-11-13. **Latest release:** 1.10.0 (details in `CHANGELOG.md`).
+**Last updated:** 2026-12-04. **Latest release:** 1.10.0 (details in `CHANGELOG.md`).
 How things work: `docs/SPEC.md`.
 
 ## Current state
@@ -13,19 +13,16 @@ How things work: `docs/SPEC.md`.
 - Transparent keys in the layout view.
 - Overlay: click-through, key highlighting, follow-focused and fixed monitor, physical size on
   both monitors, half spacing, SUPER+O `--toggle-overlay` bind with the installed package.
-- Heatmap: counts land on the right keys (2026-10-13).
-- Heatmap per app and Insights recording (2026-10-18).
-- Tray (Noctalia), migration from `keymappforlinux`, dev app ID.
-- Trackpad (1.10): live fingers, taps and two-finger scroll on the Voyager's Navigator; its side
-  and kind from Oryx's `navigators`; the page and pill in daily use.
+- Heatmap per key, per app and Insights recording. Steam game focus with a real game.
+- Tray (Noctalia), migration from `keymappforlinux`, dev app ID. Moonlander geometry and key order.
+- Plasma 6.8 with a Moonlander (2026-12-04): KWin focus source, app rule → layer 1 and the
+  fallback back to 0 on focus changes.
+- Trackpad and trackball (1.10): Navigator input, side and kind, the page, pill and overlay pad.
 
 **Not verified:**
-- Trackpad/trackball (1.10): a physical pad click and the overlay pad's position against the real
-  board. The trackball is unseen: Oryx's kind name `"trackball"`, its mouse-interface reports and
-  two Navigators at once are assumed.
-- Steam game focus with a real game running (unit tests only).
-- Moonlander, ErgoDox EZ and Planck EZ: geometry and key order come from QMK data; thumb-key
-  angles are estimates.
+- ErgoDox EZ and Planck EZ: geometry and key order come from QMK data; thumb-key angles are
+  estimates.
+- Plasma: Steam games, Start at Login, overlay monitor follow, and Plasma 5.
 - Overlay with fractional monitor scaling, and the overlay on a Planck (no halves).
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
@@ -36,8 +33,8 @@ How things work: `docs/SPEC.md`.
 
 ## Next steps
 The immediate ones. The milestones after them are in `ROADMAP.md`.
-1. Check the Voyager items under "Not verified" above.
-2. Smart Layers on KDE Plasma (`ROADMAP.md`, 2.0).
+1. Check the Plasma items under "Not verified" in daily use.
+2. Check the remaining Voyager items under "Not verified" above.
 3. Smart Layers on GNOME (`ROADMAP.md`, 2.0).
 
 ## Decisions
@@ -70,7 +67,10 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
   `/proc` for Steam.
 - **PKGBUILD in `packaging/arch/`:** `makepkg -c/-C` deletes `./src`, which at the repo root was our code.
 - **System Python, PyGObject and libadwaita:** nothing from pip, no Rust toolchain.
-- **Focus source is pluggable (`FocusWatcher`):** Hyprland today; Plasma and GNOME are next.
+- **Focus source is pluggable (`FocusWatcher`):** Hyprland and KWin today; GNOME is next.
+- **Plasma focus is a KWin script Vibemapp loads itself**, reporting to our unique bus name:
+  nothing to install, dev and installed apps get one each. KWin has no focus stream for clients.
+- **Start at Login is an XDG autostart entry** except on Hyprland, which ignores them.
 - **No flashing or EEPROM writes:** by design; the command allow-list enforces it.
 - **`uaccess` udev rules instead of ZSA's `plugdev` group:** no group membership needed.
 - **Restore layer 0 on exit:** otherwise the keyboard stays on the last app's layer.

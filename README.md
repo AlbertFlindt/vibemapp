@@ -29,7 +29,7 @@
 | Feature | What it does |
 |---|---|
 | **Live Layout** | Your Oryx layout, the active layer and the keys you press, live. |
-| **Smart Layers** | Switches the keyboard's layer when the focused app changes (Hyprland). |
+| **Smart Layers** | Switches the keyboard's layer when the focused app changes (Hyprland, KDE Plasma). |
 | **Overlay** | A see-through, click-through view of the layer you're on. |
 | **Trackpad and Trackball** | Shows what your ZSA Navigator does: fingers, scrolls, taps and clicks, live. |
 | **Heatmap and Insights** | Opt-in key-press counts and finger load. Counts only, never what you type. |
@@ -47,7 +47,8 @@ Transparent keys show the key they fall through to. Hover a key for details.
 ### Smart Layers
 
 Switches your keyboard's layer when the focused app changes. Rules can match one app, a
-window-class regex or all Steam games, with a fallback layer for everything else. Needs Hyprland.
+window-class regex or all Steam games, with a fallback layer for everything else. Works on Hyprland and KDE Plasma 6 (through a
+small KWin script Vibemapp loads by itself).
 
 ![Smart Layers rules for Firefox, kitty, Blender and all Steam games](data/screenshots/smart-layers.png)
 
@@ -142,8 +143,8 @@ makepkg -si
 
 Unplug and replug the keyboard afterwards so the udev rules give you access to it.
 
-To start Vibemapp in the tray when Hyprland starts, add this to
-`~/.config/hypr/autostart.lua`:
+On KDE Plasma, turn on Preferences › Start at Login. To start Vibemapp in the tray when
+Hyprland starts, add this to `~/.config/hypr/autostart.lua`:
 
 ```lua
 hl.on("hyprland.start", function () hl.exec_cmd("vibemapp --background") end)

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+import shutil
+import tempfile
 import unittest
 
 import gi
@@ -8,6 +11,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
+from vibemapp import desktop  # noqa: E402
+from vibemapp.ui import autostart  # noqa: E402
 from vibemapp.ui import preferences as prefs  # noqa: E402
 from vibemapp.ui.settings import MemorySettings  # noqa: E402
 
@@ -72,6 +77,60 @@ class SilentLayersTests(unittest.TestCase):
         dlg.emit("closed")
         self.load("Base", "Mouse")
         self.assertEqual(dlg._layer_rows, {})
+
+
+class AutostartEntryTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def test_write_read_remove(self) -> None:
+        self.assertFalse(autostart.is_enabled(self.dir))
+        autostart.set_enabled(True, self.dir)
+        path = autostart.entry_path(self.dir)
+        self.assertEqual(path, os.path.join(self.dir, "autostart",
+                                            "io.github.albertflindt.Vibemapp.desktop"))
+        with open(path) as f:
+            self.assertIn("Exec=vibemapp --background\n", f.read())
+        self.assertTrue(autostart.is_enabled(self.dir))
+        autostart.set_enabled(False, self.dir)
+        self.assertFalse(os.path.exists(path))
+        autostart.set_enabled(False, self.dir)      # already gone: fine
+
+    def test_hidden_entry_counts_as_off(self) -> None:
+        autostart.set_enabled(True, self.dir)
+        with open(autostart.entry_path(self.dir), "a") as f:
+            f.write("Hidden=true\n")
+        self.assertFalse(autostart.is_enabled(self.dir))
+
+
+@unittest.skipUnless(Gtk.init_check(), "needs a display")
+class StartupTests(unittest.TestCase):
+    def setUp(self) -> None:
+        Adw.init()
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def dialog(self, name: str) -> prefs.PreferencesDialog:
+        dlg = prefs.PreferencesDialog(MemorySettings(), desktop_name=name, config_dir=self.dir)
+        self.addCleanup(dlg.emit, "closed")
+        return dlg
+
+    def test_hyprland_shows_the_snippet(self) -> None:
+        dlg = self.dialog(desktop.HYPRLAND)
+        self.assertTrue(dlg.hyprland_group.get_visible())
+        self.assertFalse(dlg.login_row.get_visible())
+
+    def test_plasma_shows_start_at_login(self) -> None:
+        dlg = self.dialog(desktop.PLASMA)
+        self.assertFalse(dlg.hyprland_group.get_visible())
+        self.assertTrue(dlg.login_row.get_visible())
+        self.assertFalse(dlg.login_row.get_active())
+        dlg.login_row.set_active(True)
+        self.assertTrue(autostart.is_enabled(self.dir))
+        self.assertTrue(self.dialog(desktop.PLASMA).login_row.get_active())
+        dlg.login_row.set_active(False)
+        self.assertFalse(autostart.is_enabled(self.dir))
 
 
 if __name__ == "__main__":

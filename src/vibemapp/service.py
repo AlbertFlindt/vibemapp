@@ -54,7 +54,7 @@ class KeyboardService(GObject.Object):
         # Rules or fallback layer changed (by set_rules/set_fallback_layer or
         # because a different layout's rule set got loaded).
         "rules-changed": (GObject.SignalFlags.RUN_LAST, None, ()),
-        # The focus source (Hyprland) appeared or went away.
+        # The focus source (Hyprland or KWin) appeared or went away.
         "focus-source-changed": (GObject.SignalFlags.RUN_LAST, None, (bool,)),
         # Heatmap counts for the current layout changed (throttled to at most
         # about once per second; also emitted after reset and layout change).
@@ -171,7 +171,7 @@ class KeyboardService(GObject.Object):
         raise NotImplementedError
 
     def focus_source_available(self) -> bool:
-        """True when a supported focus source (Hyprland in v1) is reachable."""
+        """True when a supported focus source (Hyprland or KWin) is reachable."""
         raise NotImplementedError
 
     def get_focused_app(self) -> tuple[str, str] | None:

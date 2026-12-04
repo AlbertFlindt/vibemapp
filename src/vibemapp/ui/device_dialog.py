@@ -12,6 +12,7 @@ from ..models import Device, KeyboardModel  # noqa: E402
 from .controller import DeviceController  # noqa: E402
 from .i18n import _  # noqa: E402
 from .resources import ui_file  # noqa: E402
+from .rows import plain_text  # noqa: E402
 
 ORYX_BASE = "https://configure.zsa.io"
 
@@ -51,8 +52,7 @@ class DeviceDialog(Adw.Dialog):
         self._sync()
 
     def _add_row(self, title: str, value: str) -> None:
-        row = Adw.ActionRow(title=title, subtitle=value, use_markup=False,
-                            subtitle_selectable=True)
+        row = plain_text(Adw.ActionRow(subtitle_selectable=True), title, value)
         row.add_css_class("property")
         self.info_group.add(row)
         self._rows.append(row)

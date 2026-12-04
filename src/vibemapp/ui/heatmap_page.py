@@ -15,6 +15,7 @@ from .controller import DeviceController  # noqa: E402
 from .i18n import _, ngettext  # noqa: E402
 from .keyboard_view import KeyboardView  # noqa: E402,F401  (registers the type)
 from .resources import ui_file  # noqa: E402
+from .rows import plain_text  # noqa: E402
 from .rules_model import layer_label  # noqa: E402
 from .widgets import HeatLegend  # noqa: E402,F401  (registers the type)
 from .transparency import is_transparent  # noqa: E402
@@ -222,7 +223,7 @@ class HeatmapPage(Adw.Bin):
             return
         top_count = ranked[0][1]
         for rank, (index, count) in enumerate(ranked, start=1):
-            row = Adw.ActionRow(title=self._key_name(index, layer), use_markup=False)
+            row = plain_text(Adw.ActionRow(), self._key_name(index, layer))
             badge = Gtk.Label(label=str(rank), width_chars=2)
             badge.add_css_class("dim-label")
             badge.add_css_class("numeric")

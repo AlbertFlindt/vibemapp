@@ -2,7 +2,7 @@
 
 GNOME/libadwaita clone of ZSA Keymapp for Arch Linux (Python + PyGObject). Headline
 feature: **Smart Layers** — switch the ZSA keyboard's layer when the focused app
-changes (Hyprland only). Also: live layout view, click-through layout overlay
+changes (Hyprland, and KDE Plasma via a KWin script). Also: live layout view, click-through layout overlay
 (gtk4-layer-shell), opt-in key heatmap, tray icon.
 Handoff state, decisions, dead ends: @PROGRESS.md. Milestones: `ROADMAP.md` (not loaded).
 How it works, by feature: `docs/SPEC.md` (not loaded; read the feature's section before changing it,

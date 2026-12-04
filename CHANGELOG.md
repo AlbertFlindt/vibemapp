@@ -3,7 +3,16 @@
 All notable changes to Vibemapp. Each version is a tag and a GitHub release; the version at the
 top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on every merge.
 
-## 1.10.1 (unreleased)
+## 1.11.0 (unreleased)
+
+### Added
+- **Smart Layers on KDE Plasma 6.** Vibemapp loads a small KWin script by itself to see which
+  app is focused; there's nothing to install or enable. Rules, Steam games, the running-app list
+  and the overlay's follow-the-focused-monitor all work there. Preferences gain **Start at
+  Login** outside Hyprland, and the Overlay page says where to add its shortcut on Plasma.
+
+### Fixed
+- Keys, apps and layers whose names contain `<` or `&` no longer log GTK markup warnings.
 
 ### Changed
 - The Arch package is ready for the AUR. It no longer claims to replace the old

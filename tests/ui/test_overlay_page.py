@@ -72,6 +72,18 @@ class MonitorTests(unittest.TestCase):
         self.assertIn("HDMI-A-1", unplugged[-1][1])
 
 
+class ShortcutHintTests(unittest.TestCase):
+    def test_per_desktop(self) -> None:
+        from vibemapp import desktop
+        text, copy = op.shortcut_hint(desktop.HYPRLAND)
+        self.assertEqual(copy, op.SHORTCUT_SNIPPET)
+        self.assertIn("keybindings.lua", text)
+        text, copy = op.shortcut_hint(desktop.PLASMA)
+        self.assertEqual(copy, "vibemapp --toggle-overlay")
+        self.assertIn("System Settings", text)
+        self.assertEqual(op.shortcut_hint(desktop.OTHER)[1], "vibemapp --toggle-overlay")
+
+
 class FakeService(GObject.Object):
     __gsignals__ = {
         "layout-loaded": (GObject.SignalFlags.RUN_LAST, None, (object,)),
@@ -129,6 +141,13 @@ class PageTests(unittest.TestCase):
     def load(self, *titles: str) -> None:
         self.service.layout = layout(*titles)
         self.controller.state = "ready"
+
+    def test_shortcut_follows_desktop(self) -> None:
+        self.page.set_desktop("plasma")
+        self.assertEqual(self.page.snippet_label.get_label(), "vibemapp --toggle-overlay")
+        self.assertIn("System Settings", self.page.shortcut_group.get_description())
+        self.page.set_desktop("hyprland")
+        self.assertEqual(self.page.snippet_label.get_label(), op.SHORTCUT_SNIPPET)
 
     def test_empty_state_then_layer_rows(self) -> None:
         self.assertEqual(self.page._layer_rows, {})
