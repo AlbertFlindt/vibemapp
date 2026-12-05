@@ -59,7 +59,8 @@ def steam_client_icon() -> Gio.Icon:
 def rule_presentation(rule: AppRule) -> tuple[str, str, Gio.Icon]:
     """``(title, subtitle, icon)`` describing what a rule matches."""
     if rule.match == RuleMatch.STEAM_GAME and not rule.app_class:
-        return (rule.display_name or _("All Steam Games"), _("Any Steam game"),
+        # Always this title, in the current language: the stored name is the one it was saved in.
+        return (_("All Steam Games"), _("Any Steam game"),
                 steam_client_icon())
     if rule.match == RuleMatch.STEAM_GAME:
         return (rule.display_name or _("Steam Game {id}").format(id=rule.app_class),

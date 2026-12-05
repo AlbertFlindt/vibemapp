@@ -32,6 +32,8 @@ How things work: `docs/SPEC.md`.
   names are guesses (`Effect.oryx_verified`), Digital Rain's tick is estimated, the Moonlander uses
   rev A's LED table, and Oryx Live Colours ending the cycle is read from source only. Follow
   Keyboard's counting is checked by tests, not yet against the keyboard over days of use.
+- Danish (2.1): seen only in screenshots from the mock service (`LANGUAGE=da`). Not yet checked
+  installed (desktop file, metainfo, About), on Plasma or GNOME menus, or its mnemonics by hand.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check
   the cached layout JSON after changing it in Oryx. Per-key terms are verified to exist.
@@ -82,7 +84,6 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **Fallback layer defaults to "Don't change":** least surprising for a new layout.
 - **Ignore our own window's focus:** opening Vibemapp to edit rules shouldn't reset the layer.
 - **Auto-connect is a service property:** the UI binds it to GSettings, so there's one policy.
-- **Renamed to Vibemapp with full migration:** a complete rename, nothing left under the old name.
 - **Heatmap is opt-in and stores counts only:** privacy; typing can't be reconstructed.
 - **Per-app heatmap counts are part of the heatmap opt-in** (window class or Steam game, never
   titles); `days` stays the all-apps total so old files load unchanged.
@@ -95,7 +96,7 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **Transparent keys fall through to the base layer only** (`transparency.BASE_ONLY`): set-layer is
   `layer_move` (only target and base active), and LT/MO layers are reached from the base. A full
   stack walk showed misleading blanks. Switch in `KeyboardView.set_layer` if that changes.
-- **Tray menu**: status / Show|Hide Vibemapp / Smart Layers / Show Overlay / Preferences / Quit; no mnemonics.
+- **Lighting animation names stay English in every language:** they're the names Oryx shows.
 - **Dev-run conflict is a warning, not a block:** banner with "Quit Installed App".
 
 ## Known issues / dead ends
@@ -104,7 +105,6 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **Overlay must never unmap to hide:** Hyprland then moves keyboard focus off other layer-shell
   panels (found with Noctalia's session menu). It parks on BACKGROUND instead (`ui/overlay.py`).
 - **Test-teardown dead end:** `Gio.TestDBus` stalled 30 s on teardown. Tray tests use a private `dbus-daemon`.
-- **Screenshots:** no grim or screenshot portal; GTK renders them (the `screenshots` skill), never the real compositor.
 - **Dev and installed side by side:** with the real keyboard both drive Smart Layers. The warning banner
   lives in the window, so a dev run in the tray with no window doesn't warn. Accepted for a dev tool.
 - **No `.Devel` desktop file or icon:** fine on Hyprland and Noctalia; GNOME Shell wouldn't match it.

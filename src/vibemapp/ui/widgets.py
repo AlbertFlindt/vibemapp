@@ -9,6 +9,8 @@ gi.require_version("Gsk", "4.0")
 gi.require_version("Graphene", "1.0")
 from gi.repository import Gdk, Graphene, Gsk, Gtk, Pango  # noqa: E402
 
+from .i18n import _  # noqa: E402
+
 
 class LayerDot(Gtk.Widget):
     """A small circle filled with an Oryx layer colour."""
@@ -204,15 +206,19 @@ class FingerLoadChart(Gtk.Widget):
 
     # --- drawing ---------------------------------------------------------
 
-    def _text(self, snapshot: Gtk.Snapshot, text: str, cx: float, y: float, scale: float,
-              color: Gdk.RGBA, bold: bool = False) -> float:
-        """Draw ``text`` centred on ``cx`` with its top at ``y``; returns its height."""
+    def _layout(self, text: str, scale: float, bold: bool = False) -> Pango.Layout:
         layout = self.create_pango_layout(text)
         attrs = Pango.AttrList()
         attrs.insert(Pango.attr_scale_new(scale))
         if bold:
             attrs.insert(Pango.attr_weight_new(Pango.Weight.SEMIBOLD))
         layout.set_attributes(attrs)
+        return layout
+
+    def _text(self, snapshot: Gtk.Snapshot, text: str, cx: float, y: float, scale: float,
+              color: Gdk.RGBA, bold: bool = False) -> float:
+        """Draw ``text`` centred on ``cx`` with its top at ``y``; returns its height."""
+        layout = self._layout(text, scale, bold)
         width, height = layout.get_pixel_size()
         snapshot.save()
         snapshot.translate(Graphene.Point().init(round(cx - width / 2), round(y)))
@@ -232,7 +238,9 @@ class FingerLoadChart(Gtk.Widget):
 
         columns = 10 + self.GAP
         column = width / columns
-        names = self._names if column >= 46 else self._initials
+        # Full names when they all fit their column (they're longer in some languages).
+        widest = max((self._layout(n, 0.85).get_pixel_size()[0] for n in self._names), default=0)
+        names = self._names if widest <= column - 4 else self._initials
         row_h = 17
         base = height - 3 * row_h - 6                 # y of the bars' bottom edge
         room = base - 8
@@ -258,7 +266,8 @@ class FingerLoadChart(Gtk.Widget):
             marker_y = base - self._capacities[i] / scale * room
             snapshot.append_color(
                 fg, Graphene.Rect().init(cx - bar_w / 2 - 3, round(marker_y) - 1, bar_w + 6, 2))
-            self._text(snapshot, f"{round(load * 100)}%", cx, base + 5, 0.85, fg, bold=True)
+            self._text(snapshot, _("{pct}%").format(pct=round(load * 100)), cx, base + 5, 0.85, fg,
+                       bold=True)
             self._text(snapshot, names[i], cx, base + 5 + row_h, 0.85, dim)
         for group, label in enumerate(self._hands):
             first = group * 5

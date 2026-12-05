@@ -1,10 +1,20 @@
 fs = import('fs')
 
-install_data('io.github.albertflindt.Vibemapp.desktop',
+# The desktop file and metainfo get the translations from po/ merged in.
+i18n.merge_file(
+  input: 'io.github.albertflindt.Vibemapp.desktop',
+  output: 'io.github.albertflindt.Vibemapp.desktop',
+  type: 'desktop',
+  po_dir: '../po',
+  install: true,
   install_dir: datadir / 'applications',
 )
 
-install_data('io.github.albertflindt.Vibemapp.metainfo.xml',
+i18n.merge_file(
+  input: 'io.github.albertflindt.Vibemapp.metainfo.xml',
+  output: 'io.github.albertflindt.Vibemapp.metainfo.xml',
+  po_dir: '../po',
+  install: true,
   install_dir: datadir / 'metainfo',
 )
 

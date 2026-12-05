@@ -35,6 +35,7 @@ configure_file(
   install_mode: 'rwxr-xr-x',
 )
 
+subdir('po')
 subdir('data')
 
 gnome.post_install(
