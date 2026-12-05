@@ -5,7 +5,7 @@ description: Render Vibemapp screenshots (pages, dialogs, tray menu, overlay, ke
 There is no grim or screenshot portal; GTK renders the pages off screen from the mock service.
 
 - Pages and dialogs: `PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png [--page smart-layers|heatmap|lighting|overlay] [--dialog add-rule|preferences|…]`.
-  `--page lighting --effect RAINDROPS` picks the animation (QMK name, frozen at render time).
+  `--page lighting --effect RAINDROPS` picks the animation (QMK name, frozen at render time). `--follow` turns on Follow Keyboard; `--find=moving,several,` opens Find the Animation with those answers (empty = Not Sure).
 - In a Plasma session the window never maps for it (render fails with `None`): run it in a headless
   KWin, `kwin_wayland --virtual --no-lockscreen --width 1400 --height 1600 --socket wl-shot
   --exit-with-session "sh -c 'PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png …'"`.

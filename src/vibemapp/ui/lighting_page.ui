@@ -115,6 +115,18 @@
                                       </object>
                                     </child>
                                     <child>
+                                      <object class="AdwActionRow" id="find_row">
+                                        <property name="title" translatable="yes">Find the Animation</property>
+                                        <property name="subtitle" translatable="yes">Answer a few questions about what the keyboard shows</property>
+                                        <property name="activatable">True</property>
+                                        <child type="suffix">
+                                          <object class="GtkImage">
+                                            <property name="icon-name">go-next-symbolic</property>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
                                       <object class="AdwActionRow" id="speed_row">
                                         <property name="title" translatable="yes">Speed</property>
                                         <child type="suffix">
