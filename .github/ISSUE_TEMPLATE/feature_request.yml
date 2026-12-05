@@ -1,0 +1,47 @@
+name: Feature request
+description: An idea for something Vibemapp should do.
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [roadmap](https://github.com/AlbertFlindt/vibemapp/blob/main/ROADMAP.md) and the [open issues](https://github.com/AlbertFlindt/vibemapp/issues) first, in case it's already planned.
+        Vibemapp never flashes firmware or writes to the keyboard's EEPROM, so changing the layout itself stays in Oryx.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The problem or the situation, more than the solution. "When I switch to my game, I want…"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: What you'd see or click. Optional, but it helps.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Live Layout
+        - Smart Layers
+        - Overlay
+        - Trackpad and Trackball
+        - Heatmap and Insights
+        - Tray Icon
+        - Something new
+    validations:
+      required: false
+  - type: input
+    id: setup
+    attributes:
+      label: Your keyboard and desktop
+      description: If it matters for the idea.
+      placeholder: "e.g. Moonlander on Hyprland"
+    validations:
+      required: false
