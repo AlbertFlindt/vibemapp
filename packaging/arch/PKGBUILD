@@ -10,7 +10,7 @@ url="https://github.com/AlbertFlindt/vibemapp"
 license=('GPL-3.0-or-later')
 depends=('python' 'python-gobject' 'python-cairo' 'gtk4' 'libadwaita' 'glib2' 'pango' 'graphene'
          'hicolor-icon-theme')
-makedepends=('meson' 'git')
+makedepends=('meson' 'git' 'gettext')
 # The UI tests need a display; Xvfb gives them one in a clean chroot too.
 checkdepends=('xorg-server-xvfb')
 optdepends=('hyprland: Smart Layers focus tracking'

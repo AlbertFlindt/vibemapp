@@ -16,6 +16,5 @@ what's missing.
 - [ ] Sway, if the feedback asks for it.
 
 ## Later
-- [ ] Translations: `po/` (`POTFILES`, `LINGUAS`) and meson `i18n.gettext('vibemapp')`. Strings
-      are already in `_()`.
+- [ ] More translations: Danish is done (2.1); add a language with `po/<lang>.po` and `po/LINGUAS`.
 - [ ] niri: it has a focus event stream over IPC, so it's cheap.

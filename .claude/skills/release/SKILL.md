@@ -35,7 +35,8 @@ Then, on a release branch:
 1. `python3 build-aux/version.py release`: dates the section and sets the PKGBUILD (`pkgrel=1`),
    the metainfo screenshot URLs and "Latest release" in `PROGRESS.md`.
 2. By hand: a `<release>` entry first in `<releases>` in
-   `data/io.github.albertflindt.Vibemapp.metainfo.xml`, one short paragraph.
+   `data/io.github.albertflindt.Vibemapp.metainfo.xml`, one short paragraph, in
+   `<description translate="no">` (release notes aren't translated).
 3. Prune `PROGRESS.md`: delete what this release made true or obsolete (shipped next steps,
    fixed issues, items now verified), and move a decision that's just how the code works to
    `docs/SPEC.md`. In `ROADMAP.md`, check the shipped items; drop a finished milestone.

@@ -60,6 +60,7 @@ and update it with the change). Release history: `CHANGELOG.md` (not loaded).
 - System packages only. There's no pip, pytest or blueprint-compiler; use stdlib `unittest`.
 - UI follows the GNOME HIG: libadwaita widgets and colours only, title-case headings,
   user-visible strings in `_()` (gettext domain `vibemapp`).
+  New or changed strings: `python3 build-aux/po_check.py --update`, then translate them in `po/da.po`.
 - The PKGBUILD lives in `packaging/arch/` on purpose. `makepkg -c/-C` runs `rm -rf ./src`,
   which would wipe our source tree if the PKGBUILD sat at the repo root.
 - **Every merge that changes the app is a pre-release; stable releases only when asked.** Set the
