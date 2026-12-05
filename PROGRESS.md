@@ -28,10 +28,10 @@ How things work: `docs/SPEC.md`.
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
   wasn't run against the live Oryx API (blocked in the cloud session). Check with an unflashed edit.
-- Lighting (2.1): ported firmware25 code, not compared with the keyboard. 33 Oryx `disabledAnimations`
-  names are guesses (`Effect.oryx_verified`), Digital Rain's tick is estimated, the Moonlander uses
-  rev A's LED table, and Oryx Live Colours ending the cycle is read from source only. Follow
-  Keyboard's counting is checked by tests, not yet against the keyboard over days of use.
+- Lighting (2.1): firmware25 code checked line by line against its source, not the keyboard. 33 Oryx
+  `disabledAnimations` names are guesses (`Effect.oryx_verified`), Digital Rain's tick is estimated,
+  Moonlander uses rev A's LEDs, Live Colours ending the cycle and Follow Keyboard are untested on it.
+  Oryx's colour keys (keymap.c `HSV_h_s_v`) aren't counted: JSON code unknown (add one, read the cache).
 - AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check

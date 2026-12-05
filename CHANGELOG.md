@@ -21,6 +21,9 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
 ### Fixed
 - Find the Animation lists Riverflow under waves across the keyboard, where it looks to be, not
   under random.
+- The Lighting preview matches the firmware more closely: Splash, Solid Splash and Nexus light
+  only the ring around the pressed key instead of the whole keyboard, the Typing Heatmap no longer
+  warms keys on the other half and cools at the keyboard's pace, and Pixel Flow starts full.
 - The Arch package builds in a clean chroot and on any desktop: its tests run on their own
   hidden display, session bus and settings, and two timing-dependent tests no longer fail at random.
 

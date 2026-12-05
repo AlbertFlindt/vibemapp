@@ -362,7 +362,8 @@ def atan2_8(dy: int, dx: int) -> int:
 
 
 def sqrt16(x: int) -> int:
-    return min(math.isqrt(max(x, 0)), 255)
+    # Takes a uint16_t: a larger sum (the Moonlander's far corners) wraps.
+    return min(math.isqrt(x & 0xFFFF), 255)
 
 
 def hsv_to_rgb(h: int, s: int, v: int) -> tuple[int, int, int]:
@@ -386,6 +387,12 @@ def hsv_to_rgb(h: int, s: int, v: int) -> tuple[int, int, int]:
     if region == 4:
         return t, p, v
     return v, p, q
+
+
+def _ring(tick: int, dist: int) -> int:
+    """``uint16_t effect = tick - dist`` capped at 255, as the splash effects
+    do it: before the ring reaches an LED the difference wraps, so it stays dark."""
+    return min((tick - dist) & 0xFFFF, 255)
 
 
 # --- renderer ------------------------------------------------------------------------
@@ -670,7 +677,9 @@ class EffectRenderer:
         return 3000 // scale16by8(qadd8(self.speed, 16), 16)
 
     def _fx_pixel_flow(self, t: int) -> None:
-        state: list[RGB] = self._state.setdefault("led", [_BLACK] * self.leds.count)  # type: ignore[assignment]
+        if self._init:                                      # a strip of random pixels
+            self._state["led"] = [self._random_pixel() for _ in range(self.leds.count)]
+        state: list[RGB] = self._state["led"]               # type: ignore[assignment]
         if t < self._state.get("wait", 0):                   # type: ignore[operator]
             return
         self.colors = list(state)
@@ -814,7 +823,7 @@ class EffectRenderer:
         return h, qadd8(v, 255 - effect)
 
     def _nexus(self, h: int, v: int, dx: int, dy: int, dist: int, tick: int) -> tuple[int, int]:
-        effect = min(max(tick - dist, 0), 255)
+        effect = _ring(tick, dist)
         if dist > 72:
             effect = 255
         if (dx > 8 or dx < -8) and (dy > 8 or dy < -8):
@@ -823,13 +832,13 @@ class EffectRenderer:
 
     @staticmethod
     def _splash_math(h: int, v: int, dx: int, dy: int, dist: int, tick: int) -> tuple[int, int]:
-        effect = min(max(tick - dist, 0), 255)
+        effect = _ring(tick, dist)
         return h + effect, qadd8(v, 255 - effect)
 
     @staticmethod
     def _solid_splash_math(h: int, v: int, dx: int, dy: int, dist: int,
                            tick: int) -> tuple[int, int]:
-        effect = min(max(tick - dist, 0), 255)
+        effect = _ring(tick, dist)
         return h, qadd8(v, 255 - effect)
 
     def _fx_solid_reactive_wide(self, t: int) -> None:
@@ -871,22 +880,25 @@ class EffectRenderer:
         for i, (x, y) in enumerate(self.leds.points):
             if i == led:
                 continue
-            ddx, ddy = i8(x0 - x), i8(y0 - y)
+            ddx, ddy = x0 - x, y0 - y                 # int16_t in the firmware
             dist = sqrt16(ddx * ddx + ddy * ddy)
             if dist <= 40:
                 heat[i] = qadd8(heat[i], min(qsub8(40, dist), 16))
 
     def _fx_typing_heatmap(self, t: int) -> None:
-        last = self._state.get("decay", t)
-        steps = (t - last) // 25                              # type: ignore[operator]
-        if steps > 0:
-            self._heat = [max(h - steps, 0) for h in self._heat]
-            self._state["decay"] = last + steps * 25          # type: ignore[operator]
-        else:
-            self._state.setdefault("decay", t)
+        # Each render pass paints, then cools every key by one if 25 ms passed
+        # since the last cooling (the timer restarts then, so one step a frame).
+        # After a gap advance() didn't replay, a step for each frame missed.
+        last = self._state.setdefault("decay", t)
+        elapsed = t - last                                    # type: ignore[operator]
+        steps = min(max(elapsed // FRAME_MS, 1), 255) if elapsed >= 25 else 0
+        if steps:
+            self._state["decay"] = t
         self.colors = [hsv_to_rgb(170 - qsub8(h, 85), self.sat,
                                   scale8((qadd8(170, h) - 170) * 3, self.val))
                        for h in self._heat]
+        if steps:
+            self._heat = [qsub8(h, steps) for h in self._heat]
 
 
 # --- following the keyboard ----------------------------------------------------------
