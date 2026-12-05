@@ -88,7 +88,9 @@ TRAITS: dict[str, Traits] = {
     "STARLIGHT": _t(MOVING, ONE, SCATTERED),
     "STARLIGHT_DUAL_SAT": _t(MOVING, ONE, SCATTERED),
     "STARLIGHT_DUAL_HUE": _t(MOVING, ONE, SCATTERED),
-    "RIVERFLOW": _t(MOVING, ONE, SCATTERED),
+    # Each LED pulses a little later than the one before it, in LED order (row
+    # by row), so the pulse rolls across the keyboard.
+    "RIVERFLOW": _t(MOVING, ONE, WAVES),
     # Dark unless Oryx is connected and sending colours.
     "ORYX_WEBHID": _t(DARK, ONE),
 }

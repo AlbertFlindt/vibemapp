@@ -85,6 +85,14 @@ class QuestionTests(unittest.TestCase):
         self.assertEqual(question.key, "colours")
         self.assertEqual(finder.narrow(names, question, finder.ONE), ["SOLID_COLOR"])
 
+    def test_riverflow_is_a_wave(self) -> None:
+        names, asked = list(finder.TRAITS), []
+        answers = {"rest": finder.MOVING, "colours": finder.ONE, "pattern": finder.WAVES}
+        while (q := finder.next_question(names, asked)) is not None:
+            asked.append(q.key)
+            names = finder.narrow(names, q, answers[q.key])
+        self.assertIn("RIVERFLOW", names)
+
     def test_every_effect_can_be_reached(self) -> None:
         """Answering truthfully leaves at most SHOW_AT candidates."""
         for name, traits in finder.TRAITS.items():
