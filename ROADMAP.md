@@ -13,8 +13,8 @@ what's missing.
 - [ ] Announced where ZSA and Linux desktop users are (ZSA's community, r/ErgoMechKeyboards,
       r/hyprland, r/kde, r/gnome), asking which desktop and keyboard people use.
 - [ ] ErgoDox EZ and Planck EZ confirmed by people who own one.
-- [ ] Sway, if the feedback asks for it.
+- [ ] niri: it has a focus event stream over IPC.
 
 ## Later
 - [ ] More translations: Danish is done (2.1); add a language with `po/<lang>.po` and `po/LINGUAS`.
-- [ ] niri: it has a focus event stream over IPC, so it's cheap.
+- [ ] Sway, if the feedback asks for it.
