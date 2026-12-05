@@ -18,6 +18,10 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
   shows (does it move, react to keys, how many colours, what shape) and compare the few
   animations that match side by side. Picking one starts Follow Keyboard from it.
 
+### Fixed
+- Find the Animation lists Riverflow under waves across the keyboard, where it looks to be, not
+  under random.
+
 ## 2.0.0 (2026-12-04)
 
 ### Added
