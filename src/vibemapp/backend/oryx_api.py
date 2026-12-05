@@ -15,7 +15,9 @@ objects like::
 
 ``revision { config }`` is a JSON scalar of the layout's settings. It holds only
 what differs from Oryx's defaults (checked 2026-10-29: a layout with the default
-tapping term has no tapping-term entry). Each key object also has its own
+tapping term has no tapping-term entry). ``disabledAnimations`` lists the RGB
+animations turned off, in Oryx's names (checked 2026-12-05 against the layout's
+exported ``config.h``; see ``lighting``). Each key object also has its own
 ``tappingTerm`` (null for the global one).
 
 ``revision { navigators }`` is a JSON scalar naming the ZSA Navigator modules
@@ -470,7 +472,17 @@ def parse_layout(data: dict[str, Any], model: KeyboardModel | None = None) -> La
         tapping_term_ms=tapping_term(_config(revision).get("tappingTerm")),
         navigators=navs or (),
         navigators_known=navs is not None,
+        disabled_animations=disabled_animations(revision),
     )
+
+
+def disabled_animations(revision: dict[str, Any]) -> tuple[str, ...]:
+    """Oryx's names of the RGB animations the layout turns off
+    (``config.disabledAnimations``); () when there are none."""
+    names = _config(revision).get("disabledAnimations")
+    if not isinstance(names, list):
+        return ()
+    return tuple(n for n in names if isinstance(n, str) and n)
 
 
 # --- network + cache ------------------------------------------------------------------

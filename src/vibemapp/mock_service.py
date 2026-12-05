@@ -186,7 +186,10 @@ def voyager_layout(navigators: tuple[Navigator, ...] = ()) -> Layout:
     media_color = "#2190a4"
     media = _layer_keys(
         [["", "", "", "", "", "", "", "", "", "", "", "Reset"],
-         ["", "", "", "", "", "", "", {"tap_label": "Vol−",
+         ["", {"tap_label": "RGB", "tap_code": "RGB_TOG"},
+          {"tap_label": "RGB→", "tap_code": "RGB_MOD"},
+          {"tap_label": "Bri−", "tap_code": "RGB_VAD"},
+          {"tap_label": "Bri+", "tap_code": "RGB_VAI"}, "", "", {"tap_label": "Vol−",
           "glyph": "audio-volume-low-symbolic", "color": media_color},
           {"tap_label": "Vol+", "glyph": "audio-volume-high-symbolic",
            "color": media_color},
@@ -215,7 +218,15 @@ def voyager_layout(navigators: tuple[Navigator, ...] = ()) -> Layout:
     )
     return Layout(MOCK_LAYOUT_ID, "Albert's Voyager", geometry, layers,
                   revision_id=MOCK_REVISION_ID, navigators=navigators,
-                  navigators_known=True)
+                  navigators_known=True, disabled_animations=MOCK_DISABLED_ANIMATIONS)
+
+
+# A real Voyager layout's Oryx ``disabledAnimations``.
+MOCK_DISABLED_ANIMATIONS = (
+    "alphaMods", "reactiveCross", "gradientUpDown", "pendulum", "reactiveMulticross",
+    "reactiveSplash", "gradientLeftRight", "spinBandSat", "reactiveNexus", "starlightDualHue",
+    "spinBandHue", "cyclePinwheel", "rainbowBeacon", "reactiveMultinexus",
+    "reactiveSolidSplash", "reactiveSolidMultisplash")
 
 
 def demo_rules() -> list[AppRule]:

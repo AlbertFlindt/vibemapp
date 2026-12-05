@@ -4,7 +4,11 @@ description: Render Vibemapp screenshots (pages, dialogs, tray menu, overlay, ke
 ---
 There is no grim or screenshot portal; GTK renders the pages off screen from the mock service.
 
-- Pages and dialogs: `PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png [--page smart-layers|heatmap|overlay] [--dialog add-rule|preferences|…]`
+- Pages and dialogs: `PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png [--page smart-layers|heatmap|lighting|overlay] [--dialog add-rule|preferences|…]`.
+  `--page lighting --effect RAINDROPS` picks the animation (QMK name, frozen at render time).
+- In a Plasma session the window never maps for it (render fails with `None`): run it in a headless
+  KWin, `kwin_wayland --virtual --no-lockscreen --width 1400 --height 1600 --socket wl-shot
+  --exit-with-session "sh -c 'PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png …'"`.
 - Tray menu (private dbus-daemon, real dbusmenu layout): `PYTHONPATH=src python3 tests/ui/tray_menu_shot.py OUT.png [--state ready|no-keyboard|smart-off] [--window-visible]`
 - Overlay over a checkerboard/busy backdrop: `PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png --overlay [--backdrop busy] [--half-spacing 40] [--size 1920x1080 --width-mm 530] [--layer 1] [--press 3,15] [--anchor top-right]`
 - Trackpad/trackball, frozen mid-gesture (scenes: one-finger, two-finger, scroll, tap, click,

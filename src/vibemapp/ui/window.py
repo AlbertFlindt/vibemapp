@@ -1,4 +1,5 @@
-"""Main window: sidebar navigation between Layout, Smart Layers, Heatmap, Overlay, Insights
+"""Main window: sidebar navigation between Layout, Smart Layers, Heatmap, Lighting, Overlay,
+Insights
 and the trackpad or trackball (grayed out when the keyboard has none)."""
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from .device_dialog import DeviceDialog  # noqa: E402
 from . import instance_check  # noqa: E402
 from .i18n import _  # noqa: E402
 from .layout_page import LayoutPage  # noqa: E402
+from .lighting_page import LightingPage  # noqa: E402
 from ..appid import is_devel  # noqa: E402
 from .resources import app_title, ui_file  # noqa: E402
 from .rules_model import layer_label  # noqa: E402
@@ -25,14 +27,14 @@ from .pointer_activity import device_icon, device_title  # noqa: E402
 from .pointer_page import PointerPage  # noqa: E402
 from .smart_layers_page import SmartLayersPage  # noqa: E402
 
-PAGES = ("layout", "smart-layers", "heatmap", "overlay", "insights", "pointer")
+PAGES = ("layout", "smart-layers", "heatmap", "lighting", "overlay", "insights", "pointer")
 
 
 def page_title(name: str, pointer_kind=None) -> str:
     if name == "pointer":
         return device_title(pointer_kind)
     return {"layout": _("Layout"), "smart-layers": _("Smart Layers"),
-            "heatmap": _("Heatmap"), "overlay": _("Overlay"),
+            "heatmap": _("Heatmap"), "lighting": _("Lighting"), "overlay": _("Overlay"),
             "insights": _("Insights")}[name]
 
 
@@ -48,6 +50,7 @@ class Window(Adw.ApplicationWindow):
     layout_page: LayoutPage = Gtk.Template.Child()
     smart_layers_page: SmartLayersPage = Gtk.Template.Child()
     heatmap_page: HeatmapPage = Gtk.Template.Child()
+    lighting_page: LightingPage = Gtk.Template.Child()
     overlay_page: OverlayPage = Gtk.Template.Child()
     insights_page: InsightsPage = Gtk.Template.Child()
     pointer_page: PointerPage = Gtk.Template.Child()
@@ -78,6 +81,7 @@ class Window(Adw.ApplicationWindow):
         self.layout_page.setup(service, controller)
         self.smart_layers_page.setup(service, controller, self.add_toast)
         self.heatmap_page.setup(service, controller)
+        self.lighting_page.setup(service, controller)
         self.overlay_page.setup(service, controller, settings, self.add_toast)
         self.insights_page.setup(service, controller)
         self.pointer_page.setup(service, settings, self.add_toast)
@@ -110,7 +114,7 @@ class Window(Adw.ApplicationWindow):
         # One banner under each page's header bar (HIG placement); each page
         # has its own toolbar view.
         for page in (self.layout_page, self.smart_layers_page, self.heatmap_page,
-                     self.overlay_page, self.insights_page, self.pointer_page):
+                     self.lighting_page, self.overlay_page, self.insights_page, self.pointer_page):
             toolbar = page.get_child()
             if not isinstance(toolbar, Adw.ToolbarView):
                 continue
@@ -312,6 +316,7 @@ class Window(Adw.ApplicationWindow):
         self.layout_page.teardown()
         self.smart_layers_page.teardown()
         self.heatmap_page.teardown()
+        self.lighting_page.teardown()
         self.overlay_page.teardown()
         self.insights_page.teardown()
         self.pointer_page.teardown()

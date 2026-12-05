@@ -1,6 +1,6 @@
 # Progress / handoff
 
-**Last updated:** 2026-12-04. **Latest release:** 2.0.0 (details in `CHANGELOG.md`).
+**Last updated:** 2026-12-05. **Latest release:** 2.0.0 (details in `CHANGELOG.md`).
 How things work: `docs/SPEC.md`.
 
 ## Current state
@@ -28,13 +28,16 @@ How things work: `docs/SPEC.md`.
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
   wasn't run against the live Oryx API (blocked in the cloud session). Check with an unflashed edit.
+- Lighting (2.1): ported firmware25 code, not compared with the keyboard. 33 Oryx `disabledAnimations`
+  names are guesses (`Effect.oryx_verified`), Digital Rain's tick is estimated, the Moonlander uses
+  rev A's LED table, and Oryx Live Colours ending the cycle is read from source only.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check
   the cached layout JSON after changing it in Oryx. Per-key terms are verified to exist.
 
 ## Next steps
 The immediate ones. The milestones after them are in `ROADMAP.md`.
-1. Check the Plasma and GNOME items under "Not verified" in daily use.
+1. Check the Plasma, GNOME and Lighting items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
 3. 3.0 (`ROADMAP.md`): publish on the AUR (`packaging/arch/aur-publish.sh`).
 
@@ -72,6 +75,7 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **GNOME focus is our own Shell extension**, shipped and enabled from the banner: Mutter exposes nothing else.
 - **Start at Login is an XDG autostart entry** except on Hyprland, which ignores them.
 - **No flashing or EEPROM writes:** by design; the command allow-list enforces it.
+- **Lighting is a preview, not a remote:** the protocol can't read or set the animation; LED writes stay off.
 - **`uaccess` udev rules instead of ZSA's `plugdev` group:** no group membership needed.
 - **Restore layer 0 on exit:** otherwise the keyboard stays on the last app's layer.
 - **Fallback layer defaults to "Don't change":** least surprising for a new layout.
@@ -85,13 +89,11 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **No rule-based coach** (dropped 2026-10-20 after trying it on a Voyager). It
   suggested odd swaps (O↔Æ, Shift↔U); even restricted to non-letter keys it wasn't useful. Letters are
   compared as whole well-known layouts instead (Alternative Layouts), with Æ Ø Å kept in place.
-- **Close hides to the tray:** Hyprland has no minimise.
 - **Steam detection also reads the process environment:** a class regex misses native games.
 - **Single-game Steam picker removed:** too Steam-focused. "All Steam Games" stays.
 - **Transparent keys fall through to the base layer only** (`transparency.BASE_ONLY`): set-layer is
   `layer_move` (only target and base active), and LT/MO layers are reached from the base. A full
   stack walk showed misleading blanks. Switch in `KeyboardView.set_layer` if that changes.
-- **Always open on the Layout page:** `last-page` was removed.
 - **Tray menu**: status header / Show|Hide Vibemapp / Smart Layers / Show Overlay
   / Preferences / Quit. No mnemonics.
 - **Dev-run conflict is a warning, not a block:** banner with "Quit Installed App".
@@ -102,9 +104,7 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **Overlay must never unmap to hide:** Hyprland then moves keyboard focus off other layer-shell
   panels (found with Noctalia's session menu). It parks on BACKGROUND instead (`ui/overlay.py`).
 - **Test-teardown dead end:** `Gio.TestDBus` stalled 30 s on teardown. Tray tests use a private `dbus-daemon`.
-- **Screenshots:** no grim or screenshot portal. GTK renders pages, `tray_menu_shot.py` draws the real
-  dbusmenu layout, `tooltip_shot.py` calls `do_query_tooltip` (synthetic pointer warps stall on Hyprland),
-  and the overlay is drawn over a test backdrop. None are captures of the real compositor.
+- **Screenshots:** no grim or screenshot portal; GTK renders them (the `screenshots` skill), never the real compositor.
 - **Dev and installed side by side:** with the real keyboard both drive Smart Layers. The warning banner
   lives in the window, so a dev run in the tray with no window doesn't warn. Accepted for a dev tool.
 - **No `.Devel` desktop file or icon:** fine on Hyprland and Noctalia; GNOME Shell wouldn't match it.
