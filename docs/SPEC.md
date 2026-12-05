@@ -580,10 +580,19 @@ temp dir, because opening a fixed-path schema at another path aborts GIO.
   file, metainfo, icons, the compiled gschema, the `.mo` translations and
   `/usr/lib/udev/rules.d/50-zsa.rules`.
 - `packaging/arch/PKGBUILD` builds the `v$pkgver` tag from GitHub:
-  `depends=(python python-gobject python-cairo gtk4 libadwaita glib2)`, `makedepends=(meson git gettext)`,
-  optdepends `hyprland` and `gtk4-layer-shell`. Its `check()` runs the test suite. The repo copy
-  has `sha256sums=('SKIP')` because CI only creates the tag after the release PR is merged.
+  `depends=(python python-gobject python-cairo gtk4 libadwaita glib2 pango graphene
+  hicolor-icon-theme)` (Pango and Graphene are imported directly, so they're listed though GTK
+  pulls them in), `makedepends=(meson git gettext)`, `checkdepends=(xorg-server-xvfb)`, optdepends the
+  three focus sources and `gtk4-layer-shell`. `conflicts=(keymappforlinux)`, no `replaces`: the old
+  name was never in a repository or on the AUR, so pacman offers to remove it on install. Its
+  `check()` runs the test suite on Xvfb (X11 even in a Wayland session), in a private session bus
+  with memory GSettings, so a build in a clean chroot works and one on a desktop never touches it.
+  The repo copy has `sha256sums=('SKIP')` because CI only creates the tag after the release PR is
+  merged. `vibemapp.install` tells the user to replug the keyboard (pacman's udev hook reloads the
+  rules, but a plugged-in device keeps its old permissions) and how to autostart it.
 - `packaging/arch/aur-publish.sh` publishes it to the AUR: it clones
-  `ssh://aur@aur.archlinux.org/vibemapp.git` into `packaging/arch/aur/` (git-ignored), copies the
-  PKGBUILD and `vibemapp.install`, pins the tag's git checksum with `updpkgsums`, writes `.SRCINFO`,
-  runs `namcap` if installed and commits. It pushes only with `--push`. Only stable tags go to the AUR.
+  `https://aur.archlinux.org/vibemapp.git` anonymously (push URL `ssh://aur@aur.archlinux.org/...`)
+  into `packaging/arch/aur/` (git-ignored) or `$AUR_DIR`, copies the PKGBUILD and
+  `vibemapp.install`, pins the tag's git checksum with `updpkgsums`, writes `.SRCINFO`, runs
+  `namcap` if installed and commits. It pushes only with `--push`. Only stable tags go to the AUR.
+  `AUR_DIR=<scratch dir>` without `--push` is a full rehearsal that needs no AUR account.

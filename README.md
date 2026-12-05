@@ -143,8 +143,23 @@ Nothing is installed from pip.
 
 ## Installation (Arch Linux)
 
+<!-- When https://aur.archlinux.org/packages/vibemapp is live: delete these two lines, the
+comment's closing line and the "Vibemapp isn't on the AUR yet" paragraph below.
+Vibemapp is on the [AUR](https://aur.archlinux.org/packages/vibemapp). Install it with an AUR
+helper, or with `makepkg` from the AUR repo:
+
 ```sh
-sudo pacman -S --needed python python-gobject gtk4 libadwaita glib2 meson git
+paru -S vibemapp    # or: yay -S vibemapp
+# without a helper:
+git clone https://aur.archlinux.org/vibemapp.git && cd vibemapp && makepkg -si
+```
+-->
+
+Vibemapp isn't on the AUR yet. Until it is, build the same package from this repository's
+PKGBUILD, which builds the latest stable release (makepkg installs the dependencies):
+
+```sh
+sudo pacman -S --needed base-devel git
 git clone https://github.com/AlbertFlindt/vibemapp.git
 cd vibemapp/packaging/arch
 makepkg -si
