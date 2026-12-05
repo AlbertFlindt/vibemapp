@@ -32,6 +32,7 @@ How things work: `docs/SPEC.md`.
   names are guesses (`Effect.oryx_verified`), Digital Rain's tick is estimated, the Moonlander uses
   rev A's LED table, and Oryx Live Colours ending the cycle is read from source only. Follow
   Keyboard's counting is checked by tests, not yet against the keyboard over days of use.
+- AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check
   the cached layout JSON after changing it in Oryx. Per-key terms are verified to exist.
@@ -40,7 +41,8 @@ How things work: `docs/SPEC.md`.
 The immediate ones. The milestones after them are in `ROADMAP.md`.
 1. Check the Plasma, GNOME and Lighting items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
-3. 3.0 (`ROADMAP.md`): publish on the AUR (`packaging/arch/aur-publish.sh`).
+3. 3.0: publish on the AUR (`aur-publish.sh`, rehearsed 2026-12-05) with the first stable release
+   after 2.0.0, whose tag has two randomly failing tests; then switch the README's install section.
 
 ## Decisions
 - **Vibemapp owns the overlay's behaviour, not the compositor** (e.g. our own fade animation).
@@ -65,10 +67,8 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
   half spacing is a 0–100 % value, not a toggle.
 - **PKGBUILD builds the GitHub tag, not the working tree:** reproducible packages. Tag and push
   before `makepkg`; use `./run-dev.sh` for untagged work.
-- **Distribution is the AUR, after Plasma and GNOME support:** the first users shouldn't need Hyprland.
-  No AppImage or Flatpak: GTK4 bundling, and the sandbox blocks hidraw, the Hyprland socket and
-  `/proc` for Steam.
-- **PKGBUILD in `packaging/arch/`:** `makepkg -c/-C` deletes `./src`, which at the repo root was our code.
+- **Distribution is the AUR, no AppImage or Flatpak:** GTK4 bundling, and the sandbox blocks
+  hidraw, the Hyprland socket and `/proc` for Steam.
 - **System Python, PyGObject and libadwaita:** nothing from pip, no Rust toolchain.
 - **Focus source is pluggable (`FocusWatcher`):** Hyprland, KWin and GNOME Shell.
 - **Plasma focus is a KWin script Vibemapp loads itself**, reporting to our unique bus name:

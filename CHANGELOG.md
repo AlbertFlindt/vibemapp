@@ -21,6 +21,8 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
 ### Fixed
 - Find the Animation lists Riverflow under waves across the keyboard, where it looks to be, not
   under random.
+- The Arch package builds in a clean chroot and on any desktop: its tests run on their own
+  hidden display, session bus and settings, and two timing-dependent tests no longer fail at random.
 
 ## 2.0.0 (2026-12-04)
 

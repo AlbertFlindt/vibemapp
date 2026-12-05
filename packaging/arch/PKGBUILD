@@ -8,8 +8,11 @@ url="https://github.com/AlbertFlindt/vibemapp"
 # Full text in the repo's LICENSE; Arch's licenses package already ships GPL-3.0-or-later,
 # so it isn't installed again.
 license=('GPL-3.0-or-later')
-depends=('python' 'python-gobject' 'python-cairo' 'gtk4' 'libadwaita' 'glib2')
+depends=('python' 'python-gobject' 'python-cairo' 'gtk4' 'libadwaita' 'glib2' 'pango' 'graphene'
+         'hicolor-icon-theme')
 makedepends=('meson' 'git')
+# The UI tests need a display; Xvfb gives them one in a clean chroot too.
+checkdepends=('xorg-server-xvfb')
 optdepends=('hyprland: Smart Layers focus tracking'
             'kwin: Smart Layers on KDE Plasma (a KWin script Vibemapp loads itself)'
             'gnome-shell: Smart Layers on GNOME (with the bundled Shell extension)'
@@ -31,8 +34,12 @@ build() {
 
 check() {
   cd "$pkgname"
+  # Built on a desktop, the tests still never touch it: X11 on Xvfb, a private session bus
+  # (not the real KWin or GNOME Shell) and settings in memory (not the user's dconf).
   # PyGObject 3.58 calls asyncio APIs deprecated in Python 3.14; not our code.
-  PYTHONPATH=src python -W "ignore::DeprecationWarning:gi.events" -m unittest discover -s tests -t .
+  env -u WAYLAND_DISPLAY GDK_BACKEND=x11 GSETTINGS_BACKEND=memory VIBEMAPP_MEMORY_SETTINGS=1 \
+    dbus-run-session -- xvfb-run -a \
+    env PYTHONPATH=src python -W "ignore::DeprecationWarning:gi.events" -m unittest discover -s tests -t .
 }
 
 package() {

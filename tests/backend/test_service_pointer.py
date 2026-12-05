@@ -102,6 +102,7 @@ class PointerServiceBase(unittest.TestCase):
         self.svc.shutdown()
         shutil.rmtree(os.path.join(self.root, "cache"), ignore_errors=True)
         self.signals.clear()
+        self.nodes.opened.clear()
         self.LAYOUT = layout
         self.svc = self.make()
 
@@ -218,8 +219,10 @@ class LayoutNavigatorTests(PointerServiceBase):
     def test_layout_trackpad_without_touchpad_interface(self) -> None:
         self.remake(with_navigators(NAVIGATORS_TRACKPAD_RIGHT))
         self.wait_connected()
-        self.assertTrue(spin(lambda: self.svc._mouse_reader is not None))  # heuristic first
         self.wait_layout()
+        # The heuristic opened the mouse interface before the layout loaded. Checked by the
+        # opener's record: the reader may already be closed again by the time we look.
+        self.assertIn("hidraw11", self.nodes.opened)
         self.assertEqual(self.svc.get_pointer_kind(), PointerKind.TRACKPAD)
         self.assertEqual(self.signals.count(("changed", PointerKind.TRACKPAD)), 1)
         self.assertIsNone(self.svc._mouse_reader)         # no trackball to look for
@@ -237,10 +240,13 @@ class LayoutNavigatorTests(PointerServiceBase):
         KnownTrackballs(self.state).add(self.svc._pointer_key)
         self.remake(with_navigators(NAVIGATORS_TRACKPAD_RIGHT))
         self.wait_connected()
-        self.assertEqual(self.svc.get_pointer_kind(), PointerKind.TRACKBALL)   # until it loads
         self.wait_layout()
         self.assertEqual(self.svc.get_pointer_kind(), PointerKind.TRACKPAD)
-        self.assertEqual(self.signals[-2:], [("changed", PointerKind.TRACKPAD), ("layout",)])
+        # Remembered trackball until the layout loads. The signals tell the order; sampling
+        # the kind in between races the layout fetch.
+        self.assertEqual([s for s in self.signals if s[0] in ("changed", "layout")],
+                         [("changed", PointerKind.TRACKBALL), ("changed", PointerKind.TRACKPAD),
+                          ("layout",)])
 
 
 class BothNavigatorsTests(PointerServiceBase):
