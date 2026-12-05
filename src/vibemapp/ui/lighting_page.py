@@ -16,6 +16,7 @@ from ..service import KeyboardService  # noqa: E402
 from .controller import DeviceController  # noqa: E402
 from .i18n import _, ngettext  # noqa: E402
 from .keyboard_view import KeyboardView  # noqa: E402,F401  (registers the type)
+from .lighting_tracker import LightingTracker  # noqa: E402
 from .resources import ui_file  # noqa: E402
 from .rows import plain_text  # noqa: E402
 from .rules_model import layer_label  # noqa: E402
@@ -72,6 +73,9 @@ class LightingPage(Adw.Bin):
     effect_caption: Gtk.Label = Gtk.Template.Child()
     speed_scale: Gtk.Scale = Gtk.Template.Child()
     hue_scale: Gtk.Scale = Gtk.Template.Child()
+    sat_scale: Gtk.Scale = Gtk.Template.Child()
+    preview_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    follow_row: Adw.SwitchRow = Gtk.Template.Child()
     effects_group: Adw.PreferencesGroup = Gtk.Template.Child()
     effects_list: Gtk.ListBox = Gtk.Template.Child()
     keys_group: Adw.PreferencesGroup = Gtk.Template.Child()
@@ -96,11 +100,20 @@ class LightingPage(Adw.Bin):
         # A layer whose key colours the preview shows instead of the animation.
         self._shown_layer: int | None = None
         self._max_unit = 0.0
+        self._tracker: LightingTracker | None = None
+        self._own_tracker = False
+        self._tracker_handler = 0
+        # Set while the page itself moves the sliders or the selection to the
+        # tracker's estimate, so that isn't taken as the user calibrating.
+        self._syncing = False
+        self._lights_off = False
 
         self.speed_scale.set_value(lighting.DEFAULT_SPEED)
         self.hue_scale.set_value(lighting.DEFAULT_HUE)
-        self.speed_scale.connect("value-changed", lambda *_a: self._sync_renderer_settings())
-        self.hue_scale.connect("value-changed", lambda *_a: self._sync_renderer_settings())
+        self.sat_scale.set_value(lighting.DEFAULT_SAT)
+        for scale in (self.speed_scale, self.hue_scale, self.sat_scale):
+            scale.connect("value-changed", lambda *_a: self._on_slider_changed())
+        self.follow_row.connect("notify::active", lambda *_a: self._on_follow_toggled())
         self.effects_list.connect("row-activated", self._on_effect_activated)
         self.keys_list.connect("row-activated", self._on_key_activated)
         self.layers_list.connect("row-activated", self._on_layer_activated)
@@ -111,20 +124,34 @@ class LightingPage(Adw.Bin):
         self.keyboard_view.connect("map", lambda *_a: self._start_ticking())
         self.keyboard_view.connect("unmap", lambda *_a: self._stop_ticking())
 
-    def setup(self, service: KeyboardService, controller: DeviceController) -> None:
+    def setup(self, service: KeyboardService, controller: DeviceController,
+              tracker: LightingTracker | None = None) -> None:
+        """``tracker`` is the application's; without one the page keeps its
+        own in memory (tests)."""
         self.service = service
         self.controller = controller
+        if tracker is None:
+            tracker, self._own_tracker = LightingTracker(service, path=""), True
+        self._tracker = tracker
         self._handlers = [
             (service, service.connect("layout-loaded", lambda *_a: self.refresh())),
             (service, service.connect("key-event", self._on_key_event)),
+            (service, service.connect("layer-changed", lambda *_a: self._apply_tracked())),
             (controller, controller.connect("notify::state", lambda *_a: self.refresh())),
+            (tracker, tracker.connect("changed", lambda *_a: self._apply_tracked())),
         ]
+        self._syncing = True
+        self.follow_row.set_active(tracker.following)
+        self._syncing = False
         self.refresh()
 
     def teardown(self) -> None:
         for obj, handler in self._handlers:
             obj.disconnect(handler)
         self._handlers = []
+        if self._own_tracker and self._tracker is not None:
+            self._tracker.shutdown()
+        self._tracker = None
         self._stop_ticking()
         for source in self._flash_sources.values():
             GLib.source_remove(source)
@@ -171,12 +198,95 @@ class LightingPage(Adw.Bin):
         self._shown_layer = None
         self._show_selected()
         self._render()
+        self._apply_tracked()
 
     def _sync_renderer_settings(self) -> None:
         if self._renderer is None:
             return
         self._renderer.speed = int(self.speed_scale.get_value())
         self._renderer.hue = int(self.hue_scale.get_value())
+        self._renderer.sat = int(self.sat_scale.get_value())
+
+    # --- following the keyboard --------------------------------------------
+
+    @property
+    def following(self) -> bool:
+        return self._tracker is not None and self._tracker.following
+
+    def _on_slider_changed(self) -> None:
+        self._sync_renderer_settings()
+        if self.following and not self._syncing:
+            self._tracker.calibrate(hue=int(self.hue_scale.get_value()),
+                                    sat=int(self.sat_scale.get_value()),
+                                    speed=int(self.speed_scale.get_value()))
+
+    def _on_follow_toggled(self) -> None:
+        if self._syncing or self._tracker is None:
+            return
+        active = self.follow_row.get_active()
+        if active and not self._tracker.calibrated and self._layout is not None:
+            # Start from what the preview shows; the user corrects it from here.
+            state = self._state(self._selected)
+            self._tracker.following = True
+            self._tracker.calibrate(mode=state.mode if state and state.enabled else None,
+                                    hue=int(self.hue_scale.get_value()),
+                                    sat=int(self.sat_scale.get_value()),
+                                    speed=int(self.speed_scale.get_value()))
+        else:
+            self._tracker.following = active
+        if not active:
+            self._lights_off = False
+            self._show_selected()
+            self._render(force=True)
+
+    def _apply_tracked(self) -> None:
+        """Show what the keyboard is believed to show."""
+        self._sync_preview_group()
+        if not self.following or self._layout is None or self._renderer is None:
+            return
+        tracker = self._tracker
+        state = tracker.state
+        self._syncing = True
+        try:
+            self.speed_scale.set_value(state.speed)
+            self.hue_scale.set_value(state.hue)
+            self.sat_scale.set_value(state.sat)
+        finally:
+            self._syncing = False
+        self._sync_renderer_settings()
+        if not state.on:
+            self._lights_off = True
+            self.keyboard_view.set_led_colors({g.index: (0, 0, 0) for g in self._layout.geometry})
+            self.effect_title.set_label(_("Lights Off"))
+            self.effect_caption.set_label(_("Estimated from key presses · the lights toggle key "
+                                            "turned them off"))
+            return
+        self._lights_off = False
+        active = self.service.get_active_layer() if self.service is not None else 0
+        layers = self._layout.layers
+        if (state.layer_colors and 0 <= active < len(layers)
+                and layer_led_colors(layers[active])):
+            self.show_layer_colors(active)
+            self.effect_caption.set_label(_("Estimated from key presses · {caption}").format(
+                caption=self.effect_caption.get_label()))
+            return
+        name = tracker.effect_name()
+        if name is None:
+            self.effect_caption.set_label(_("Pick the animation the keyboard shows"))
+            return
+        if name != self._selected or self._shown_layer is not None:
+            self.select_effect(name)
+        else:
+            self._show_selected()
+            self._render(force=True)
+
+    def _sync_preview_group(self) -> None:
+        if self.following:
+            self.preview_group.set_description(
+                _("Set these to what the keyboard shows; presses of its lighting keys move "
+                  "them along"))
+        else:
+            self.preview_group.set_description(_("Only changes the preview, not the keyboard"))
 
     def _state(self, name: str) -> EffectState | None:
         return next((s for s in self._states if s.effect.name == name), None)
@@ -300,7 +410,10 @@ class LightingPage(Adw.Bin):
         if state is None:
             return
         self.effect_title.set_label(state.effect.title)
-        self.effect_caption.set_label(effect_caption(state, self.enabled_count))
+        caption = effect_caption(state, self.enabled_count)
+        if self.following and self._tracker.effect_name() == self._selected:
+            caption = _("Estimated from key presses · {caption}").format(caption=caption)
+        self.effect_caption.set_label(caption)
         for name, check in self._checks.items():
             check.set_visible(name == self._selected)
 
@@ -308,6 +421,7 @@ class LightingPage(Adw.Bin):
         if name not in lighting.EFFECTS_BY_NAME:
             return
         self._selected = name
+        self._lights_off = False
         if self._shown_layer is not None and self._layout is not None:
             self._shown_layer = None
             self._sync_layer_checks()
@@ -323,8 +437,13 @@ class LightingPage(Adw.Bin):
 
     def _on_effect_activated(self, _box: Gtk.ListBox, row: Gtk.ListBoxRow) -> None:
         name = getattr(row, "effect_name", None)
-        if name:
-            self.select_effect(name)
+        if not name:
+            return
+        state = self._state(name)
+        if self.following and state is not None and state.enabled:
+            # The user says the keyboard shows this one.
+            self._tracker.calibrate(mode=state.mode)
+        self.select_effect(name)
 
     def _on_key_activated(self, _box: Gtk.ListBox, row: Gtk.ListBoxRow) -> None:
         index = getattr(row, "key_index", None)
@@ -384,8 +503,8 @@ class LightingPage(Adw.Bin):
         self._render()
         return GLib.SOURCE_CONTINUE
 
-    def _render(self) -> None:
-        if self._renderer is None or self._shown_layer is not None:
+    def _render(self, force: bool = False) -> None:
+        if self._renderer is None or self._shown_layer is not None or self._lights_off:
             return
-        if self._renderer.advance(self._now_ms):
+        if self._renderer.advance(self._now_ms) or force:
             self.keyboard_view.set_led_colors(self._renderer.key_colors())

@@ -1,7 +1,7 @@
 """Render the app window (with the mock service) to a PNG — a dev tool, not a test.
 
     PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png [--page smart-layers|heatmap|lighting|overlay|insights]
-        [--effect RAINDROPS]
+        [--effect RAINDROPS] [--follow]
         [--dialog add-rule|edit-rule|focused-rule|preferences|device|about|shortcuts] [--silent-layers 3]
         [--size 1000x680] [--delay 2500] [--layer 2] [--press 3,15]
     PYTHONPATH=src python3 tests/ui/screenshot.py OUT.png --overlay
@@ -65,6 +65,8 @@ def main() -> int:
                         choices=["layout", "smart-layers", "heatmap", "lighting", "overlay",
                                  "insights", "pointer"])
     parser.add_argument("--effect", help="QMK effect shown on the Lighting page, e.g. RAINDROPS")
+    parser.add_argument("--follow", action="store_true",
+                        help="turn on Follow Keyboard on the Lighting page")
     parser.add_argument("--overlay-layers",
                         help="comma-separated layers ticked on the Overlay page, e.g. 1,2")
     parser.add_argument("--dialog")
@@ -142,6 +144,8 @@ def main() -> int:
         win.show_page(args.page)
         if args.effect:
             win.lighting_page.select_effect(args.effect)
+        if args.follow:
+            win.lighting_page.follow_row.set_active(True)
         if args.pointer and args.page == "pointer":
             # Freeze the scene: the mock's own pointer script would replace it.
             for obj, handler in win.pointer_page._handlers:

@@ -31,7 +31,7 @@ from __future__ import annotations
 import math
 import random
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Iterable, Sequence
 
@@ -889,6 +889,97 @@ class EffectRenderer:
                        for h in self._heat]
 
 
+# --- following the keyboard ----------------------------------------------------------
+#
+# The firmware keeps mode, hue, saturation and speed in EEPROM and never reports
+# them, so they are estimated: start from what the user says the keyboard shows,
+# then apply every lighting key press as the firmware would (process_rgb.c:
+# Shift reverses each key; steps from rgb_matrix.h; RGB_TOG on ZSA boards only
+# switches the LED flags, voyager.c / moonlander.c).
+
+HUE_STEP = 8
+SAT_STEP = 16
+SPD_STEP = 16
+
+_FORWARD = {"RGB_MOD", "RGB_MODE_FORWARD", "RM_NEXT"}
+_REVERSE = {"RGB_RMOD", "RGB_MODE_REVERSE", "RM_PREV"}
+_STEPS: dict[str, tuple[str, int]] = {
+    "RGB_HUI": ("hue", HUE_STEP), "RM_HUEU": ("hue", HUE_STEP),
+    "RGB_HUD": ("hue", -HUE_STEP), "RM_HUED": ("hue", -HUE_STEP),
+    "RGB_SAI": ("sat", SAT_STEP), "RM_SATU": ("sat", SAT_STEP),
+    "RGB_SAD": ("sat", -SAT_STEP), "RM_SATD": ("sat", -SAT_STEP),
+    "RGB_SPI": ("speed", SPD_STEP), "RM_SPDU": ("speed", SPD_STEP),
+    "RGB_SPD": ("speed", -SPD_STEP), "RM_SPDD": ("speed", -SPD_STEP),
+}
+_TOGGLE = {"RGB_TOG", "RM_TOGG"}
+_SOLID = {"RGB_SLD", "RGB_MODE_PLAIN", "RGB_M_P"}
+_LAYER_COLOR = {"TOGGLE_LAYER_COLOR"}
+TRACKED_KEYCODES = frozenset(_FORWARD | _REVERSE | set(_STEPS) | _TOGGLE | _SOLID | _LAYER_COLOR)
+
+
+@dataclass(frozen=True)
+class LightingState:
+    """What the keyboard is believed to show. ``mode`` is the firmware's
+    1-based effect number (what EEPROM stores), None until the user says."""
+    mode: int | None = None
+    hue: int = DEFAULT_HUE
+    sat: int = DEFAULT_SAT
+    speed: int = DEFAULT_SPEED
+    on: bool = True
+    layer_colors: bool = True
+
+    def to_json(self) -> dict:
+        return {"mode": self.mode, "hue": self.hue, "sat": self.sat, "speed": self.speed,
+                "on": self.on, "layer_colors": self.layer_colors}
+
+    @classmethod
+    def from_json(cls, data: object) -> "LightingState":
+        if not isinstance(data, dict):
+            return cls()
+
+        def byte(key: str, default: int) -> int:
+            value = data.get(key)
+            return value if isinstance(value, int) and 0 <= value <= 255 else default
+
+        mode = data.get("mode")
+        return cls(mode=mode if isinstance(mode, int) and mode >= 1 else None,
+                   hue=byte("hue", DEFAULT_HUE), sat=byte("sat", DEFAULT_SAT),
+                   speed=byte("speed", DEFAULT_SPEED),
+                   on=data.get("on") is not False,
+                   layer_colors=data.get("layer_colors") is not False)
+
+
+def step_state(state: LightingState, code: str, shifted: bool, modes: int) -> LightingState:
+    """``state`` after pressing a key with QMK/Oryx keycode ``code``; ``modes``
+    is how many effects the firmware has (the RGB_MOD cycle length)."""
+    forward = code in _FORWARD
+    if forward or code in _REVERSE:
+        if state.mode is None or modes < 1:
+            return state
+        if forward != shifted:
+            mode = state.mode + 1 if state.mode + 1 <= modes else 1
+        else:
+            mode = state.mode - 1 if state.mode - 1 >= 1 else modes
+        return replace(state, mode=mode)
+    if code in _STEPS:
+        field, delta = _STEPS[code]
+        if shifted:
+            delta = -delta
+        value = getattr(state, field)
+        if field == "hue":
+            value = u8(value + delta)          # hue wraps around
+        else:
+            value = qadd8(value, delta) if delta > 0 else qsub8(value, -delta)
+        return replace(state, **{field: value})
+    if code in _TOGGLE:
+        return replace(state, on=not state.on)
+    if code in _SOLID:
+        return replace(state, mode=1)
+    if code in _LAYER_COLOR:
+        return replace(state, layer_colors=not state.layer_colors)
+    return state
+
+
 def keys_with_lighting(codes: Iterable[tuple[int, int, str | None]]) -> list[tuple[int, int, str]]:
     """(layer, key index, code) of the keys that control the lights, from
     (layer, key index, tap code) triples."""
@@ -930,5 +1021,5 @@ LIGHTING_KEYCODES: dict[str, str] = {
 
 __all__ = ["EFFECTS", "EFFECTS_BY_NAME", "DESCRIPTIONS", "Effect", "EffectKind", "EffectState",
            "EffectRenderer", "FRAME_MS", "LED_LAYOUTS", "LIGHTING_KEYCODES", "LedLayout",
-           "effect_states", "hsv_to_rgb", "keys_with_lighting", "led_layout_for", "sin8",
+           "effect_states", "hsv_to_rgb", "LightingState", "step_state", "TRACKED_KEYCODES", "keys_with_lighting", "led_layout_for", "sin8",
            "atan2_8", "scale8", "scale16by8"]

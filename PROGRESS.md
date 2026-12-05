@@ -30,7 +30,8 @@ How things work: `docs/SPEC.md`.
   wasn't run against the live Oryx API (blocked in the cloud session). Check with an unflashed edit.
 - Lighting (2.1): ported firmware25 code, not compared with the keyboard. 33 Oryx `disabledAnimations`
   names are guesses (`Effect.oryx_verified`), Digital Rain's tick is estimated, the Moonlander uses
-  rev A's LED table, and Oryx Live Colours ending the cycle is read from source only.
+  rev A's LED table, and Oryx Live Colours ending the cycle is read from source only. Follow
+  Keyboard's counting is checked by tests, not yet against the keyboard over days of use.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check
   the cached layout JSON after changing it in Oryx. Per-key terms are verified to exist.
@@ -75,7 +76,7 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **GNOME focus is our own Shell extension**, shipped and enabled from the banner: Mutter exposes nothing else.
 - **Start at Login is an XDG autostart entry** except on Hyprland, which ignores them.
 - **No flashing or EEPROM writes:** by design; the command allow-list enforces it.
-- **Lighting is a preview, not a remote:** the protocol can't read or set the animation; LED writes stay off.
+- **Lighting is a preview, not a remote:** no LED writes, nothing to read; Follow Keyboard estimates.
 - **`uaccess` udev rules instead of ZSA's `plugdev` group:** no group membership needed.
 - **Restore layer 0 on exit:** otherwise the keyboard stays on the last app's layer.
 - **Fallback layer defaults to "Don't change":** least surprising for a new layout.
@@ -94,8 +95,7 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **Transparent keys fall through to the base layer only** (`transparency.BASE_ONLY`): set-layer is
   `layer_move` (only target and base active), and LT/MO layers are reached from the base. A full
   stack walk showed misleading blanks. Switch in `KeyboardView.set_layer` if that changes.
-- **Tray menu**: status header / Show|Hide Vibemapp / Smart Layers / Show Overlay
-  / Preferences / Quit. No mnemonics.
+- **Tray menu**: status / Show|Hide Vibemapp / Smart Layers / Show Overlay / Preferences / Quit; no mnemonics.
 - **Dev-run conflict is a warning, not a block:** banner with "Quit Installed App".
 
 ## Known issues / dead ends

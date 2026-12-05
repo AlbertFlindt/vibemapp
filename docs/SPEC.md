@@ -487,8 +487,8 @@ and nothing writes LEDs (3.2).
   flags; the Moonlander's LEDs run by column, and its centre is `(120, 36)`, the Voyager's QMK's
   `(112, 32)`). Firmware frames are simulated every 26 ms (`RGB_MATRIX_LED_FLUSH_LIMIT`); random
   triggers count how often their `scale16by8(timer, …) % n == 0` came true since the last frame.
-  Digital Rain counts task ticks, estimated at 3 ms. Brightness is always full; Speed and Colour
-  (hue) sliders change only the preview (defaults: QMK's 127 and 0).
+  Digital Rain counts task ticks, estimated at 3 ms. Brightness is always full; the Speed, Colour
+  (hue) and Saturation sliders set the preview (defaults: QMK's 127, 0 and 255).
 - **Key presses:** live `key-event` presses (while the page is visible) and clicks on the
   preview feed the reactive effects and the typing heatmap (8 remembered hits, as the firmware).
 - **Layer colours:** an Oryx build's keymap paints each layer that has key colours over the
@@ -503,6 +503,34 @@ and nothing writes LEDs (3.2).
   (clicking one flashes it); and last, because it is long, the Animations list (cycle number,
   turned-off ones dimmed with "Turned off in Oryx", click to preview; the default is Cycle Left
   Right, QMK's default mode).
+
+#### 4.7.1 Follow Keyboard
+The firmware never reports its mode, hue, saturation or speed, so **Follow Keyboard** (a switch in
+the Preview group) estimates them: `ui/lighting_tracker.py` `LightingTracker`, one per app
+(`Application.lighting_tracker`), so presses count while the window is closed.
+- **Calibration:** the user says once what the keyboard shows. Turning the switch on starts from
+  the preview (the shown animation, if Oryx left it on, and the sliders). While following, clicking
+  an animation that is on, or moving a slider, sets that part of the estimate; a turned-off
+  animation is only previewed.
+- **Counting:** every `key-event` press is looked up on the active layer (transparent keys fall
+  through to the base layer, as `layer_move` does). A key whose tap code changes the lights steps
+  the estimate the way `process_rgb.c` does (`lighting.step_state`): Next/Previous Animation move
+  through the enabled effects and wrap (only once the mode is known), hue steps 8 and wraps,
+  saturation and speed step 16 and stop at 0/255, Shift held on a plain Shift key reverses every
+  step, `RGB_TOG` turns the lights off and on, Solid Colour jumps to mode 1, `TOGGLE_LAYER_COLOR`
+  turns layer colours off and on. A key with a hold action counts on release when held shorter
+  than its tapping term. A press whose layer change came after it counts on release.
+  Brightness keys aren't tracked (the preview is always at full brightness).
+- **What the page shows while following:** "Lights Off" with every key dark; else the active
+  layer's colours if it has some and layer colours are on; else the estimated animation with
+  "Estimated from key presses · Animation n of m". Without a known mode the caption asks the user
+  to pick it.
+- **Stored** per Oryx layout id in `$XDG_STATE_HOME/vibemapp/lighting.json`
+  (`{"version": 1, "following": bool, "keyboards": {id: {mode, hue, sat, speed, on,
+  layer_colors}}}`), written atomically; `VIBEMAPP_MEMORY_SETTINGS=1` keeps it in memory.
+- **Drift:** presses the keyboard saw while Vibemapp wasn't running or paired, a reflash (EEPROM
+  reset), Oryx changing the enabled effects, or a mod-tap Shift make the estimate wrong. The fix
+  is to pick what the keyboard shows again.
 
 ## 5. Rename and migration
 Formerly KeyMapp for Linux. On first start, `~/.config/keymappforlinux/` and

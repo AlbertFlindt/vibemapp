@@ -11,6 +11,9 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
   the ones turned off in Oryx dimmed. Reactive effects light up as you type or click keys. It also
   lists the layers whose key colours replace the animation and the keys that change the lights.
   It is a preview only: it never changes the keyboard's lights.
+- **Follow Keyboard** on the Lighting page: tell Vibemapp once which animation and colours the
+  keyboard shows, and it keeps track as you press the keyboard's lighting keys (on any layer, with
+  Shift reversing). It's an estimate: pick again whenever it drifts.
 
 ## 2.0.0 (2026-12-04)
 
