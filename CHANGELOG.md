@@ -17,6 +17,9 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
 - **Find the Animation** on the Lighting page: answer a few questions about what the keyboard
   shows (does it move, react to keys, how many colours, what shape) and compare the few
   animations that match side by side. Picking one starts Follow Keyboard from it.
+- **Danish translation.** Vibemapp follows your desktop's language; in Danish the whole app is
+  translated, apart from the lighting animation names, which stay as Oryx shows them. Other
+  languages can be added in `po/`.
 
 ### Fixed
 - Find the Animation lists Riverflow under waves across the keyboard, where it looks to be, not

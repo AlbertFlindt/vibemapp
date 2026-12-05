@@ -14,7 +14,7 @@ jobs:
       - name: Install system packages
         run: |
           pacman -Syu --noconfirm --needed git python python-gobject python-cairo gtk4 libadwaita glib2 \
-            gtk4-layer-shell desktop-file-utils appstream meson xorg-server-xvfb \
+            gtk4-layer-shell desktop-file-utils appstream gettext meson xorg-server-xvfb \
             xorg-xauth adwaita-icon-theme
       - uses: actions/checkout@v4
       - name: Run check.sh

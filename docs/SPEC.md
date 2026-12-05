@@ -36,6 +36,19 @@ Moonlander, ErgoDox EZ, Planck EZ) running Oryx firmware.
   using an Adwaita-only icon.
 - App lifecycle, tray and actions live in `main.py`. Settings are GSettings
   (`io.github.albertflindt.Vibemapp`, fixed path).
+- **Translations** (gettext domain `vibemapp`): Python strings in `_()`/`ngettext()` from
+  `ui/i18n.py` (backend: `backend/_i18n.py`), both built on `vibemapp/i18n.py`. It finds the
+  catalogues in `$VIBEMAPP_LOCALEDIR` (`run-dev.sh` compiles `po/*.po` into `build-dev/locale/`),
+  else `$prefix/share/locale` next to `$VIBEMAPP_PKGDATADIR`, else the system default, and binds
+  the C domain there too, because GtkBuilder translates the `.ui` templates
+  (`<interface domain="vibemapp">`) through C gettext. That needs a non-C locale: `LANGUAGE=da`
+  alone works for Python strings but not for the templates under `LANG=C`. `po/POTFILES` lists
+  every file with strings, including the desktop file, metainfo (release notes are
+  `translate="no"`) and the GSettings schema; `po/LINGUAS` the languages (Danish). meson
+  compiles and installs the `.mo` files and merges the translations into the desktop file and
+  metainfo. `build-aux/po_check.py` (in `check.sh`) fails when POTFILES misses a file, a `.po`
+  doesn't pass `msgfmt --check` or `po/vibemapp.pot` is stale; `--update` regenerates the `.pot`
+  and merges it into every `.po`. Lighting animation names are left in English, as Oryx shows them.
 - Dev runs (`./run-dev.sh`, `VIBEMAPP_DEVEL=1`) use app ID `io.github.albertflindt.Vibemapp.Devel`
   and share config, cache and GSettings with the installed app.
 
@@ -452,7 +465,7 @@ window hides it to a StatusNotifierItem (`org.kde.StatusNotifierItem` + `com.can
 over Gio D-Bus, no GTK). `--background` starts in the tray; without a tray, "Run in
 background" keeps the app alive with `Gio.Application.hold`. Left click toggles the window.
 Menu: status header (keyboard and layer) / Show|Hide Vibemapp / Smart Layers / Show Overlay /
-Preferences / Quit. Re-registers if the watcher restarts.
+Preferences / Quit, without mnemonics. Re-registers if the watcher restarts.
 
 ### 4.6 Preferences
 `Adw.PreferencesDialog`: run in background, show in tray, notify on layer changes and a Silent Layers
@@ -564,9 +577,10 @@ temp dir, because opening a fixed-path schema at another path aborts GIO.
 
 ## 6. Packaging
 - `meson.build` installs the package to `$datadir/vibemapp/`, the `vibemapp` launcher, desktop
-  file, metainfo, icons, the compiled gschema and `/usr/lib/udev/rules.d/50-zsa.rules`.
+  file, metainfo, icons, the compiled gschema, the `.mo` translations and
+  `/usr/lib/udev/rules.d/50-zsa.rules`.
 - `packaging/arch/PKGBUILD` builds the `v$pkgver` tag from GitHub:
-  `depends=(python python-gobject python-cairo gtk4 libadwaita glib2)`, `makedepends=(meson git)`,
+  `depends=(python python-gobject python-cairo gtk4 libadwaita glib2)`, `makedepends=(meson git gettext)`,
   optdepends `hyprland` and `gtk4-layer-shell`. Its `check()` runs the test suite. The repo copy
   has `sha256sums=('SKIP')` because CI only creates the tag after the release PR is merged.
 - `packaging/arch/aur-publish.sh` publishes it to the AUR: it clones

@@ -21,6 +21,9 @@ glib-compile-schemas --strict --dry-run data
 echo "==> Checking the version is the same in every file"
 python3 build-aux/version.py check
 
+echo "==> Checking the translations (po/)"
+python3 build-aux/po_check.py
+
 echo "==> Checking the handoff docs stay lean"
 python3 build-aux/docs_check.py
 

@@ -1,0 +1,3231 @@
+# Danish translation for Vibemapp.
+# Copyright (C) 2026 Vibemapp's authors
+# This file is distributed under the same license as the vibemapp package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: vibemapp\n"
+"Report-Msgid-Bugs-To: https://github.com/AlbertFlindt/vibemapp/issues\n"
+"POT-Creation-Date: 2026-12-05 15:46+0100\n"
+"PO-Revision-Date: 2026-12-05 12:00+0100\n"
+"Last-Translator: Albert Flindt\n"
+"Language-Team: Danish <dansk@dansk-gruppen.dk>\n"
+"Language: da\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: data/io.github.albertflindt.Vibemapp.desktop:3
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:6 src/vibemapp/main.py:399
+#: src/vibemapp/ui/resources.py:45 src/vibemapp/ui/tray_controller.py:143
+#: src/vibemapp/ui/window.ui:6 src/vibemapp/ui/window.ui:25
+msgid "Vibemapp"
+msgstr "Vibemapp"
+
+#: data/io.github.albertflindt.Vibemapp.desktop:4
+msgid "Keyboard Companion"
+msgstr "Tastaturledsager"
+
+#: data/io.github.albertflindt.Vibemapp.desktop:5
+msgid "View your ZSA keyboard layout and switch layers per app"
+msgstr "Se dit ZSA-tastaturs layout, og skift lag efter program"
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons. The list MUST also end with a semicolon.
+#: data/io.github.albertflindt.Vibemapp.desktop:11
+msgid "keyboard;zsa;voyager;moonlander;ergodox;oryx;layer;layout;qmk;"
+msgstr "keyboard;tastatur;zsa;voyager;moonlander;ergodox;oryx;layer;lag;layout;qmk;"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:7
+msgid "See your ZSA keyboard layout and switch layers per app"
+msgstr "Se dit ZSA-tastaturs layout, og skift lag efter program"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:9
+msgid "Albert Flindt"
+msgstr "Albert Flindt"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:12
+msgid ""
+"Vibemapp is a companion app for ZSA keyboards running Oryx firmware, such as "
+"the Voyager, Moonlander and ErgoDox EZ."
+msgstr ""
+"Vibemapp er en ledsager til ZSA-tastaturer med Oryx-firmware, såsom Voyager, "
+"Moonlander og ErgoDox EZ."
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:17
+msgid ""
+"Smart Layers: switch the keyboard to a layer automatically when you focus an "
+"app"
+msgstr ""
+"Smart Layers: Skift automatisk tastaturet til et lag, når du fokuserer et "
+"program"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:18
+msgid "Optional window title patterns for finer-grained rules"
+msgstr "Valgfrie mønstre for vinduestitler til mere finkornede regler"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:19
+msgid "See every layer of your Oryx layout, following the keyboard live"
+msgstr "Se alle lag i dit Oryx-layout, mens det følger tastaturet direkte"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:20
+msgid "Watch key presses as you type, with tooltips for every key"
+msgstr "Se tastetryk, mens du skriver, med værktøjstips til hver tast"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:21
+msgid ""
+"Optional key heatmap: see which keys you use most, per layer, app and "
+"period. Only per-key press counts are stored, never what you type"
+msgstr ""
+"Valgfrit varmekort over taster: Se hvilke taster du bruger mest, efter lag, "
+"program og periode. Kun antal tryk pr. tast gemmes, aldrig hvad du skriver"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:22
+msgid ""
+"Optional typing insights: how your key presses are spread over your fingers "
+"and hands"
+msgstr ""
+"Valgfri indsigt i din skrivning: Hvordan dine tastetryk fordeler sig på "
+"fingre og hænder"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:23
+msgid "Runs quietly in the tray or in the background"
+msgstr "Kører diskret i systembakken eller i baggrunden"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:25
+msgid "Smart Layers works on Hyprland, KDE Plasma and GNOME."
+msgstr "Smart Layers virker på Hyprland, KDE Plasma og GNOME."
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:43
+msgid "Your Oryx layout with the active layer"
+msgstr "Dit Oryx-layout med det aktive lag"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:47
+msgid "Smart Layers switches layers per app"
+msgstr "Smart Layers skifter lag efter program"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:51
+msgid "An opt-in heatmap of your key presses"
+msgstr "Et varmekort over dine tastetryk, som du selv slår til"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:55
+msgid "Live trackpad view for a ZSA Navigator"
+msgstr "Direkte visning af pegepladen på en ZSA Navigator"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:59
+msgid "Overlay settings: which layers show it, where and how large"
+msgstr ""
+"Indstillinger for overlejring: Hvilke lag der viser den, hvor og hvor stor"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:63
+msgid "Insights: the load on each finger and the hand split"
+msgstr "Indsigt: Belastningen på hver finger og fordelingen mellem hænderne"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:75
+msgid "keyboard"
+msgstr "tastatur"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:76
+msgid "ZSA"
+msgstr "ZSA"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:77
+#: src/vibemapp/ui/device_dialog.py:82
+msgid "Oryx"
+msgstr "Oryx"
+
+#: data/io.github.albertflindt.Vibemapp.metainfo.xml:78
+msgid "layer"
+msgstr "lag"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:6
+msgid "Run in background"
+msgstr "Kør i baggrunden"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:7
+msgid "Keep the app and Smart Layers running after the window is closed."
+msgstr "Hold programmet og Smart Layers kørende, efter vinduet er lukket."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:11
+msgid "Enable Smart Layers on startup"
+msgstr "Slå Smart Layers til ved opstart"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:12
+msgid "Turn on automatic layer switching when the app starts."
+msgstr "Slå automatisk lagskift til, når programmet starter."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:16
+msgid "Notify on layer changes"
+msgstr "Giv besked ved lagskift"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:17
+msgid ""
+"Show a desktop notification when Smart Layers switches the keyboard to "
+"another layer."
+msgstr ""
+"Vis en skrivebordsbesked, når Smart Layers skifter tastaturet til et andet "
+"lag."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:21
+msgid "Layers without notifications"
+msgstr "Lag uden beskeder"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:22
+msgid ""
+"Layer indices that never cause a layer-change notification, such as a mouse "
+"layer the keyboard turns on by itself. Switches to them are silent, and "
+"while one is active the next switch is compared with the layer before it."
+msgstr ""
+"Lagnumre, der aldrig giver en besked om lagskift, såsom et muselag, som "
+"tastaturet selv slår til. Skift til dem sker lydløst, og mens et af dem er "
+"aktivt, sammenlignes næste skift med laget før det."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:26
+msgid "Connect automatically"
+msgstr "Forbind automatisk"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:27
+msgid "Connect to a supported keyboard as soon as it is plugged in."
+msgstr "Forbind til et understøttet tastatur, så snart det sættes i."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:31
+msgid "Show in tray"
+msgstr "Vis i systembakken"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:32
+msgid ""
+"Show a tray icon and hide the window to the tray when it is closed, if the "
+"desktop has a tray."
+msgstr ""
+"Vis et ikon i systembakken, og skjul vinduet dér, når det lukkes, hvis "
+"skrivebordet har en systembakke."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:36
+msgid "Record key heatmap"
+msgstr "Registrér varmekort over taster"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:37
+msgid ""
+"Count key presses per key for the heatmap, also per focused app (window "
+"class only, never window titles). Only per-key counts are stored, never what "
+"is typed."
+msgstr ""
+"Tæl tastetryk pr. tast til varmekortet, også pr. fokuseret program (kun "
+"vinduesklasse, aldrig vinduestitler). Kun antal pr. tast gemmes, aldrig hvad "
+"der skrives."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:41
+msgid "Record key pairs"
+msgstr "Registrér tastepar"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:42
+msgid ""
+"While the heatmap records, also count which key follows which within about a "
+"second, by key position, for the ergonomic score. Only pair counts per day "
+"are stored, never what is typed."
+msgstr ""
+"Mens varmekortet registrerer, tælles også hvilken tast der følger efter "
+"hvilken inden for cirka et sekund, efter tastens placering, til den "
+"ergonomiske score. Kun antal par pr. dag gemmes, aldrig hvad der skrives."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:46
+msgid "Settings migrated"
+msgstr "Indstillinger overført"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:47
+msgid "Whether settings were copied from the old KeyMapp for Linux path."
+msgstr ""
+"Om indstillingerne blev kopieret fra den gamle placering for KeyMapp for "
+"Linux."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:51
+msgid "Obsolete settings cleaned up"
+msgstr "Forældede indstillinger ryddet op"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:52
+msgid ""
+"Internal: which cleanup of settings removed in earlier versions has run."
+msgstr ""
+"Internt: Hvilken oprydning af indstillinger fjernet i tidligere versioner "
+"der er kørt."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:61
+msgid "Overlay visibility"
+msgstr "Overlejringens synlighed"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:62
+msgid ""
+"When to show the layout overlay: never, while one of the selected layers is "
+"active, or always."
+msgstr ""
+"Hvornår layoutoverlejringen vises: aldrig, mens et af de valgte lag er "
+"aktivt, eller altid."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:66
+msgid "Overlay layers"
+msgstr "Overlejringslag"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:67
+msgid ""
+"Layer indices that show the overlay while active, when the overlay "
+"visibility is “selected”."
+msgstr ""
+"Lagnumre, der viser overlejringen, mens de er aktive, når overlejringens "
+"synlighed er “selected”."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:79
+msgid "Overlay position"
+msgstr "Overlejringens placering"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:80
+msgid "Screen edge or corner the overlay is anchored to."
+msgstr "Skærmkant eller hjørne, som overlejringen forankres til."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:85
+msgid "Overlay size"
+msgstr "Overlejringens størrelse"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:86
+msgid ""
+"Overlay size as a percentage of the keyboard's real size, so it looks the "
+"same on every monitor. 100 is life-size."
+msgstr ""
+"Overlejringens størrelse i procent af tastaturets virkelige størrelse, så "
+"den ser ens ud på alle skærme. 100 er naturlig størrelse."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:91
+msgid "Overlay opacity"
+msgstr "Overlejringens uigennemsigtighed"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:92
+msgid "Overlay opacity in percent while no key is pressed."
+msgstr ""
+"Overlejringens uigennemsigtighed i procent, mens ingen tast er trykket ned."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:97
+msgid "Overlay fade duration"
+msgstr "Overlejringens toningstid"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:98
+msgid ""
+"How long the overlay takes to fade in, in milliseconds. Fading out takes "
+"three quarters of this. 0 shows and hides it at once."
+msgstr ""
+"Hvor lang tid det tager overlejringen at tone frem, i millisekunder. At tone "
+"ud tager tre fjerdedele af det. 0 viser og skjuler den med det samme."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:103
+msgid "Overlay half spacing"
+msgstr "Overlejringens afstand mellem halvdele"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:104
+msgid ""
+"How far apart the keyboard halves are drawn: 0 joins them, 100 puts them in "
+"the two corners of the anchored screen edge."
+msgstr ""
+"Hvor langt fra hinanden tastaturets halvdele tegnes: 0 samler dem, 100 "
+"placerer dem i de to hjørner af den forankrede skærmkant."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:108
+msgid "Overlay monitor"
+msgstr "Overlejringens skærm"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:109
+msgid ""
+"Connector name of the monitor that shows the overlay. Empty follows the "
+"focused monitor."
+msgstr ""
+"Tilslutningsnavnet på den skærm, der viser overlejringen. Tom følger den "
+"fokuserede skærm."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:114
+msgid "Hide overlay when idle"
+msgstr "Skjul overlejring ved inaktivitet"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:115
+msgid ""
+"Hide the overlay after this many seconds without key presses. 0 never hides "
+"it."
+msgstr ""
+"Skjul overlejringen efter så mange sekunder uden tastetryk. 0 skjuler den "
+"aldrig."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:119
+msgid "Show hold actions"
+msgstr "Vis holdehandlinger"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:120
+msgid ""
+"Briefly show a key's hold action on screen, such as Ctrl+C, when holding the "
+"key sends it. Needs gtk4-layer-shell, like the overlay."
+msgstr ""
+"Vis kortvarigt en tasts holdehandling på skærmen, såsom Ctrl+C, når tasten "
+"sender den ved at blive holdt nede. Kræver gtk4-layer-shell ligesom "
+"overlejringen."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:124
+msgid "Hold actions not shown"
+msgstr "Holdehandlinger, der ikke vises"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:125
+msgid ""
+"Keys whose hold action is never shown, as \"layer:key\" with the layer "
+"position and the Oryx key index."
+msgstr ""
+"Taster, hvis holdehandling aldrig vises, som \"lag:tast\" med lagets "
+"placering og Oryx-tastens indeks."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:130
+msgid "Hold action display time"
+msgstr "Visningstid for holdehandlinger"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:131
+msgid ""
+"How long a hold action stays on screen after its key is released, in "
+"milliseconds, before it fades out. 0 hides it at once."
+msgstr ""
+"Hvor længe en holdehandling bliver på skærmen, efter tasten slippes, i "
+"millisekunder, før den toner ud. 0 skjuler den med det samme."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:136
+msgid "Hold action fade duration"
+msgstr "Toningstid for holdehandlinger"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:137
+msgid ""
+"How long a hold action takes to fade in, in milliseconds. Fading out takes "
+"three quarters of this. 0 shows and hides it at once."
+msgstr ""
+"Hvor lang tid det tager en holdehandling at tone frem, i millisekunder. At "
+"tone ud tager tre fjerdedele af det. 0 viser og skjuler den med det samme."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:141
+msgid "Show held modifiers"
+msgstr "Vis holdte ændringstaster"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:142
+msgid ""
+"While modifiers such as Ctrl are held, show them on screen with the last key "
+"pressed with them, such as Ctrl+Shift+T. Shift alone isn't shown. Needs gtk4-"
+"layer-shell, like the overlay."
+msgstr ""
+"Mens ændringstaster såsom Ctrl holdes nede, vises de på skærmen med den "
+"seneste tast, der blev trykket sammen med dem, såsom Ctrl+Skift+T. Skift "
+"alene vises ikke. Kræver gtk4-layer-shell ligesom overlejringen."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:147
+msgid "Held modifier display time"
+msgstr "Visningstid for holdte ændringstaster"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:148
+msgid ""
+"How long held modifiers stay on screen after the last one is released, in "
+"milliseconds, before they fade out. 0 hides them at once."
+msgstr ""
+"Hvor længe holdte ændringstaster bliver på skærmen, efter den sidste "
+"slippes, i millisekunder, før de toner ud. 0 skjuler dem med det samme."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:153
+msgid "Held modifier fade duration"
+msgstr "Toningstid for holdte ændringstaster"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:154
+msgid ""
+"How long held modifiers take to fade in, in milliseconds. Fading out takes "
+"three quarters of this. 0 shows and hides them at once."
+msgstr ""
+"Hvor lang tid det tager holdte ændringstaster at tone frem, i millisekunder. "
+"At tone ud tager tre fjerdedele af det. 0 viser og skjuler dem med det samme."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:158
+msgid "Show pointer activity"
+msgstr "Vis pegeaktivitet"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:159
+msgid ""
+"Show on screen when the keyboard's trackpad or trackball clicks, scrolls or "
+"moves, in the same place as held modifiers (Ctrl+Click). Needs gtk4-layer-"
+"shell, like the overlay."
+msgstr ""
+"Vis på skærmen, når tastaturets pegeplade eller trackball klikker, ruller "
+"eller bevæger sig, samme sted som holdte ændringstaster (Ctrl+Klik). Kræver "
+"gtk4-layer-shell ligesom overlejringen."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:163
+msgid "Pointer actions shown"
+msgstr "Viste pegehandlinger"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:164
+msgid ""
+"Which pointer actions the pointer pill shows: click, tap, scroll and move "
+"(moving the pointer or touching the trackpad)."
+msgstr ""
+"Hvilke pegehandlinger pegeskiltet viser: klik, tryk, rulning og bevægelse "
+"(når markøren flyttes, eller pegepladen berøres)."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:169
+msgid "Pointer activity display time"
+msgstr "Visningstid for pegeaktivitet"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:170
+msgid ""
+"How long pointer activity stays on screen after it stops, in milliseconds, "
+"before it fades out. 0 hides it at once."
+msgstr ""
+"Hvor længe pegeaktivitet bliver på skærmen, efter den stopper, i "
+"millisekunder, før den toner ud. 0 skjuler den med det samme."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:175
+msgid "Pointer activity fade duration"
+msgstr "Toningstid for pegeaktivitet"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:176
+msgid ""
+"How long pointer activity takes to fade in, in milliseconds. Fading out "
+"takes three quarters of this. 0 shows and hides it at once."
+msgstr ""
+"Hvor lang tid det tager pegeaktivitet at tone frem, i millisekunder. At tone "
+"ud tager tre fjerdedele af det. 0 viser og skjuler den med det samme."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:180
+msgid "Show the trackpad on the overlay"
+msgstr "Vis pegepladen på overlejringen"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:181
+msgid ""
+"Draw the keyboard's trackpad or trackball next to the overlay's keys, lit up "
+"while it is touched, clicked or scrolled. Only while the overlay is shown; "
+"it never makes the overlay appear."
+msgstr ""
+"Tegn tastaturets pegeplade eller trackball ved siden af overlejringens "
+"taster, oplyst mens den berøres, klikkes eller rulles. Kun mens "
+"overlejringen vises; den får aldrig overlejringen til at dukke op."
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:185
+msgid "Window width"
+msgstr "Vinduesbredde"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:189
+msgid "Window height"
+msgstr "Vindueshøjde"
+
+#: data/io.github.albertflindt.Vibemapp.gschema.xml:193
+msgid "Window maximized"
+msgstr "Vindue maksimeret"
+
+#: src/vibemapp/backend/lighting.py:85
+msgid "Solid Colour"
+msgstr "Solid Colour"
+
+#: src/vibemapp/backend/lighting.py:86
+msgid "Alphas and Mods"
+msgstr "Alphas and Mods"
+
+#: src/vibemapp/backend/lighting.py:87
+msgid "Gradient Up Down"
+msgstr "Gradient Up Down"
+
+#: src/vibemapp/backend/lighting.py:88
+msgid "Gradient Left Right"
+msgstr "Gradient Left Right"
+
+#: src/vibemapp/backend/lighting.py:89
+msgid "Breathing"
+msgstr "Breathing"
+
+#: src/vibemapp/backend/lighting.py:90
+msgid "Band Saturation"
+msgstr "Band Saturation"
+
+#: src/vibemapp/backend/lighting.py:91
+msgid "Band Brightness"
+msgstr "Band Brightness"
+
+#: src/vibemapp/backend/lighting.py:92
+msgid "Pinwheel Band Saturation"
+msgstr "Pinwheel Band Saturation"
+
+#. Oryx calls the brightness pinwheel "spinBandHue".
+#: src/vibemapp/backend/lighting.py:94
+msgid "Pinwheel Band Brightness"
+msgstr "Pinwheel Band Brightness"
+
+#: src/vibemapp/backend/lighting.py:95
+msgid "Spiral Band Saturation"
+msgstr "Spiral Band Saturation"
+
+#: src/vibemapp/backend/lighting.py:96
+msgid "Spiral Band Brightness"
+msgstr "Spiral Band Brightness"
+
+#: src/vibemapp/backend/lighting.py:98
+msgid "Cycle All"
+msgstr "Cycle All"
+
+#: src/vibemapp/backend/lighting.py:99
+msgid "Cycle Left Right"
+msgstr "Cycle Left Right"
+
+#: src/vibemapp/backend/lighting.py:100
+msgid "Cycle Up Down"
+msgstr "Cycle Up Down"
+
+#: src/vibemapp/backend/lighting.py:101
+msgid "Rainbow Chevron"
+msgstr "Rainbow Chevron"
+
+#: src/vibemapp/backend/lighting.py:103
+msgid "Cycle Out In"
+msgstr "Cycle Out In"
+
+#: src/vibemapp/backend/lighting.py:104
+msgid "Cycle Out In Dual"
+msgstr "Cycle Out In Dual"
+
+#: src/vibemapp/backend/lighting.py:105
+msgid "Cycle Pinwheel"
+msgstr "Cycle Pinwheel"
+
+#: src/vibemapp/backend/lighting.py:106
+msgid "Cycle Spiral"
+msgstr "Cycle Spiral"
+
+#: src/vibemapp/backend/lighting.py:107
+msgid "Dual Beacon"
+msgstr "Dual Beacon"
+
+#: src/vibemapp/backend/lighting.py:108
+msgid "Rainbow Beacon"
+msgstr "Rainbow Beacon"
+
+#: src/vibemapp/backend/lighting.py:109
+msgid "Rainbow Pinwheels"
+msgstr "Rainbow Pinwheels"
+
+#: src/vibemapp/backend/lighting.py:110
+msgid "Flower Blooming"
+msgstr "Flower Blooming"
+
+#: src/vibemapp/backend/lighting.py:111
+msgid "Raindrops"
+msgstr "Raindrops"
+
+#: src/vibemapp/backend/lighting.py:112
+msgid "Jellybean Raindrops"
+msgstr "Jellybean Raindrops"
+
+#: src/vibemapp/backend/lighting.py:113
+msgid "Hue Breathing"
+msgstr "Hue Breathing"
+
+#: src/vibemapp/backend/lighting.py:114
+msgid "Hue Pendulum"
+msgstr "Hue Pendulum"
+
+#: src/vibemapp/backend/lighting.py:115
+msgid "Hue Wave"
+msgstr "Hue Wave"
+
+#: src/vibemapp/backend/lighting.py:116
+msgid "Pixel Rain"
+msgstr "Pixel Rain"
+
+#: src/vibemapp/backend/lighting.py:117
+msgid "Pixel Flow"
+msgstr "Pixel Flow"
+
+#: src/vibemapp/backend/lighting.py:118
+msgid "Pixel Fractal"
+msgstr "Pixel Fractal"
+
+#: src/vibemapp/backend/lighting.py:119
+msgid "Typing Heatmap"
+msgstr "Typing Heatmap"
+
+#: src/vibemapp/backend/lighting.py:120
+msgid "Digital Rain"
+msgstr "Digital Rain"
+
+#: src/vibemapp/backend/lighting.py:121
+msgid "Reactive Simple"
+msgstr "Reactive Simple"
+
+#: src/vibemapp/backend/lighting.py:122
+msgid "Reactive"
+msgstr "Reactive"
+
+#: src/vibemapp/backend/lighting.py:123
+msgid "Reactive Wide"
+msgstr "Reactive Wide"
+
+#: src/vibemapp/backend/lighting.py:124
+msgid "Reactive Multiwide"
+msgstr "Reactive Multiwide"
+
+#: src/vibemapp/backend/lighting.py:125
+msgid "Reactive Cross"
+msgstr "Reactive Cross"
+
+#: src/vibemapp/backend/lighting.py:126
+msgid "Reactive Multicross"
+msgstr "Reactive Multicross"
+
+#: src/vibemapp/backend/lighting.py:127
+msgid "Reactive Nexus"
+msgstr "Reactive Nexus"
+
+#: src/vibemapp/backend/lighting.py:128
+msgid "Reactive Multinexus"
+msgstr "Reactive Multinexus"
+
+#: src/vibemapp/backend/lighting.py:129
+msgid "Splash"
+msgstr "Splash"
+
+#: src/vibemapp/backend/lighting.py:130
+msgid "Multisplash"
+msgstr "Multisplash"
+
+#: src/vibemapp/backend/lighting.py:131
+msgid "Solid Splash"
+msgstr "Solid Splash"
+
+#: src/vibemapp/backend/lighting.py:132
+msgid "Solid Multisplash"
+msgstr "Solid Multisplash"
+
+#: src/vibemapp/backend/lighting.py:133
+msgid "Starlight"
+msgstr "Starlight"
+
+#: src/vibemapp/backend/lighting.py:134
+msgid "Starlight Dual Saturation"
+msgstr "Starlight Dual Saturation"
+
+#: src/vibemapp/backend/lighting.py:135
+msgid "Starlight Dual Hue"
+msgstr "Starlight Dual Hue"
+
+#: src/vibemapp/backend/lighting.py:136
+msgid "Riverflow"
+msgstr "Riverflow"
+
+#. zsa/qmk_modules oryx/rgb_matrix_kb.inc: a custom effect (Oryx builds set
+#. RGB_MATRIX_CUSTOM_KB), so it comes after every core one. It shows the
+#. colours a host sets over the Oryx protocol; with none set, the LEDs are off.
+#: src/vibemapp/backend/lighting.py:140
+msgid "Oryx Live Colours"
+msgstr "Oryx Live Colours"
+
+#: src/vibemapp/backend/lighting.py:147
+msgid "Colours Oryx sends while it's connected; off otherwise"
+msgstr "Farver, som Oryx sender, mens den er forbundet; ellers slukket"
+
+#: src/vibemapp/backend/lighting.py:148
+msgid "Every key in one colour"
+msgstr "Alle taster i én farve"
+
+#: src/vibemapp/backend/lighting.py:149
+msgid "Modifier keys in a second colour"
+msgstr "Ændringstaster i en anden farve"
+
+#: src/vibemapp/backend/lighting.py:150
+msgid "A still rainbow from top to bottom"
+msgstr "En stillestående regnbue fra top til bund"
+
+#: src/vibemapp/backend/lighting.py:151
+msgid "A still rainbow from left to right"
+msgstr "En stillestående regnbue fra venstre mod højre"
+
+#: src/vibemapp/backend/lighting.py:152
+msgid "All keys fade in and out"
+msgstr "Alle taster toner op og ned"
+
+#: src/vibemapp/backend/lighting.py:153
+msgid "Keys warm up from blue to red as you type"
+msgstr "Taster varmes op fra blå til rød, mens du skriver"
+
+#: src/vibemapp/backend/lighting.py:154
+msgid "Green drops falling down the keyboard"
+msgstr "Grønne dråber, der falder ned over tastaturet"
+
+#: src/vibemapp/backend/lighting.py:992 src/vibemapp/backend/lighting.py:993
+msgid "Turns the lights on or off"
+msgstr "Tænder eller slukker lyset"
+
+#: src/vibemapp/backend/lighting.py:994 src/vibemapp/backend/lighting.py:995
+#: src/vibemapp/backend/lighting.py:996
+msgid "Next animation"
+msgstr "Næste animation"
+
+#: src/vibemapp/backend/lighting.py:997 src/vibemapp/backend/lighting.py:998
+#: src/vibemapp/backend/lighting.py:999
+msgid "Previous animation"
+msgstr "Forrige animation"
+
+#: src/vibemapp/backend/lighting.py:1000 src/vibemapp/backend/lighting.py:1001
+msgid "Shifts the colour forward"
+msgstr "Skifter farven fremad"
+
+#: src/vibemapp/backend/lighting.py:1002 src/vibemapp/backend/lighting.py:1003
+msgid "Shifts the colour back"
+msgstr "Skifter farven tilbage"
+
+#: src/vibemapp/backend/lighting.py:1004 src/vibemapp/backend/lighting.py:1005
+msgid "More saturation"
+msgstr "Mere mætning"
+
+#: src/vibemapp/backend/lighting.py:1006 src/vibemapp/backend/lighting.py:1007
+msgid "Less saturation"
+msgstr "Mindre mætning"
+
+#: src/vibemapp/backend/lighting.py:1008 src/vibemapp/backend/lighting.py:1009
+msgid "Brighter"
+msgstr "Lysere"
+
+#: src/vibemapp/backend/lighting.py:1010 src/vibemapp/backend/lighting.py:1011
+msgid "Dimmer"
+msgstr "Mørkere"
+
+#: src/vibemapp/backend/lighting.py:1012 src/vibemapp/backend/lighting.py:1013
+msgid "Faster animation"
+msgstr "Hurtigere animation"
+
+#: src/vibemapp/backend/lighting.py:1014 src/vibemapp/backend/lighting.py:1015
+msgid "Slower animation"
+msgstr "Langsommere animation"
+
+#: src/vibemapp/backend/lighting.py:1016
+msgid "Solid colour"
+msgstr "Ensfarvet"
+
+#: src/vibemapp/backend/lighting.py:1017
+msgid "Turns the layer colours on or off"
+msgstr "Tænder eller slukker lagfarverne"
+
+#: src/vibemapp/backend/lighting.py:1018
+msgid "Status LED brightness"
+msgstr "Statusdiodens lysstyrke"
+
+#: src/vibemapp/backend/lighting_finder.py:107
+msgid "When you aren't typing, the lights…"
+msgstr "Når du ikke skriver, er lyset…"
+
+#: src/vibemapp/backend/lighting_finder.py:108
+msgid "Stay still"
+msgstr "Stillestående"
+
+#: src/vibemapp/backend/lighting_finder.py:109
+msgid "Move or change on their own"
+msgstr "I bevægelse eller skifter af sig selv"
+
+#: src/vibemapp/backend/lighting_finder.py:110
+msgid "Are off"
+msgstr "Slukket"
+
+#: src/vibemapp/backend/lighting_finder.py:112
+msgid "Do the lights change when you press a key?"
+msgstr "Skifter lyset, når du trykker på en tast?"
+
+#: src/vibemapp/backend/lighting_finder.py:113
+msgid "Yes"
+msgstr "Ja"
+
+#: src/vibemapp/backend/lighting_finder.py:114
+msgid "No"
+msgstr "Nej"
+
+#: src/vibemapp/backend/lighting_finder.py:116
+msgid "How many colours do you see at once?"
+msgstr "Hvor mange farver ser du på én gang?"
+
+#: src/vibemapp/backend/lighting_finder.py:117
+msgid "One colour, maybe in shades"
+msgstr "Én farve, måske i nuancer"
+
+#: src/vibemapp/backend/lighting_finder.py:118
+msgid "Several colours"
+msgstr "Flere farver"
+
+#: src/vibemapp/backend/lighting_finder.py:120
+msgid "How do they move?"
+msgstr "Hvordan bevæger de sig?"
+
+#: src/vibemapp/backend/lighting_finder.py:121
+msgid "The whole keyboard at once"
+msgstr "Hele tastaturet på én gang"
+
+#: src/vibemapp/backend/lighting_finder.py:122
+msgid "In waves across the keyboard"
+msgstr "I bølger hen over tastaturet"
+
+#: src/vibemapp/backend/lighting_finder.py:123
+msgid "Out from or in to the middle"
+msgstr "Ud fra eller ind mod midten"
+
+#: src/vibemapp/backend/lighting_finder.py:124
+msgid "Round, like a pinwheel"
+msgstr "Rundt, som en vindmølle"
+
+#: src/vibemapp/backend/lighting_finder.py:125
+msgid "Here and there, at random"
+msgstr "Hist og her, tilfældigt"
+
+#: src/vibemapp/backend/lighting_finder.py:127
+msgid "What lights up when you press a key?"
+msgstr "Hvad lyser op, når du trykker på en tast?"
+
+#: src/vibemapp/backend/lighting_finder.py:128
+msgid "Only that key"
+msgstr "Kun den tast"
+
+#: src/vibemapp/backend/lighting_finder.py:129
+msgid "Lines through it, like a cross"
+msgstr "Linjer gennem den, som et kryds"
+
+#: src/vibemapp/backend/lighting_finder.py:130
+msgid "A ring that spreads out"
+msgstr "En ring, der breder sig"
+
+#: src/vibemapp/backend/oryx_api.py:460
+#, python-brace-format
+msgid "Layer {n}"
+msgstr "Lag {n}"
+
+#: src/vibemapp/backend/oryx_api.py:524
+#, python-brace-format
+msgid "Oryx returned HTTP {code}"
+msgstr "Oryx svarede med HTTP {code}"
+
+#: src/vibemapp/backend/oryx_api.py:526
+msgid "Can't reach Oryx"
+msgstr "Kan ikke nå Oryx"
+
+#: src/vibemapp/backend/oryx_api.py:528
+msgid "Oryx returned an invalid response"
+msgstr "Oryx gav et ugyldigt svar"
+
+#: src/vibemapp/backend/oryx_api.py:531
+#, python-brace-format
+msgid "Oryx error: {message}"
+msgstr "Oryx-fejl: {message}"
+
+#: src/vibemapp/backend/oryx_api.py:534
+msgid "Layout not found on Oryx"
+msgstr "Layoutet blev ikke fundet på Oryx"
+
+#: src/vibemapp/backend/oryx_api.py:650 src/vibemapp/backend/zsa_service.py:595
+#: src/vibemapp/backend/zsa_service.py:631 src/vibemapp/mock_service.py:929
+msgid "Cancelled"
+msgstr "Annulleret"
+
+#: src/vibemapp/backend/oryx_api.py:663
+#, python-brace-format
+msgid "Couldn't load the layout: {error}"
+msgstr "Kunne ikke indlæse layoutet: {error}"
+
+#: src/vibemapp/backend/zsa_service.py:281 src/vibemapp/mock_service.py:899
+msgid "The keyboard is no longer connected"
+msgstr "Tastaturet er ikke længere forbundet"
+
+#: src/vibemapp/backend/zsa_service.py:363
+#, python-brace-format
+msgid "Couldn't open the keyboard: {error}"
+msgstr "Kunne ikke åbne tastaturet: {error}"
+
+#: src/vibemapp/backend/zsa_service.py:384
+msgid ""
+"This keyboard's firmware is too old for live Oryx features. Update it in "
+"Oryx to use Smart Layers."
+msgstr ""
+"Tastaturets firmware er for gammel til Oryx' direkte funktioner. Opdatér den "
+"i Oryx for at bruge Smart Layers."
+
+#: src/vibemapp/backend/zsa_service.py:387
+msgid "The keyboard didn't answer the Oryx handshake"
+msgstr "Tastaturet svarede ikke på Oryx-håndtrykket"
+
+#: src/vibemapp/backend/zsa_service.py:531
+#, python-brace-format
+msgid ""
+"Permission denied opening {path}. Install the udev rules and replug the "
+"keyboard."
+msgstr ""
+"Adgang nægtet ved åbning af {path}. Installér udev-reglerne, og sæt "
+"tastaturet i igen."
+
+#: src/vibemapp/backend/zsa_service.py:576
+#: src/vibemapp/backend/zsa_service.py:680
+#, python-brace-format
+msgid "Couldn't switch layer: {error}"
+msgstr "Kunne ikke skifte lag: {error}"
+
+#: src/vibemapp/backend/zsa_service.py:583
+#: src/vibemapp/backend/zsa_service.py:633 src/vibemapp/mock_service.py:932
+msgid "The keyboard is not connected"
+msgstr "Tastaturet er ikke forbundet"
+
+#: src/vibemapp/backend/zsa_service.py:587 src/vibemapp/mock_service.py:935
+msgid "This firmware does not report an Oryx layout"
+msgstr "Denne firmware oplyser ikke et Oryx-layout"
+
+#: src/vibemapp/backend/zsa_service.py:626
+msgid "Couldn't load the layout"
+msgstr "Kunne ikke indlæse layoutet"
+
+#: src/vibemapp/backend/zsa_service.py:668 src/vibemapp/mock_service.py:961
+msgid "No keyboard is connected"
+msgstr "Intet tastatur er forbundet"
+
+#: src/vibemapp/backend/zsa_service.py:671 src/vibemapp/mock_service.py:964
+msgid "This keyboard's firmware does not support Oryx"
+msgstr "Tastaturets firmware understøtter ikke Oryx"
+
+#: src/vibemapp/backend/zsa_service.py:675 src/vibemapp/mock_service.py:968
+#, python-brace-format
+msgid "Layer {index} does not exist"
+msgstr "Lag {index} findes ikke"
+
+#: src/vibemapp/backend/zsa_service.py:689
+#: src/vibemapp/backend/zsa_service.py:701 src/vibemapp/mock_service.py:986
+#: src/vibemapp/mock_service.py:998
+msgid "Connect a keyboard to edit its rules"
+msgstr "Forbind et tastatur for at redigere dets regler"
+
+#: src/vibemapp/backend/zsa_service.py:694
+#: src/vibemapp/backend/zsa_service.py:706
+#, python-brace-format
+msgid "Couldn't save rules: {error}"
+msgstr "Kunne ikke gemme reglerne: {error}"
+
+#: src/vibemapp/backend/zsa_service.py:983
+#, python-brace-format
+msgid "Couldn't reset the heatmap: {error}"
+msgstr "Kunne ikke nulstille varmekortet: {error}"
+
+#: src/vibemapp/main.py:69
+msgid "Start in the tray (or in the background) without a window"
+msgstr "Start i systembakken (eller i baggrunden) uden et vindue"
+
+#: src/vibemapp/main.py:73
+msgid "Turn the layout overlay on or off in the running app"
+msgstr "Slå layoutoverlejringen til eller fra i det kørende program"
+
+#: src/vibemapp/main.py:77
+msgid "Show the version and exit"
+msgstr "Vis versionen, og afslut"
+
+#: src/vibemapp/main.py:131
+msgid "The overlay needs the gtk4-layer-shell package"
+msgstr "Overlejringen kræver pakken gtk4-layer-shell"
+
+#: src/vibemapp/main.py:154
+msgid "Keyboard backend unavailable — showing a simulated keyboard"
+msgstr "Tastaturmotoren er ikke tilgængelig — viser et simuleret tastatur"
+
+#: src/vibemapp/main.py:258
+msgid "Vibemapp Is Running"
+msgstr "Vibemapp kører"
+
+#: src/vibemapp/main.py:259
+msgid "Smart Layers keeps working in the background"
+msgstr "Smart Layers fortsætter i baggrunden"
+
+#: src/vibemapp/main.py:407
+msgid ""
+"Vibemapp is a companion for ZSA keyboards. Smart Layers switches your "
+"keyboard's layer when you focus an app, the layout view follows your "
+"keyboard live, and an optional heatmap shows which keys you use most.\n"
+"\n"
+"Not affiliated with ZSA Technology Labs."
+msgstr ""
+"Vibemapp er en ledsager til ZSA-tastaturer. Smart Layers skifter dit "
+"tastaturs lag, når du fokuserer et program, layoutvisningen følger dit "
+"tastatur direkte, og et valgfrit varmekort viser, hvilke taster du bruger "
+"mest.\n"
+"\n"
+"Ikke tilknyttet ZSA Technology Labs."
+
+#: src/vibemapp/main.py:412
+msgid "translator-credits"
+msgstr "Albert Flindt"
+
+#: src/vibemapp/main.py:414
+msgid "Oryx Configurator"
+msgstr "Oryx Configurator"
+
+#: src/vibemapp/mock_service.py:902
+msgid ""
+"Permission denied opening /dev/hidraw10. Install the udev rules and replug "
+"the keyboard."
+msgstr ""
+"Adgang nægtet ved åbning af /dev/hidraw10. Installér udev-reglerne, og sæt "
+"tastaturet i igen."
+
+#: src/vibemapp/ui/controller.py:113
+msgid "The layout could not be loaded"
+msgstr "Layoutet kunne ikke indlæses"
+
+#: src/vibemapp/ui/controller.py:135
+msgid "The keyboard did not respond"
+msgstr "Tastaturet svarede ikke"
+
+#: src/vibemapp/ui/controller.py:199
+#, python-brace-format
+msgid ""
+"{name} was found, but this user isn't allowed to open it. Install the udev "
+"rules, then replug the keyboard."
+msgstr ""
+"{name} blev fundet, men denne bruger har ikke lov til at åbne det. Installér "
+"udev-reglerne, og sæt så tastaturet i igen."
+
+#: src/vibemapp/ui/controller.py:210
+msgid ""
+"This keyboard's firmware doesn't support Oryx, so its layout and live layer "
+"can't be shown."
+msgstr ""
+"Tastaturets firmware understøtter ikke Oryx, så dets layout og aktive lag "
+"kan ikke vises."
+
+#: src/vibemapp/ui/device_dialog.py:67 src/vibemapp/ui/window.py:266
+msgid "No Keyboard"
+msgstr "Intet tastatur"
+
+#: src/vibemapp/ui/device_dialog.py:68 src/vibemapp/ui/window.py:268
+msgid "Not connected"
+msgstr "Ikke forbundet"
+
+#: src/vibemapp/ui/device_dialog.py:74
+msgid "Connected"
+msgstr "Forbundet"
+
+#: src/vibemapp/ui/device_dialog.py:75
+msgid "Unknown"
+msgstr "Ukendt"
+
+#: src/vibemapp/ui/device_dialog.py:76
+msgid "Model"
+msgstr "Model"
+
+#: src/vibemapp/ui/device_dialog.py:77
+msgid "Firmware"
+msgstr "Firmware"
+
+#: src/vibemapp/ui/device_dialog.py:79 src/vibemapp/ui/layout_page.ui:12
+#: src/vibemapp/ui/shortcuts_dialog.ui:85 src/vibemapp/ui/window.py:36
+#: src/vibemapp/ui/window.ui:153
+msgid "Layout"
+msgstr "Layout"
+
+#: src/vibemapp/ui/device_dialog.py:80
+msgid "Layout ID"
+msgstr "Layout-id"
+
+#: src/vibemapp/ui/device_dialog.py:81
+msgid "Revision"
+msgstr "Revision"
+
+#: src/vibemapp/ui/device_dialog.py:82
+msgid "Available"
+msgstr "Tilgængelig"
+
+#: src/vibemapp/ui/device_dialog.py:83
+msgid "Unavailable — the firmware has no Oryx support"
+msgstr "Ikke tilgængelig — firmwaren har ingen Oryx-understøttelse"
+
+#: src/vibemapp/ui/device_dialog.py:84
+msgid "Device"
+msgstr "Enhed"
+
+#: src/vibemapp/ui/device_dialog.ui:6 src/vibemapp/ui/shortcuts_dialog.ui:53
+#: src/vibemapp/ui/window.ui:106
+msgid "Keyboard Information"
+msgstr "Tastaturinformation"
+
+#: src/vibemapp/ui/device_dialog.ui:62
+msgid "_Open in Oryx"
+msgstr "_Åbn i Oryx"
+
+#: src/vibemapp/ui/device_dialog.ui:81 src/vibemapp/ui/layout_page.ui:134
+msgid "_Reload Layout"
+msgstr "_Genindlæs layout"
+
+#: src/vibemapp/ui/device_dialog.ui:89 src/vibemapp/ui/layout_page.ui:145
+msgid "_Disconnect"
+msgstr "_Afbryd forbindelse"
+
+#: src/vibemapp/ui/find_animation_dialog.py:38
+#: src/vibemapp/ui/lighting_page.ui:119
+msgid "Find the Animation"
+msgstr "Find animationen"
+
+#: src/vibemapp/ui/find_animation_dialog.py:52
+msgid "_Start Over"
+msgstr "_Start forfra"
+
+#: src/vibemapp/ui/find_animation_dialog.py:66
+msgid "Which One Is It?"
+msgstr "Hvilken er det?"
+
+#: src/vibemapp/ui/find_animation_dialog.py:79
+msgid ""
+"Look at the keyboard and answer what you see. Animations turned off in Oryx "
+"are left out."
+msgstr ""
+"Kig på tastaturet, og svar på det, du ser. Animationer, der er slået fra i "
+"Oryx, er udeladt."
+
+#: src/vibemapp/ui/find_animation_dialog.py:127
+#, python-brace-format
+msgid "{n} animation matches"
+msgid_plural "{n} animations match"
+msgstr[0] "{n} animation passer"
+msgstr[1] "{n} animationer passer"
+
+#: src/vibemapp/ui/find_animation_dialog.py:145
+msgid "Not Sure"
+msgstr "Ved ikke"
+
+#: src/vibemapp/ui/find_animation_dialog.py:151
+#, python-brace-format
+msgid "{n} animation"
+msgid_plural "{n} animations"
+msgstr[0] "{n} animation"
+msgstr[1] "{n} animationer"
+
+#: src/vibemapp/ui/find_animation_dialog.py:172
+msgid "Nothing matches. Start over and try other answers"
+msgstr "Intet passer. Start forfra, og prøv andre svar"
+
+#: src/vibemapp/ui/find_animation_dialog.py:200
+#, python-brace-format
+msgid "Animation {n}"
+msgstr "Animation {n}"
+
+#: src/vibemapp/ui/find_animation_dialog.py:203
+msgid "This One"
+msgstr "Den her"
+
+#: src/vibemapp/ui/heat.py:99 src/vibemapp/ui/insights_page.py:33
+#: src/vibemapp/ui/widgets.py:269
+#, python-brace-format
+msgid "{pct}%"
+msgstr "{pct} %"
+
+#: src/vibemapp/ui/heatmap_page.py:121 src/vibemapp/ui/insights_page.py:138
+msgid "All Apps"
+msgstr "Alle programmer"
+
+#: src/vibemapp/ui/heatmap_page.py:143
+msgid "All Layers"
+msgstr "Alle lag"
+
+#: src/vibemapp/ui/heatmap_page.py:158 src/vibemapp/ui/heatmap_page.ui:25
+msgid "Pause Recording"
+msgstr "Sæt registrering på pause"
+
+#: src/vibemapp/ui/heatmap_page.py:159
+msgid "Resume Recording"
+msgstr "Genoptag registrering"
+
+#: src/vibemapp/ui/heatmap_page.py:186
+msgid "key press"
+msgid_plural "key presses"
+msgstr[0] "tastetryk"
+msgstr[1] "tastetryk"
+
+#: src/vibemapp/ui/heatmap_page.py:208
+#, python-brace-format
+msgid "Key {index} (Transparent)"
+msgstr "Tast {index} (gennemsigtig)"
+
+#: src/vibemapp/ui/heatmap_page.py:210
+#, python-brace-format
+msgid "Key {index}"
+msgstr "Tast {index}"
+
+#: src/vibemapp/ui/heatmap_page.py:220
+msgid "No key presses in this period"
+msgstr "Ingen tastetryk i denne periode"
+
+#: src/vibemapp/ui/heatmap_page.py:234
+msgid "Share of the most pressed key"
+msgstr "Andel for den mest brugte tast"
+
+#: src/vibemapp/ui/heatmap_page.py:252
+msgid "Reset Heatmap?"
+msgstr "Nulstil varmekort?"
+
+#: src/vibemapp/ui/heatmap_page.py:253
+msgid ""
+"All recorded key presses for this layout, including per-app counts, will be "
+"deleted. This can't be undone."
+msgstr ""
+"Alle registrerede tastetryk for dette layout, også antal pr. program, bliver "
+"slettet. Det kan ikke fortrydes."
+
+#: src/vibemapp/ui/heatmap_page.py:255
+msgid "_Cancel"
+msgstr "_Annullér"
+
+#: src/vibemapp/ui/heatmap_page.py:256
+msgid "_Reset"
+msgstr "_Nulstil"
+
+#: src/vibemapp/ui/heatmap_page.ui:12 src/vibemapp/ui/window.py:37
+msgid "Heatmap"
+msgstr "Varmekort"
+
+#: src/vibemapp/ui/heatmap_page.ui:18
+msgid "Reset Heatmap…"
+msgstr "Nulstil varmekort…"
+
+#: src/vibemapp/ui/heatmap_page.ui:33
+msgid "Recording is paused"
+msgstr "Registreringen er sat på pause"
+
+#: src/vibemapp/ui/heatmap_page.ui:34
+msgid "_Resume"
+msgstr "_Genoptag"
+
+#: src/vibemapp/ui/heatmap_page.ui:47 src/vibemapp/ui/insights_page.ui:26
+#: src/vibemapp/ui/lighting_page.ui:26 src/vibemapp/ui/overlay_page.py:405
+#: src/vibemapp/ui/smart_layers_page.py:419
+msgid "No Keyboard Layout"
+msgstr "Intet tastaturlayout"
+
+#: src/vibemapp/ui/heatmap_page.ui:48
+msgid "Connect your keyboard to see which keys you use most"
+msgstr "Forbind dit tastatur for at se, hvilke taster du bruger mest"
+
+#: src/vibemapp/ui/heatmap_page.ui:59
+msgid "See Which Keys You Use"
+msgstr "Se hvilke taster du bruger"
+
+#: src/vibemapp/ui/heatmap_page.ui:60
+msgid ""
+"Vibemapp can count how often you press each key, per layer, to show a "
+"heatmap of your layout.\n"
+"\n"
+"Only per-key press counts and the focused app's name are stored, never "
+"window titles or what you type. Counts stay on this computer."
+msgstr ""
+"Vibemapp kan tælle, hvor ofte du trykker på hver tast, pr. lag, og vise et "
+"varmekort over dit layout.\n"
+"\n"
+"Kun antal tryk pr. tast og navnet på det fokuserede program gemmes, aldrig "
+"vinduestitler eller hvad du skriver. Tallene bliver på denne computer."
+
+#: src/vibemapp/ui/heatmap_page.ui:65 src/vibemapp/ui/insights_page.ui:44
+msgid "_Start Recording"
+msgstr "_Start registrering"
+
+#: src/vibemapp/ui/heatmap_page.ui:104 src/vibemapp/ui/insights_page.ui:98
+msgid "Period"
+msgstr "Periode"
+
+#: src/vibemapp/ui/heatmap_page.ui:109 src/vibemapp/ui/insights_page.ui:103
+msgid "Today"
+msgstr "I dag"
+
+#: src/vibemapp/ui/heatmap_page.ui:115 src/vibemapp/ui/insights_page.ui:109
+msgid "7 Days"
+msgstr "7 dage"
+
+#: src/vibemapp/ui/heatmap_page.ui:121 src/vibemapp/ui/insights_page.ui:115
+msgid "All Time"
+msgstr "Altid"
+
+#: src/vibemapp/ui/heatmap_page.ui:128 src/vibemapp/ui/heatmap_page.ui:130
+#: src/vibemapp/ui/layout_page.py:205 src/vibemapp/ui/layout_page.py:222
+#: src/vibemapp/ui/rule_dialog.ui:314 src/vibemapp/ui/smart_layers_page.py:96
+msgid "Layer"
+msgstr "Lag"
+
+#: src/vibemapp/ui/heatmap_page.ui:137 src/vibemapp/ui/heatmap_page.ui:139
+#: src/vibemapp/ui/insights_page.ui:123 src/vibemapp/ui/insights_page.ui:125
+msgid "App"
+msgstr "Program"
+
+#: src/vibemapp/ui/heatmap_page.ui:186
+msgid "Top Keys"
+msgstr "Mest brugte taster"
+
+#: src/vibemapp/ui/heatmap_page.ui:191
+msgid "Top keys"
+msgstr "Mest brugte taster"
+
+#. Translators: a key's tap label, then its layer, e.g. "Hold C on Layer 0 · Base"
+#: src/vibemapp/ui/hold_actions.py:95
+#, python-brace-format
+msgid "Hold {key} on {layer}"
+msgstr "Hold {key} på {layer}"
+
+#: src/vibemapp/ui/insights_page.py:42
+msgid "pinky"
+msgstr "lillefinger"
+
+#: src/vibemapp/ui/insights_page.py:42
+msgid "ring"
+msgstr "ringfinger"
+
+#: src/vibemapp/ui/insights_page.py:42
+msgid "middle"
+msgstr "langfinger"
+
+#: src/vibemapp/ui/insights_page.py:43
+msgid "index"
+msgstr "pegefinger"
+
+#: src/vibemapp/ui/insights_page.py:43
+msgid "thumb"
+msgstr "tommelfinger"
+
+#. Translators: the first word is the hand, the second the finger: "Left middle"
+#: src/vibemapp/ui/insights_page.py:45
+#, python-brace-format
+msgid "Left {finger}"
+msgstr "Venstre {finger}"
+
+#: src/vibemapp/ui/insights_page.py:45
+#, python-brace-format
+msgid "Right {finger}"
+msgstr "Højre {finger}"
+
+#. type: ignore[index]
+#: src/vibemapp/ui/insights_page.py:190
+msgid "Pinky"
+msgstr "Lille"
+
+#: src/vibemapp/ui/insights_page.py:190
+msgid "P"
+msgstr "Li"
+
+#: src/vibemapp/ui/insights_page.py:190
+msgid "Ring"
+msgstr "Ring"
+
+#: src/vibemapp/ui/insights_page.py:190
+msgid "R"
+msgstr "R"
+
+#: src/vibemapp/ui/insights_page.py:191
+msgid "Middle"
+msgstr "Lang"
+
+#: src/vibemapp/ui/insights_page.py:191
+msgid "M"
+msgstr "La"
+
+#: src/vibemapp/ui/insights_page.py:191
+msgid "Index"
+msgstr "Pege"
+
+#: src/vibemapp/ui/insights_page.py:191
+msgid "I"
+msgstr "P"
+
+#: src/vibemapp/ui/insights_page.py:192
+msgid "Thumb"
+msgstr "Tommel"
+
+#: src/vibemapp/ui/insights_page.py:192
+msgid "T"
+msgstr "T"
+
+#: src/vibemapp/ui/insights_page.py:195
+msgid "Left Hand"
+msgstr "Venstre hånd"
+
+#: src/vibemapp/ui/insights_page.py:195
+msgid "Right Hand"
+msgstr "Højre hånd"
+
+#: src/vibemapp/ui/insights_page.py:196
+#, python-brace-format
+msgid "{finger} {pct}"
+msgstr "{finger} {pct}"
+
+#: src/vibemapp/ui/insights_page.py:197
+msgid " (over its comfortable share)"
+msgstr " (over dens komfortable andel)"
+
+#: src/vibemapp/ui/insights_page.py:202
+#, python-brace-format
+msgid "{left_hand} {left} · {right_hand} {right}"
+msgstr "{left_hand} {left} · {right_hand} {right}"
+
+#: src/vibemapp/ui/insights_page.ui:12 src/vibemapp/ui/window.py:38
+msgid "Insights"
+msgstr "Indsigt"
+
+#: src/vibemapp/ui/insights_page.ui:27
+msgid ""
+"Connect your keyboard to see how your typing is spread over your fingers"
+msgstr ""
+"Forbind dit tastatur for at se, hvordan din skrivning fordeler sig på dine "
+"fingre"
+
+#: src/vibemapp/ui/insights_page.ui:38
+msgid "Insights Need Key Recording"
+msgstr "Indsigt kræver registrering af taster"
+
+#: src/vibemapp/ui/insights_page.ui:39
+msgid ""
+"Vibemapp can show how your typing is spread over your fingers, from how "
+"often you press each key. It counts presses per key.\n"
+"\n"
+"Only counts are stored, never what you type. They stay on this computer."
+msgstr ""
+"Vibemapp kan vise, hvordan din skrivning fordeler sig på dine fingre, ud fra "
+"hvor ofte du trykker på hver tast. Den tæller tryk pr. tast.\n"
+"\n"
+"Kun antal gemmes, aldrig hvad du skriver. De bliver på denne computer."
+
+#: src/vibemapp/ui/insights_page.ui:63
+msgid "No Finger Map for This Keyboard"
+msgstr "Intet fingerkort til dette tastatur"
+
+#: src/vibemapp/ui/insights_page.ui:64
+msgid ""
+"Insights need to know which finger presses each key, and that isn't known "
+"for this keyboard model yet."
+msgstr ""
+"Indsigt kræver viden om, hvilken finger der trykker på hver tast, og det "
+"kendes endnu ikke for denne tastaturmodel."
+
+#: src/vibemapp/ui/insights_page.ui:135
+msgid "No Key Presses Yet"
+msgstr "Ingen tastetryk endnu"
+
+#: src/vibemapp/ui/insights_page.ui:136
+msgid ""
+"Insights appear once you've typed for a while with recording on. Try a "
+"longer period if you've been typing earlier."
+msgstr ""
+"Indsigt dukker op, når du har skrevet et stykke tid med registrering slået "
+"til. Prøv en længere periode, hvis du har skrevet tidligere."
+
+#: src/vibemapp/ui/insights_page.ui:148
+msgid "Finger Load"
+msgstr "Fingerbelastning"
+
+#: src/vibemapp/ui/insights_page.ui:149
+msgid ""
+"Share of key presses per finger. A line marks each finger's comfortable "
+"share; bars above it are highlighted."
+msgstr ""
+"Andel af tastetryk pr. finger. En streg markerer hver fingers komfortable "
+"andel; søjler over den fremhæves."
+
+#: src/vibemapp/ui/insights_page.ui:167
+msgid "Key presses per finger"
+msgstr "Tastetryk pr. finger"
+
+#: src/vibemapp/ui/insights_page.ui:175
+msgid "Hand Split"
+msgstr "Fordeling mellem hænder"
+
+#: src/vibemapp/ui/insights_page.ui:187
+msgid "Recording"
+msgstr "Registrering"
+
+#: src/vibemapp/ui/insights_page.ui:190
+msgid "Record Key Presses"
+msgstr "Registrér tastetryk"
+
+#: src/vibemapp/ui/insights_page.ui:191
+msgid "Stores only how often each key is pressed, never what you type"
+msgstr "Gemmer kun, hvor ofte hver tast trykkes, aldrig hvad du skriver"
+
+#: src/vibemapp/ui/keyboard_view.py:291
+#, python-brace-format
+msgid "Keyboard overlay showing {layer}"
+msgstr "Tastaturoverlejring, der viser {layer}"
+
+#: src/vibemapp/ui/keyboard_view.py:293
+msgid "Key press heatmap"
+msgstr "Varmekort over tastetryk"
+
+#: src/vibemapp/ui/keyboard_view.py:295
+msgid "Keyboard layout"
+msgstr "Tastaturlayout"
+
+#: src/vibemapp/ui/keyboard_view.py:297
+#, python-brace-format
+msgid "Keyboard layout showing {layer}"
+msgstr "Tastaturlayout, der viser {layer}"
+
+#: src/vibemapp/ui/keyboard_view.py:800
+msgid "Transparent"
+msgstr "Gennemsigtig"
+
+#: src/vibemapp/ui/keyboard_view.py:801
+#, python-brace-format
+msgid "{n} press"
+msgid_plural "{n} presses"
+msgstr[0] "{n} tryk"
+msgstr[1] "{n} tryk"
+
+#: src/vibemapp/ui/keyboard_view.py:811
+#, python-brace-format
+msgid "Hold for {hold}"
+msgstr "Hold for {hold}"
+
+#: src/vibemapp/ui/keyboard_view.py:812 src/vibemapp/ui/transparency.py:117
+#, python-brace-format
+msgid "{tap} · hold for {hold}"
+msgstr "{tap} · hold for {hold}"
+
+#: src/vibemapp/ui/layer_notifier.py:52
+#, python-brace-format
+msgid "No rule for {app}, using the fallback layer"
+msgstr "Ingen regel for {app}, bruger reservelaget"
+
+#: src/vibemapp/ui/layer_notifier.py:53
+msgid "No rule matched, using the fallback layer"
+msgstr "Ingen regel passede, bruger reservelaget"
+
+#: src/vibemapp/ui/layer_notifier.py:55
+#, python-brace-format
+msgid "Switched for {app}"
+msgstr "Skiftet for {app}"
+
+#: src/vibemapp/ui/layer_notifier.py:57
+msgid "Switched by a Smart Layers rule"
+msgstr "Skiftet af en Smart Layers-regel"
+
+#. A Steam game's class (steam_app_<id>, or the game's own) makes a
+#. plain app rule; Back in the dialog offers All Steam Games.
+#: src/vibemapp/ui/layer_notifier.py:65 src/vibemapp/ui/rule_dialog.py:66
+#: src/vibemapp/ui/smart_layers_page.py:538
+#: src/vibemapp/ui/smart_layers_page.py:652
+#, python-brace-format
+msgid "Steam Game {id}"
+msgstr "Steam-spil {id}"
+
+#: src/vibemapp/ui/layout_page.py:109 src/vibemapp/ui/window.py:270
+msgid "Connecting…"
+msgstr "Forbinder…"
+
+#: src/vibemapp/ui/layout_page.py:110
+msgid "Loading Layout…"
+msgstr "Indlæser layout…"
+
+#: src/vibemapp/ui/layout_page.py:112
+msgid "Fetching the layout from Oryx"
+msgstr "Henter layoutet fra Oryx"
+
+#: src/vibemapp/ui/layout_page.py:125
+msgid ""
+"This isn't the layout flashed on the keyboard, so some keys may be wrong"
+msgstr ""
+"Dette er ikke det layout, der er flashet på tastaturet, så nogle taster kan "
+"være forkerte"
+
+#: src/vibemapp/ui/layout_page.py:127 src/vibemapp/ui/layout_page.py:162
+#: src/vibemapp/ui/layout_page.py:169
+msgid "_Try Again"
+msgstr "_Prøv igen"
+
+#: src/vibemapp/ui/layout_page.py:129
+msgid ""
+"Oryx has changes that aren't flashed yet. This shows the keys on the keyboard"
+msgstr ""
+"Oryx har ændringer, der ikke er flashet endnu. Her vises tasterne på "
+"tastaturet"
+
+#: src/vibemapp/ui/layout_page.py:143
+msgid ""
+"If your keyboard is plugged in but not found, install the udev rules and "
+"replug it."
+msgstr ""
+"Hvis dit tastatur er sat i, men ikke findes, så installér udev-reglerne, og "
+"sæt det i igen."
+
+#: src/vibemapp/ui/layout_page.py:149
+msgid "Keyboard Found"
+msgstr "Tastatur fundet"
+
+#: src/vibemapp/ui/layout_page.py:150
+#, python-brace-format
+msgid "{name} is plugged in and ready to connect."
+msgstr "{name} er sat i og klar til at blive forbundet."
+
+#: src/vibemapp/ui/layout_page.py:151
+msgid "Your keyboard"
+msgstr "Dit tastatur"
+
+#: src/vibemapp/ui/layout_page.py:152 src/vibemapp/ui/layout_page.ui:140
+msgid "_Connect"
+msgstr "_Forbind"
+
+#: src/vibemapp/ui/layout_page.py:155
+msgid "Can't Open Keyboard"
+msgstr "Kan ikke åbne tastaturet"
+
+#: src/vibemapp/ui/layout_page.py:156
+msgid "Make sure the udev rules are installed, then replug the keyboard."
+msgstr ""
+"Sørg for, at udev-reglerne er installeret, og sæt så tastaturet i igen."
+
+#: src/vibemapp/ui/layout_page.py:159
+msgid "Permission Needed"
+msgstr "Tilladelse kræves"
+
+#: src/vibemapp/ui/layout_page.py:165
+msgid "Layout Unavailable"
+msgstr "Layout ikke tilgængeligt"
+
+#: src/vibemapp/ui/layout_page.py:172
+msgid "Connect Your Keyboard"
+msgstr "Forbind dit tastatur"
+
+#: src/vibemapp/ui/layout_page.py:174
+msgid ""
+"Plug in a ZSA keyboard running Oryx firmware, such as the Voyager or "
+"Moonlander."
+msgstr ""
+"Sæt et ZSA-tastatur med Oryx-firmware i, såsom Voyager eller Moonlander."
+
+#: src/vibemapp/ui/layout_page.py:272
+#, python-brace-format
+msgid "Keyboard is on {layer}"
+msgstr "Tastaturet er på {layer}"
+
+#: src/vibemapp/ui/layout_page.ui:18
+msgid "Keyboard"
+msgstr "Tastatur"
+
+#: src/vibemapp/ui/layout_page.ui:107
+msgid "Switch Keyboard to This Layer"
+msgstr "Skift tastaturet til dette lag"
+
+#: src/vibemapp/ui/layout_page.ui:130
+msgid "_Keyboard Information"
+msgstr "_Tastaturinformation"
+
+#: src/vibemapp/ui/lighting_page.py:35
+msgid "Still colours"
+msgstr "Stillestående farver"
+
+#: src/vibemapp/ui/lighting_page.py:36
+msgid "Moves on its own"
+msgstr "Bevæger sig af sig selv"
+
+#: src/vibemapp/ui/lighting_page.py:37
+msgid "Random pixels"
+msgstr "Tilfældige pixels"
+
+#: src/vibemapp/ui/lighting_page.py:38
+msgid "Lights up as you type"
+msgstr "Lyser op, mens du skriver"
+
+#: src/vibemapp/ui/lighting_page.py:61
+#, python-brace-format
+msgid "Turned off in Oryx · {kind}"
+msgstr "Slået fra i Oryx · {kind}"
+
+#: src/vibemapp/ui/lighting_page.py:62
+#, python-brace-format
+msgid "Animation {n} of {total} · {kind}"
+msgstr "Animation {n} af {total} · {kind}"
+
+#: src/vibemapp/ui/lighting_page.py:263
+msgid "Lights Off"
+msgstr "Lys slukket"
+
+#: src/vibemapp/ui/lighting_page.py:264
+msgid "Estimated from key presses · the lights toggle key turned them off"
+msgstr ""
+"Anslået ud fra tastetryk · tasten til at tænde og slukke lyset har slukket "
+"det"
+
+#: src/vibemapp/ui/lighting_page.py:273 src/vibemapp/ui/lighting_page.py:444
+#, python-brace-format
+msgid "Estimated from key presses · {caption}"
+msgstr "Anslået ud fra tastetryk · {caption}"
+
+#: src/vibemapp/ui/lighting_page.py:278
+msgid "Pick the animation the keyboard shows"
+msgstr "Vælg den animation, tastaturet viser"
+
+#: src/vibemapp/ui/lighting_page.py:315
+msgid ""
+"Set these to what the keyboard shows; presses of its lighting keys move them "
+"along"
+msgstr ""
+"Indstil disse til det, tastaturet viser; tryk på dets lystaster flytter dem "
+"videre"
+
+#: src/vibemapp/ui/lighting_page.py:318 src/vibemapp/ui/lighting_page.ui:110
+msgid "Only changes the preview, not the keyboard"
+msgstr "Ændrer kun forhåndsvisningen, ikke tastaturet"
+
+#: src/vibemapp/ui/lighting_page.py:342
+#, python-brace-format
+msgid ""
+"{on} of {total} are on in this layout, in the order the Next Animation key "
+"steps through them"
+msgstr ""
+"{on} af {total} er slået til i dette layout, i den rækkefølge tasten Næste "
+"animation går igennem dem"
+
+#: src/vibemapp/ui/lighting_page.py:354
+msgid "Turned off in Oryx"
+msgstr "Slået fra i Oryx"
+
+#: src/vibemapp/ui/lighting_page.py:358 src/vibemapp/ui/lighting_page.py:401
+msgid "Showing"
+msgstr "Vises nu"
+
+#: src/vibemapp/ui/lighting_page.py:363
+msgid "Other Animations Turned Off"
+msgstr "Andre animationer slået fra"
+
+#: src/vibemapp/ui/lighting_page.py:364
+#, python-brace-format
+msgid "Oryx turns off animations Vibemapp doesn't know: {names}"
+msgstr "Oryx slår animationer fra, som Vibemapp ikke kender: {names}"
+
+#: src/vibemapp/ui/lighting_page.py:380
+#, python-brace-format
+msgid "{action} · {layer}"
+msgstr "{action} · {layer}"
+
+#. type: ignore[attr-defined]
+#: src/vibemapp/ui/lighting_page.py:383
+msgid "Show the key"
+msgstr "Vis tasten"
+
+#: src/vibemapp/ui/lighting_page.py:386
+msgid "No keys change the lights"
+msgstr "Ingen taster ændrer lyset"
+
+#: src/vibemapp/ui/lighting_page.py:397
+#, python-brace-format
+msgid "{n} coloured key"
+msgid_plural "{n} coloured keys"
+msgstr[0] "{n} farvet tast"
+msgstr[1] "{n} farvede taster"
+
+#: src/vibemapp/ui/lighting_page.py:419
+msgid "Layer colours · replace the animation on this layer"
+msgstr "Lagfarver · erstatter animationen på dette lag"
+
+#: src/vibemapp/ui/lighting_page.ui:12 src/vibemapp/ui/window.py:37
+msgid "Lighting"
+msgstr "Belysning"
+
+#: src/vibemapp/ui/lighting_page.ui:27
+msgid "Connect your keyboard to see its lighting animations"
+msgstr "Forbind dit tastatur for at se dets lysanimationer"
+
+#: src/vibemapp/ui/lighting_page.ui:38
+msgid "No Lighting Preview"
+msgstr "Ingen forhåndsvisning af belysning"
+
+#: src/vibemapp/ui/lighting_page.ui:39
+msgid ""
+"Vibemapp shows the lighting animations of the Voyager and the Moonlander"
+msgstr "Vibemapp viser lysanimationerne på Voyager og Moonlander"
+
+#: src/vibemapp/ui/lighting_page.ui:109
+msgid "Preview"
+msgstr "Forhåndsvisning"
+
+#: src/vibemapp/ui/lighting_page.ui:113
+msgid "Follow Keyboard"
+msgstr "Følg tastaturet"
+
+#: src/vibemapp/ui/lighting_page.ui:114
+msgid ""
+"Estimates what the keyboard shows by counting presses of its lighting keys. "
+"Pick the animation and colours it shows now to start"
+msgstr ""
+"Anslår hvad tastaturet viser ved at tælle tryk på dets lystaster. Vælg den "
+"animation og de farver, det viser nu, for at begynde"
+
+#: src/vibemapp/ui/lighting_page.ui:120
+msgid "Answer a few questions about what the keyboard shows"
+msgstr "Svar på nogle få spørgsmål om, hvad tastaturet viser"
+
+#: src/vibemapp/ui/lighting_page.ui:131 src/vibemapp/ui/lighting_page.ui:146
+msgid "Speed"
+msgstr "Hastighed"
+
+#: src/vibemapp/ui/lighting_page.ui:154 src/vibemapp/ui/lighting_page.ui:169
+msgid "Colour"
+msgstr "Farve"
+
+#: src/vibemapp/ui/lighting_page.ui:177 src/vibemapp/ui/lighting_page.ui:192
+msgid "Saturation"
+msgstr "Mætning"
+
+#: src/vibemapp/ui/lighting_page.ui:202
+msgid "Layer Colours"
+msgstr "Lagfarver"
+
+#: src/vibemapp/ui/lighting_page.ui:203
+msgid ""
+"On these layers the keyboard shows the layer's key colours instead of the "
+"animation and turns the other keys off"
+msgstr ""
+"På disse lag viser tastaturet lagets tastefarver i stedet for animationen og "
+"slukker de andre taster"
+
+#: src/vibemapp/ui/lighting_page.ui:208
+msgid "Layer colours"
+msgstr "Lagfarver"
+
+#: src/vibemapp/ui/lighting_page.ui:219
+msgid "Lighting Keys"
+msgstr "Lystaster"
+
+#: src/vibemapp/ui/lighting_page.ui:220
+msgid "Keys in this layout that change the lights"
+msgstr "Taster i dette layout, der ændrer lyset"
+
+#: src/vibemapp/ui/lighting_page.ui:225
+msgid "Lighting keys"
+msgstr "Lystaster"
+
+#: src/vibemapp/ui/lighting_page.ui:236 src/vibemapp/ui/lighting_page.ui:241
+msgid "Animations"
+msgstr "Animationer"
+
+#: src/vibemapp/ui/overlay.py:620
+msgid "No Keyboard Connected"
+msgstr "Intet tastatur forbundet"
+
+#: src/vibemapp/ui/overlay_page.py:53
+msgid "The overlay isn't supported on GNOME yet. The rest of Vibemapp works."
+msgstr ""
+"Overlejringen understøttes endnu ikke på GNOME. Resten af Vibemapp virker."
+
+#: src/vibemapp/ui/overlay_page.py:59
+msgid "Apps can't add system-wide shortcuts on Wayland."
+msgstr "Programmer kan ikke tilføje genveje for hele systemet på Wayland."
+
+#: src/vibemapp/ui/overlay_page.py:61
+msgid ""
+"To show or hide the overlay with a key, add this to ~/.config/hypr/"
+"keybindings.lua (or any file required from hyprland.lua)"
+msgstr ""
+"For at vise eller skjule overlejringen med en tast skal du tilføje dette til "
+"~/.config/hypr/keybindings.lua (eller en anden fil, som hyprland.lua "
+"indlæser med require)"
+
+#: src/vibemapp/ui/overlay_page.py:65
+msgid ""
+"To show or hide the overlay with a key, add a shortcut in System Settings › "
+"Keyboard › Shortcuts (Add New › Command or Script) that runs this command"
+msgstr ""
+"For at vise eller skjule overlejringen med en tast skal du tilføje en genvej "
+"i Systemindstillinger › Tastatur › Genveje (Tilføj ny › Kommando eller "
+"script), der kører denne kommando"
+
+#: src/vibemapp/ui/overlay_page.py:68
+msgid ""
+"To show or hide the overlay with a key, add a custom shortcut in your "
+"desktop's keyboard settings that runs this command"
+msgstr ""
+"For at vise eller skjule overlejringen med en tast skal du tilføje en "
+"tilpasset genvej i dit skrivebords tastaturindstillinger, der kører denne "
+"kommando"
+
+#: src/vibemapp/ui/overlay_page.py:116
+msgid "Unknown Monitor"
+msgstr "Ukendt skærm"
+
+#. Translators: monitor name, then its connector, e.g. "Dell U2720Q (DP-1)"
+#: src/vibemapp/ui/overlay_page.py:119
+#, python-brace-format
+msgid "{name} ({connector})"
+msgstr "{name} ({connector})"
+
+#: src/vibemapp/ui/overlay_page.py:130
+msgid "Focused Monitor"
+msgstr "Fokuseret skærm"
+
+#. Translators: a monitor connector name such as "DP-2"
+#: src/vibemapp/ui/overlay_page.py:139
+#, python-brace-format
+msgid "{connector} (Not Connected)"
+msgstr "{connector} (ikke tilsluttet)"
+
+#: src/vibemapp/ui/overlay_page.py:333
+msgid "Choose the layers below"
+msgstr "Vælg lagene nedenfor"
+
+#: src/vibemapp/ui/overlay_page.py:335
+msgid "Shows on every layer, also while you type"
+msgstr "Vises på alle lag, også mens du skriver"
+
+#: src/vibemapp/ui/overlay_page.py:383
+msgid "Connect a keyboard to choose keys"
+msgstr "Forbind et tastatur for at vælge taster"
+
+#: src/vibemapp/ui/overlay_page.py:384
+msgid "No key in this layout sends a key when held"
+msgstr "Ingen tast i dette layout sender en tast, når den holdes nede"
+
+#: src/vibemapp/ui/overlay_page.py:406
+msgid "Connect your keyboard to choose its layers"
+msgstr "Forbind dit tastatur for at vælge dets lag"
+
+#: src/vibemapp/ui/overlay_page.py:414
+msgid "Shows the overlay whenever no other layer is active"
+msgstr "Viser overlejringen, når intet andet lag er aktivt"
+
+#: src/vibemapp/ui/overlay_page.py:422 src/vibemapp/ui/shortcuts_dialog.ui:41
+msgid "Show Trackpad or Trackball"
+msgstr "Pegeplade eller trackball på overlejringen"
+
+#: src/vibemapp/ui/overlay_page.py:423
+msgid "This keyboard has none. A trackball shows up after it first moves."
+msgstr ""
+"Dette tastatur har ingen. En trackball dukker op, efter den har bevæget sig "
+"første gang."
+
+#. Translators: "Show Trackpad" or "Show Trackball"
+#: src/vibemapp/ui/overlay_page.py:427
+#, python-brace-format
+msgid "Show {device}"
+msgstr "{device} på overlejringen"
+
+#: src/vibemapp/ui/overlay_page.py:428
+msgid "Light it up beside the keys as you use it"
+msgstr "Lys den op ved siden af tasterne, mens du bruger den"
+
+#: src/vibemapp/ui/overlay_page.py:591
+msgid "Not Supported on GNOME Yet"
+msgstr "Endnu ikke understøttet på GNOME"
+
+#: src/vibemapp/ui/overlay_page.py:610 src/vibemapp/ui/pointer_page.py:235
+#: src/vibemapp/ui/preferences.py:175
+msgid "Copied to clipboard"
+msgstr "Kopieret til udklipsholderen"
+
+#: src/vibemapp/ui/overlay_page.ui:12 src/vibemapp/ui/pointer_page.ui:208
+#: src/vibemapp/ui/window.py:37
+msgid "Overlay"
+msgstr "Overlejring"
+
+#: src/vibemapp/ui/overlay_page.ui:24
+msgid ""
+"A see-through view of the active layer that lights up the keys you press. "
+"Clicks pass through it."
+msgstr ""
+"En gennemsigtig visning af det aktive lag, der lyser de taster op, du "
+"trykker på. Klik går igennem den."
+
+#: src/vibemapp/ui/overlay_page.ui:27
+msgid "Visibility"
+msgstr "Synlighed"
+
+#: src/vibemapp/ui/overlay_page.ui:30
+msgid "_Show Overlay"
+msgstr "_Vis overlejring"
+
+#: src/vibemapp/ui/overlay_page.ui:35
+msgid "Off"
+msgstr "Fra"
+
+#: src/vibemapp/ui/overlay_page.ui:36
+msgid "On Selected Layers"
+msgstr "På valgte lag"
+
+#: src/vibemapp/ui/overlay_page.ui:37
+msgid "Always"
+msgstr "Altid"
+
+#: src/vibemapp/ui/overlay_page.ui:45
+msgid "Hide When _Idle"
+msgstr "Skjul ved _inaktivitet"
+
+#: src/vibemapp/ui/overlay_page.ui:47
+msgid "Seconds without key presses, or 0 to keep it shown"
+msgstr "Sekunder uden tastetryk, eller 0 for at blive ved med at vise den"
+
+#: src/vibemapp/ui/overlay_page.ui:63
+msgid "Layers"
+msgstr "Lag"
+
+#: src/vibemapp/ui/overlay_page.ui:64
+msgid ""
+"The overlay shows while one of these layers is active, for example while you "
+"hold a layer key"
+msgstr ""
+"Overlejringen vises, mens et af disse lag er aktivt, for eksempel mens du "
+"holder en lagtast nede"
+
+#: src/vibemapp/ui/overlay_page.ui:69
+msgid "Layers that show the overlay"
+msgstr "Lag, der viser overlejringen"
+
+#: src/vibemapp/ui/overlay_page.ui:80
+msgid "Hold Actions"
+msgstr "Holdehandlinger"
+
+#: src/vibemapp/ui/overlay_page.ui:83 src/vibemapp/ui/rule_dialog.ui:326
+msgid "Show _Hold Actions"
+msgstr "Vis _holdehandlinger"
+
+#: src/vibemapp/ui/overlay_page.ui:85
+msgid ""
+"Briefly show what a key sends when you hold it, such as Ctrl+C. Works "
+"without the overlay and looks like it."
+msgstr ""
+"Vis kortvarigt, hvad en tast sender, når du holder den nede, såsom Ctrl+C. "
+"Virker uden overlejringen og ligner den."
+
+#: src/vibemapp/ui/overlay_page.ui:90 src/vibemapp/ui/pointer_page.ui:174
+msgid "Stay _Visible"
+msgstr "Vis_ningstid"
+
+#: src/vibemapp/ui/overlay_page.ui:92
+msgid ""
+"Milliseconds it stays after you release the key, or 0 to hide it at once"
+msgstr ""
+"Millisekunder den bliver, efter du slipper tasten, eller 0 for at skjule den "
+"med det samme"
+
+#: src/vibemapp/ui/overlay_page.ui:106
+msgid "Fade Dura_tion"
+msgstr "_Toningstid"
+
+#: src/vibemapp/ui/overlay_page.ui:108 src/vibemapp/ui/overlay_page.ui:263
+#: src/vibemapp/ui/pointer_page.ui:192
+msgid "Milliseconds to fade in, or 0 to show it at once"
+msgstr "Millisekunder til at tone frem, eller 0 for at vise den med det samme"
+
+#: src/vibemapp/ui/overlay_page.ui:122
+msgid "_Keys"
+msgstr "Ta_ster"
+
+#: src/vibemapp/ui/overlay_page.ui:124
+msgid "Keys whose hold action is shown"
+msgstr "Taster, hvis holdehandling vises"
+
+#: src/vibemapp/ui/overlay_page.ui:132
+msgid "Held Modifiers"
+msgstr "Holdte ændringstaster"
+
+#: src/vibemapp/ui/overlay_page.ui:135
+msgid "Show Held Mo_difiers"
+msgstr "Vis holdte ændringstast_er"
+
+#: src/vibemapp/ui/overlay_page.ui:137
+msgid ""
+"Show the modifiers you hold, such as Ctrl, and the key you press with them. "
+"Shift alone isn't shown."
+msgstr ""
+"Vis de ændringstaster, du holder nede, såsom Ctrl, og den tast, du trykker "
+"sammen med dem. Skift alene vises ikke."
+
+#: src/vibemapp/ui/overlay_page.ui:142
+msgid "Stay Visi_ble"
+msgstr "Visnin_gstid"
+
+#: src/vibemapp/ui/overlay_page.ui:144
+msgid ""
+"Milliseconds they stay after you release them, or 0 to hide them at once"
+msgstr ""
+"Millisekunder de bliver, efter du slipper dem, eller 0 for at skjule dem med "
+"det samme"
+
+#: src/vibemapp/ui/overlay_page.ui:158
+msgid "Fad_e Duration"
+msgstr "T_oningstid"
+
+#: src/vibemapp/ui/overlay_page.ui:160
+msgid "Milliseconds to fade in, or 0 to show them at once"
+msgstr "Millisekunder til at tone frem, eller 0 for at vise dem med det samme"
+
+#: src/vibemapp/ui/overlay_page.ui:176
+msgid "Appearance"
+msgstr "Udseende"
+
+#: src/vibemapp/ui/overlay_page.ui:177
+msgid ""
+"Position, monitor, size and opacity are also used for hold actions, held "
+"modifiers and pointer activity"
+msgstr ""
+"Placering, skærm, størrelse og uigennemsigtighed bruges også til "
+"holdehandlinger, holdte ændringstaster og pegeaktivitet"
+
+#: src/vibemapp/ui/overlay_page.ui:180
+msgid "_Preview Overlay"
+msgstr "_Forhåndsvis overlejring"
+
+#: src/vibemapp/ui/overlay_page.ui:182
+msgid "Show the overlay now while you adjust it"
+msgstr "Vis overlejringen nu, mens du justerer den"
+
+#: src/vibemapp/ui/overlay_page.ui:187
+msgid "Show Trackpad"
+msgstr "Pegeplade på overlejringen"
+
+#: src/vibemapp/ui/overlay_page.ui:192
+msgid "P_osition"
+msgstr "_Placering"
+
+#: src/vibemapp/ui/overlay_page.ui:197
+msgid "Bottom"
+msgstr "Nederst"
+
+#: src/vibemapp/ui/overlay_page.ui:198
+msgid "Bottom Left"
+msgstr "Nederst til venstre"
+
+#: src/vibemapp/ui/overlay_page.ui:199
+msgid "Bottom Right"
+msgstr "Nederst til højre"
+
+#: src/vibemapp/ui/overlay_page.ui:200
+msgid "Top"
+msgstr "Øverst"
+
+#: src/vibemapp/ui/overlay_page.ui:201
+msgid "Top Left"
+msgstr "Øverst til venstre"
+
+#: src/vibemapp/ui/overlay_page.ui:202
+msgid "Top Right"
+msgstr "Øverst til højre"
+
+#: src/vibemapp/ui/overlay_page.ui:210
+msgid "_Monitor"
+msgstr "Skær_m"
+
+#: src/vibemapp/ui/overlay_page.ui:216
+msgid "Si_ze"
+msgstr "Stø_rrelse"
+
+#: src/vibemapp/ui/overlay_page.ui:218
+msgid "Percent of your keyboard's real size, so 100 is life-size"
+msgstr ""
+"Procent af dit tastaturs virkelige størrelse, så 100 er naturlig størrelse"
+
+#: src/vibemapp/ui/overlay_page.ui:231
+msgid "Half _Spacing"
+msgstr "_Afstand mellem halvdele"
+
+#: src/vibemapp/ui/overlay_page.ui:233
+msgid "Percent: 0 joins the halves, 100 puts them in the screen corners"
+msgstr "Procent: 0 samler halvdelene, 100 placerer dem i skærmens hjørner"
+
+#: src/vibemapp/ui/overlay_page.ui:246
+msgid "Op_acity"
+msgstr "_Uigennemsigtighed"
+
+#: src/vibemapp/ui/overlay_page.ui:248
+msgid "Percent, while no key is pressed"
+msgstr "Procent, mens ingen tast er trykket ned"
+
+#: src/vibemapp/ui/overlay_page.ui:261 src/vibemapp/ui/pointer_page.ui:190
+msgid "_Fade Duration"
+msgstr "Toningsti_d"
+
+#: src/vibemapp/ui/overlay_page.ui:278
+msgid "Keyboard Shortcut"
+msgstr "Tastaturgenvej"
+
+#: src/vibemapp/ui/overlay_page.ui:298
+msgid "Overlay shortcut"
+msgstr "Genvej til overlejring"
+
+#: src/vibemapp/ui/overlay_page.ui:314 src/vibemapp/ui/overlay_page.ui:380
+#: src/vibemapp/ui/pointer_page.ui:115 src/vibemapp/ui/preferences.ui:115
+msgid "Copy"
+msgstr "Kopiér"
+
+#: src/vibemapp/ui/overlay_page.ui:317
+msgid "Copy the overlay shortcut"
+msgstr "Kopiér genvejen til overlejringen"
+
+#: src/vibemapp/ui/overlay_page.ui:338
+msgid "Overlay Unavailable"
+msgstr "Overlejring ikke tilgængelig"
+
+#: src/vibemapp/ui/overlay_page.ui:339
+msgid ""
+"The overlay needs the gtk4-layer-shell package. The rest of Vibemapp works "
+"without it.\n"
+"\n"
+"Install it, then restart Vibemapp."
+msgstr ""
+"Overlejringen kræver pakken gtk4-layer-shell. Resten af Vibemapp virker uden "
+"den.\n"
+"\n"
+"Installér den, og genstart så Vibemapp."
+
+#: src/vibemapp/ui/overlay_page.ui:364 src/vibemapp/ui/pointer_page.ui:99
+msgid "Install command"
+msgstr "Installationskommando"
+
+#: src/vibemapp/ui/overlay_page.ui:383 src/vibemapp/ui/pointer_page.ui:118
+msgid "Copy the install command"
+msgstr "Kopiér installationskommandoen"
+
+#: src/vibemapp/ui/pointer_activity.py:54
+msgid "Two-Finger"
+msgstr "to fingre"
+
+#: src/vibemapp/ui/pointer_activity.py:56
+msgid "Three-Finger"
+msgstr "tre fingre"
+
+#: src/vibemapp/ui/pointer_activity.py:58
+msgid "Four-Finger"
+msgstr "fire fingre"
+
+#: src/vibemapp/ui/pointer_activity.py:63
+msgid "Right Click"
+msgstr "Højreklik"
+
+#: src/vibemapp/ui/pointer_activity.py:63
+msgid "Middle Click"
+msgstr "Midterklik"
+
+#: src/vibemapp/ui/pointer_activity.py:63
+msgid "Click"
+msgstr "Klik"
+
+#. Translators: e.g. "Two-Finger Tap"
+#: src/vibemapp/ui/pointer_activity.py:69
+#, python-brace-format
+msgid "{fingers} Tap"
+msgstr "Tryk med {fingers}"
+
+#: src/vibemapp/ui/pointer_activity.py:69
+msgid "Tap"
+msgstr "Tryk"
+
+#. Translators: "Scroll ↓"; the arrow is the direction
+#: src/vibemapp/ui/pointer_activity.py:75
+#, python-brace-format
+msgid "Scroll {arrow}"
+msgstr "Rul {arrow}"
+
+#: src/vibemapp/ui/pointer_activity.py:75
+msgid "Scroll"
+msgstr "Rul"
+
+#: src/vibemapp/ui/pointer_activity.py:88
+#: src/vibemapp/ui/pointer_activity.py:103
+msgid "Move"
+msgstr "Bevægelse"
+
+#. Translators: e.g. "Two-Finger Touch"
+#: src/vibemapp/ui/pointer_activity.py:99
+#, python-brace-format
+msgid "{fingers} Touch"
+msgstr "Berøring med {fingers}"
+
+#: src/vibemapp/ui/pointer_activity.py:99
+msgid "Touch"
+msgstr "Berøring"
+
+#: src/vibemapp/ui/pointer_activity.py:101
+msgid "Roll"
+msgstr "Rul kuglen"
+
+#: src/vibemapp/ui/pointer_activity.py:103
+#, python-brace-format
+msgid "{fingers} Move"
+msgstr "Bevægelse med {fingers}"
+
+#. Translators: e.g. "Two-Finger Scroll ↓"
+#: src/vibemapp/ui/pointer_activity.py:107
+#, python-brace-format
+msgid "{fingers} {scroll}"
+msgstr "{scroll} med {fingers}"
+
+#: src/vibemapp/ui/pointer_activity.py:117
+msgid "Move the trackball to try it"
+msgstr "Bevæg trackballen for at prøve den"
+
+#: src/vibemapp/ui/pointer_activity.py:118 src/vibemapp/ui/pointer_page.ui:53
+msgid "Touch the trackpad to try it"
+msgstr "Rør ved pegepladen for at prøve den"
+
+#: src/vibemapp/ui/pointer_activity.py:124
+msgid "Trackpad"
+msgstr "Pegeplade"
+
+#: src/vibemapp/ui/pointer_activity.py:126
+msgid "Trackball"
+msgstr "Trackball"
+
+#: src/vibemapp/ui/pointer_activity.py:127 src/vibemapp/ui/pointer_page.ui:12
+#: src/vibemapp/ui/window.ui:90
+msgid "Trackpad & Trackball"
+msgstr "Pegeplade og trackball"
+
+#: src/vibemapp/ui/pointer_page.py:40
+msgid ""
+"Draw it beside the left half while the overlay is shown. It never makes the "
+"overlay appear on its own."
+msgstr ""
+"Tegn den ved siden af venstre halvdel, mens overlejringen vises. Den får "
+"aldrig selv overlejringen til at dukke op."
+
+#: src/vibemapp/ui/pointer_page.py:43
+msgid ""
+"Draw it beside the right half while the overlay is shown. It never makes the "
+"overlay appear on its own."
+msgstr ""
+"Tegn den ved siden af højre halvdel, mens overlejringen vises. Den får "
+"aldrig selv overlejringen til at dukke op."
+
+#: src/vibemapp/ui/pointer_page.py:46
+msgid ""
+"Draw them beside both halves while the overlay is shown. They never make the "
+"overlay appear on their own."
+msgstr ""
+"Tegn dem ved siden af begge halvdele, mens overlejringen vises. De får "
+"aldrig selv overlejringen til at dukke op."
+
+#: src/vibemapp/ui/pointer_page.py:48 src/vibemapp/ui/pointer_page.ui:214
+msgid ""
+"Draw it beside the keys while the overlay is shown. It never makes the "
+"overlay appear on its own."
+msgstr ""
+"Tegn den ved siden af tasterne, mens overlejringen vises. Den får aldrig "
+"selv overlejringen til at dukke op."
+
+#: src/vibemapp/ui/pointer_page.py:114
+msgid "Showing pointer activity on screen isn't supported on GNOME yet."
+msgstr "At vise pegeaktivitet på skærmen understøttes endnu ikke på GNOME."
+
+#: src/vibemapp/ui/pointer_page.py:116
+msgid ""
+"Showing pointer activity on screen needs the gtk4-layer-shell package, like "
+"the overlay. Install it, then restart Vibemapp."
+msgstr ""
+"At vise pegeaktivitet på skærmen kræver pakken gtk4-layer-shell ligesom "
+"overlejringen. Installér den, og genstart så Vibemapp."
+
+#: src/vibemapp/ui/pointer_page.ui:79 src/vibemapp/ui/pointer_page.ui:131
+#: src/vibemapp/ui/rule_dialog.ui:322
+msgid "On-Screen Activity"
+msgstr "Aktivitet på skærmen"
+
+#: src/vibemapp/ui/pointer_page.ui:134
+msgid "Show Pointer _Activity"
+msgstr "Vis pege_aktivitet"
+
+#: src/vibemapp/ui/pointer_page.ui:136
+msgid ""
+"Briefly draw what your fingers do, where held modifiers show, such as Ctrl "
+"and a scroll for zooming. Works without the overlay."
+msgstr ""
+"Tegn kortvarigt, hvad dine fingre gør, der hvor holdte ændringstaster vises, "
+"såsom Ctrl og en rulning for at zoome. Virker uden overlejringen."
+
+#: src/vibemapp/ui/pointer_page.ui:141
+msgid "_Show For"
+msgstr "_Vis ved"
+
+#: src/vibemapp/ui/pointer_page.ui:143
+msgid "What makes it appear"
+msgstr "Hvad der får den til at dukke op"
+
+#: src/vibemapp/ui/pointer_page.ui:147
+msgid "_Clicks"
+msgstr "_Klik"
+
+#: src/vibemapp/ui/pointer_page.ui:153
+msgid "_Taps"
+msgstr "_Tryk"
+
+#: src/vibemapp/ui/pointer_page.ui:159
+msgid "Sc_rolling"
+msgstr "_Rulning"
+
+#: src/vibemapp/ui/pointer_page.ui:165
+msgid "_Movement"
+msgstr "_Bevægelse"
+
+#: src/vibemapp/ui/pointer_page.ui:167
+msgid "Moving the pointer or touching the trackpad"
+msgstr "Når markøren flyttes, eller pegepladen berøres"
+
+#: src/vibemapp/ui/pointer_page.ui:176
+msgid "Milliseconds it stays after you stop, or 0 to hide it at once"
+msgstr ""
+"Millisekunder den bliver, efter du stopper, eller 0 for at skjule den med "
+"det samme"
+
+#: src/vibemapp/ui/pointer_page.ui:209
+msgid ""
+"Position, monitor, size and opacity are set on the Overlay page. A layer the "
+"keyboard turns on when you touch the trackpad, such as a Mouse layer, is "
+"chosen there too."
+msgstr ""
+"Placering, skærm, størrelse og uigennemsigtighed indstilles på siden "
+"Overlejring. Et lag, som tastaturet slår til, når du rører ved pegepladen, "
+"såsom et muselag, vælges også dér."
+
+#: src/vibemapp/ui/pointer_page.ui:212
+msgid "Show on _Overlay"
+msgstr "Vis på _overlejring"
+
+#: src/vibemapp/ui/pointer_page.ui:229
+msgid "No Trackpad or Trackball"
+msgstr "Ingen pegeplade eller trackball"
+
+#: src/vibemapp/ui/pointer_page.ui:230 src/vibemapp/ui/window.py:223
+msgid ""
+"This keyboard has no trackpad or trackball. A trackball shows up after it "
+"first moves."
+msgstr ""
+"Dette tastatur har ingen pegeplade eller trackball. En trackball dukker op, "
+"efter den har bevæget sig første gang."
+
+#. Translators: e.g. "Trackpad: Two-Finger Scroll ↓"
+#: src/vibemapp/ui/pointer_view.py:153
+#, python-brace-format
+msgid "{device}: {activity}"
+msgstr "{device}: {activity}"
+
+#: src/vibemapp/ui/preferences.py:98
+msgid "Tray support isn't available in this build"
+msgstr "Understøttelse af systembakke er ikke tilgængelig i denne version"
+
+#: src/vibemapp/ui/preferences.py:102
+msgid ""
+"No tray found. On GNOME, install the AppIndicator and KStatusNotifierItem "
+"Support extension."
+msgstr ""
+"Ingen systembakke fundet. På GNOME skal du installere udvidelsen "
+"AppIndicator and KStatusNotifierItem Support."
+
+#: src/vibemapp/ui/preferences.py:105
+msgid "No tray found. Your desktop needs a StatusNotifierItem tray."
+msgstr ""
+"Ingen systembakke fundet. Dit skrivebord skal have en StatusNotifierItem-"
+"systembakke."
+
+#: src/vibemapp/ui/preferences.py:108 src/vibemapp/ui/preferences.ui:18
+msgid "Closing the window keeps Vibemapp running in the tray"
+msgstr "Når vinduet lukkes, kører Vibemapp videre i systembakken"
+
+#: src/vibemapp/ui/preferences.py:116
+#, python-brace-format
+msgid "Couldn't change the autostart entry: {error}"
+msgstr "Kunne ikke ændre autostartposten: {error}"
+
+#: src/vibemapp/ui/preferences.py:142
+msgid "Connect a keyboard to choose layers"
+msgstr "Forbind et tastatur for at vælge lag"
+
+#: src/vibemapp/ui/preferences.ui:9 src/vibemapp/ui/shortcuts_dialog.ui:8
+msgid "General"
+msgstr "Generelt"
+
+#: src/vibemapp/ui/preferences.ui:13
+msgid "Background"
+msgstr "Baggrund"
+
+#: src/vibemapp/ui/preferences.ui:16
+msgid "Show in _Tray"
+msgstr "Vis i _systembakken"
+
+#: src/vibemapp/ui/preferences.ui:23
+msgid "Run in _Background"
+msgstr "Kør i _baggrunden"
+
+#: src/vibemapp/ui/preferences.ui:25
+msgid ""
+"Keep Smart Layers working after the window is closed, even without a tray"
+msgstr ""
+"Hold Smart Layers kørende, efter vinduet er lukket, også uden en systembakke"
+
+#: src/vibemapp/ui/preferences.ui:32 src/vibemapp/ui/shortcuts_dialog.ui:108
+#: src/vibemapp/ui/smart_layers_page.ui:12
+#: src/vibemapp/ui/smart_layers_page.ui:29
+#: src/vibemapp/ui/tray_controller.py:151 src/vibemapp/ui/window.py:36
+msgid "Smart Layers"
+msgstr "Smart Layers"
+
+#: src/vibemapp/ui/preferences.ui:35
+msgid "_Notify on Layer Changes"
+msgstr "_Giv besked ved lagskift"
+
+#: src/vibemapp/ui/preferences.ui:37
+msgid "Show a notification when Smart Layers switches the layer"
+msgstr "Vis en besked, når Smart Layers skifter lag"
+
+#: src/vibemapp/ui/preferences.ui:42
+msgid "Silent _Layers"
+msgstr "_Lydløse lag"
+
+#: src/vibemapp/ui/preferences.ui:44
+msgid ""
+"Switches to these layers don't notify, such as a mouse layer the keyboard "
+"turns on by itself"
+msgstr ""
+"Skift til disse lag giver ingen besked, såsom et muselag, som tastaturet "
+"selv slår til"
+
+#: src/vibemapp/ui/preferences.ui:52
+msgid "Startup"
+msgstr "Opstart"
+
+#: src/vibemapp/ui/preferences.ui:55
+msgid "Start at _Login"
+msgstr "Start ved log_in"
+
+#: src/vibemapp/ui/preferences.ui:57
+msgid "Start in the background when you log in"
+msgstr "Start i baggrunden, når du logger ind"
+
+#: src/vibemapp/ui/preferences.ui:63
+msgid "Enable _Smart Layers on Startup"
+msgstr "Slå _Smart Layers til ved opstart"
+
+#: src/vibemapp/ui/preferences.ui:69
+msgid "_Connect Automatically"
+msgstr "_Forbind automatisk"
+
+#: src/vibemapp/ui/preferences.ui:71
+msgid "Connect to the keyboard as soon as it is plugged in"
+msgstr "Forbind til tastaturet, så snart det sættes i"
+
+#: src/vibemapp/ui/preferences.ui:78
+msgid "Start With Hyprland"
+msgstr "Start med Hyprland"
+
+#: src/vibemapp/ui/preferences.ui:79
+msgid ""
+"To start in the background when you log in, add this to ~/.config/hypr/"
+"autostart.lua (or any file required from hyprland.lua)"
+msgstr ""
+"For at starte i baggrunden, når du logger ind, skal du tilføje dette til "
+"~/.config/hypr/autostart.lua (eller en anden fil, som hyprland.lua indlæser "
+"med require)"
+
+#: src/vibemapp/ui/preferences.ui:99
+msgid "Hyprland autostart snippet"
+msgstr "Hyprland-autostartstykke"
+
+#: src/vibemapp/ui/preferences.ui:118
+msgid "Copy the Hyprland autostart snippet"
+msgstr "Kopiér Hyprland-autostartstykket"
+
+#: src/vibemapp/ui/resources.py:45
+msgid "Vibemapp (Development)"
+msgstr "Vibemapp (udvikling)"
+
+#. Always this title, in the current language: the stored name is the one it was saved in.
+#: src/vibemapp/ui/rule_dialog.py:63 src/vibemapp/ui/rule_dialog.py:205
+msgid "All Steam Games"
+msgstr "Alle Steam-spil"
+
+#: src/vibemapp/ui/rule_dialog.py:63
+msgid "Any Steam game"
+msgstr "Ethvert Steam-spil"
+
+#: src/vibemapp/ui/rule_dialog.py:67
+#, python-brace-format
+msgid "Steam game · {id}"
+msgstr "Steam-spil · {id}"
+
+#: src/vibemapp/ui/rule_dialog.py:70 src/vibemapp/ui/rule_dialog.py:419
+msgid "Window Class Pattern"
+msgstr "Mønster for vinduesklasse"
+
+#: src/vibemapp/ui/rule_dialog.py:71
+#, python-brace-format
+msgid "Pattern: {pattern}"
+msgstr "Mønster: {pattern}"
+
+#: src/vibemapp/ui/rule_dialog.py:92
+msgid "Has a rule"
+msgstr "Har en regel"
+
+#: src/vibemapp/ui/rule_dialog.py:181 src/vibemapp/ui/rule_dialog.py:182
+#: src/vibemapp/ui/smart_layers_page.py:582
+msgid "Edit Rule"
+msgstr "Redigér regel"
+
+#: src/vibemapp/ui/rule_dialog.py:183
+msgid "_Save"
+msgstr "_Gem"
+
+#: src/vibemapp/ui/rule_dialog.py:206 src/vibemapp/ui/rule_dialog.ui:51
+msgid "Any game launched from Steam"
+msgstr "Ethvert spil startet fra Steam"
+
+#: src/vibemapp/ui/rule_dialog.py:261
+#, python-brace-format
+msgid "Use “{cls}”"
+msgstr "Brug “{cls}”"
+
+#: src/vibemapp/ui/rule_dialog.py:329
+#, python-brace-format
+msgid "Enter a pattern, for example {example}"
+msgstr "Indtast et mønster, for eksempel {example}"
+
+#: src/vibemapp/ui/rule_dialog.py:336 src/vibemapp/ui/rule_dialog.py:361
+#, python-brace-format
+msgid "Invalid regular expression: {error}"
+msgstr "Ugyldigt regulært udtryk: {error}"
+
+#: src/vibemapp/ui/rule_dialog.py:342
+msgid "No open window matches right now"
+msgstr "Intet åbent vindue passer lige nu"
+
+#: src/vibemapp/ui/rule_dialog.py:346
+#, python-brace-format
+msgid ", and {n} more"
+msgstr " og {n} mere"
+
+#: src/vibemapp/ui/rule_dialog.py:347
+#, python-brace-format
+msgid "Matches: {classes}"
+msgstr "Passer på: {classes}"
+
+#: src/vibemapp/ui/rule_dialog.py:370
+#, python-brace-format
+msgid "Matches the open window “{title}”"
+msgstr "Passer på det åbne vindue “{title}”"
+
+#: src/vibemapp/ui/rule_dialog.py:373
+#, python-brace-format
+msgid "Doesn't match the open window “{title}”"
+msgstr "Passer ikke på det åbne vindue “{title}”"
+
+#: src/vibemapp/ui/rule_dialog.py:376
+msgid "Doesn't match any open window of this app"
+msgstr "Passer ikke på noget åbent vindue fra dette program"
+
+#: src/vibemapp/ui/rule_dialog.ui:6 src/vibemapp/ui/rule_dialog.ui:14
+#: src/vibemapp/ui/shortcuts_dialog.ui:111
+msgid "Add Rule"
+msgstr "Tilføj regel"
+
+#: src/vibemapp/ui/rule_dialog.ui:22
+msgid "Choose what the rule should match"
+msgstr "Vælg, hvad reglen skal passe på"
+
+#: src/vibemapp/ui/rule_dialog.ui:27
+msgid "_App"
+msgstr "_Program"
+
+#: src/vibemapp/ui/rule_dialog.ui:29
+msgid "One app, like Firefox or kitty"
+msgstr "Ét program, såsom Firefox eller kitty"
+
+#: src/vibemapp/ui/rule_dialog.ui:49
+msgid "All _Steam Games"
+msgstr "Alle _Steam-spil"
+
+#: src/vibemapp/ui/rule_dialog.ui:73
+msgid "Advanced"
+msgstr "Avanceret"
+
+#: src/vibemapp/ui/rule_dialog.ui:76
+msgid "Window Class _Pattern"
+msgstr "_Mønster for vinduesklasse"
+
+#: src/vibemapp/ui/rule_dialog.ui:78
+msgid "Match window classes with a regular expression"
+msgstr "Find vinduesklasser med et regulært udtryk"
+
+#: src/vibemapp/ui/rule_dialog.ui:107
+msgid "Choose App"
+msgstr "Vælg program"
+
+#: src/vibemapp/ui/rule_dialog.ui:120
+msgid "Search apps or type a window class"
+msgstr "Søg efter programmer, eller skriv en vinduesklasse"
+
+#: src/vibemapp/ui/rule_dialog.ui:124
+msgid "Search apps"
+msgstr "Søg efter programmer"
+
+#: src/vibemapp/ui/rule_dialog.ui:150
+msgid "Running Apps"
+msgstr "Kørende programmer"
+
+#: src/vibemapp/ui/rule_dialog.ui:177
+msgid "Installed Apps"
+msgstr "Installerede programmer"
+
+#: src/vibemapp/ui/rule_dialog.ui:204
+msgid "Custom window class"
+msgstr "Tilpasset vinduesklasse"
+
+#: src/vibemapp/ui/rule_dialog.ui:213
+msgid "Match windows with this exact class"
+msgstr "Find vinduer med præcis denne klasse"
+
+#: src/vibemapp/ui/rule_dialog.ui:244
+msgid "Rule Details"
+msgstr "Regeldetaljer"
+
+#: src/vibemapp/ui/rule_dialog.ui:251
+msgid "_Add"
+msgstr "_Tilføj"
+
+#: src/vibemapp/ui/rule_dialog.ui:283
+msgid "Window Class"
+msgstr "Vinduesklasse"
+
+#: src/vibemapp/ui/rule_dialog.ui:284
+msgid ""
+"A regular expression that must match the whole window class. For example, "
+"steam_app_.* matches every game Steam runs through Proton."
+msgstr ""
+"Et regulært udtryk, der skal passe på hele vinduesklassen. For eksempel "
+"passer steam_app_.* på alle spil, som Steam kører gennem Proton."
+
+#: src/vibemapp/ui/rule_dialog.ui:288
+msgid "Class Pattern"
+msgstr "Klassemønster"
+
+#: src/vibemapp/ui/rule_dialog.ui:315
+msgid "Switch to this layer when a matching window is focused"
+msgstr "Skift til dette lag, når et vindue, der passer, er fokuseret"
+
+#: src/vibemapp/ui/rule_dialog.ui:323
+msgid ""
+"While a matching window is focused. Needs Show Hold Actions or Show Held "
+"Modifiers on the Overlay page, or Show Pointer Activity on the Trackpad page."
+msgstr ""
+"Mens et vindue, der passer, er fokuseret. Kræver Vis holdehandlinger eller "
+"Vis holdte ændringstaster på siden Overlejring, eller Vis pegeaktivitet på "
+"siden Pegeplade."
+
+#: src/vibemapp/ui/rule_dialog.ui:333
+msgid "Show Held _Modifiers"
+msgstr "Vis holdte _ændringstaster"
+
+#: src/vibemapp/ui/rule_dialog.ui:340
+msgid "Show Poin_ter Activity"
+msgstr "Vis pege_aktivitet"
+
+#: src/vibemapp/ui/rule_dialog.ui:349
+msgid "Window Title"
+msgstr "Vinduestitel"
+
+#: src/vibemapp/ui/rule_dialog.ui:350
+msgid ""
+"Optional. A regular expression the window title must contain. Leave empty to "
+"ignore the title."
+msgstr ""
+"Valgfrit. Et regulært udtryk, som vinduestitlen skal indeholde. Lad det være "
+"tomt for at se bort fra titlen."
+
+#: src/vibemapp/ui/rule_dialog.ui:353
+msgid "Title Pattern"
+msgstr "Titelmønster"
+
+#: src/vibemapp/ui/rule_dialog.ui:377
+msgid "_Remove Rule"
+msgstr "_Fjern regel"
+
+#: src/vibemapp/ui/rules_model.py:220 src/vibemapp/ui/smart_layers_page.py:456
+msgid "Don't Change"
+msgstr "Skift ikke"
+
+#: src/vibemapp/ui/rules_model.py:221
+#, python-brace-format
+msgid "Layer {index}"
+msgstr "Lag {index}"
+
+#. Translators: "Layer 2 · Media" — layer number, then its Oryx title
+#: src/vibemapp/ui/rules_model.py:226
+#, python-brace-format
+msgid "{layer} · {title}"
+msgstr "{layer} · {title}"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:11
+msgid "Show Layout"
+msgstr "Vis layout"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:17
+msgid "Show Smart Layers"
+msgstr "Vis Smart Layers"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:23
+msgid "Show Heatmap"
+msgstr "Vis varmekort"
+
+#. Checked while the overlay is on (any visibility but "off").
+#: src/vibemapp/ui/shortcuts_dialog.ui:29
+#: src/vibemapp/ui/tray_controller.py:156
+msgid "Show Overlay"
+msgstr "Vis overlejring"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:35
+msgid "Show Insights"
+msgstr "Vis indsigt"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:47
+msgid "Show Lighting"
+msgstr "Vis belysning"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:59
+#: src/vibemapp/ui/tray_controller.py:160
+msgid "Preferences"
+msgstr "Indstillinger"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:65
+msgid "Keyboard Shortcuts"
+msgstr "Tastaturgenveje"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:71
+msgid "Close Window"
+msgstr "Luk vindue"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:77
+#: src/vibemapp/ui/tray_controller.py:161
+msgid "Quit"
+msgstr "Afslut"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:88
+msgid "Previous Layer"
+msgstr "Forrige lag"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:94
+msgid "Next Layer"
+msgstr "Næste lag"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:100
+msgid "Switch Keyboard to Shown Layer"
+msgstr "Skift tastaturet til det viste lag"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:117
+msgid "Move Rule Up"
+msgstr "Flyt regel op"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:123
+msgid "Move Rule Down"
+msgstr "Flyt regel ned"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:129
+#: src/vibemapp/ui/smart_layers_page.py:109
+msgid "Remove Rule"
+msgstr "Fjern regel"
+
+#: src/vibemapp/ui/shortcuts_dialog.ui:135
+msgid "Rule Menu"
+msgstr "Regelmenu"
+
+#: src/vibemapp/ui/smart_layers_page.py:79
+msgid "Edit rule"
+msgstr "Redigér regel"
+
+#: src/vibemapp/ui/smart_layers_page.py:98
+#, python-brace-format
+msgid "Layer for {app}"
+msgstr "Lag for {app}"
+
+#: src/vibemapp/ui/smart_layers_page.py:104
+#, python-brace-format
+msgid "Enable rule for {app}"
+msgstr "Slå regel til for {app}"
+
+#: src/vibemapp/ui/smart_layers_page.py:112
+#, python-brace-format
+msgid "Remove rule for {app}"
+msgstr "Fjern regel for {app}"
+
+#: src/vibemapp/ui/smart_layers_page.py:139
+#, python-brace-format
+msgid "title matches “{pattern}”"
+msgstr "titel passer på “{pattern}”"
+
+#: src/vibemapp/ui/smart_layers_page.py:142
+msgid "Never used: an earlier rule always matches first"
+msgstr "Bruges aldrig: en tidligere regel passer altid først"
+
+#: src/vibemapp/ui/smart_layers_page.py:144
+msgid "Matches the focused window"
+msgstr "Passer på det fokuserede vindue"
+
+#: src/vibemapp/ui/smart_layers_page.py:189
+msgid "Move _Up"
+msgstr "Flyt _op"
+
+#: src/vibemapp/ui/smart_layers_page.py:190
+msgid "Move _Down"
+msgstr "Flyt _ned"
+
+#: src/vibemapp/ui/smart_layers_page.py:193
+msgid "_Edit…"
+msgstr "_Redigér…"
+
+#: src/vibemapp/ui/smart_layers_page.py:194
+msgid "_Remove"
+msgstr "_Fjern"
+
+#: src/vibemapp/ui/smart_layers_page.py:281
+msgid "Smart Layers needs Vibemapp's GNOME Shell extension"
+msgstr "Smart Layers kræver Vibemapps GNOME Shell-udvidelse"
+
+#: src/vibemapp/ui/smart_layers_page.py:281
+msgid "_Enable"
+msgstr "_Slå til"
+
+#: src/vibemapp/ui/smart_layers_page.py:283
+msgid "Log out and back in to load Vibemapp's GNOME Shell extension"
+msgstr "Log ud og ind igen for at indlæse Vibemapps GNOME Shell-udvidelse"
+
+#: src/vibemapp/ui/smart_layers_page.py:286
+msgid "Vibemapp's GNOME Shell extension couldn't start"
+msgstr "Vibemapps GNOME Shell-udvidelse kunne ikke starte"
+
+#: src/vibemapp/ui/smart_layers_page.py:287
+msgid "Vibemapp's GNOME Shell extension isn't responding"
+msgstr "Vibemapps GNOME Shell-udvidelse svarer ikke"
+
+#: src/vibemapp/ui/smart_layers_page.py:289
+msgid "KWin isn't responding, so Smart Layers can't see the focused app"
+msgstr "KWin svarer ikke, så Smart Layers kan ikke se det fokuserede program"
+
+#: src/vibemapp/ui/smart_layers_page.py:290
+#: src/vibemapp/ui/smart_layers_page.ui:19
+msgid "Smart Layers requires Hyprland, KDE Plasma or GNOME"
+msgstr "Smart Layers kræver Hyprland, KDE Plasma eller GNOME"
+
+#: src/vibemapp/ui/smart_layers_page.py:410
+msgid "No Rules"
+msgstr "Ingen regler"
+
+#: src/vibemapp/ui/smart_layers_page.py:412
+msgid "Add a rule to switch layers when an app is focused"
+msgstr "Tilføj en regel for at skifte lag, når et program fokuseres"
+
+#: src/vibemapp/ui/smart_layers_page.py:414
+msgid ""
+"Rules are saved per layout. Connect a keyboard to see and edit the rules for "
+"its layout."
+msgstr ""
+"Regler gemmes pr. layout. Forbind et tastatur for at se og redigere reglerne "
+"for dets layout."
+
+#: src/vibemapp/ui/smart_layers_page.py:417
+msgid "Rules become available once the keyboard's layout is loaded."
+msgstr "Regler bliver tilgængelige, når tastaturets layout er indlæst."
+
+#: src/vibemapp/ui/smart_layers_page.py:420
+msgid "Connect your keyboard to manage rules"
+msgstr "Forbind dit tastatur for at håndtere regler"
+
+#: src/vibemapp/ui/smart_layers_page.py:494
+msgid "Couldn't enable the extension. Try the Extensions app."
+msgstr "Kunne ikke slå udvidelsen til. Prøv programmet Udvidelser."
+
+#: src/vibemapp/ui/smart_layers_page.py:525
+#: src/vibemapp/ui/smart_layers_page.ui:35
+msgid "No Focused App"
+msgstr "Intet fokuseret program"
+
+#: src/vibemapp/ui/smart_layers_page.py:526
+msgid "Waiting for a window to be focused"
+msgstr "Venter på, at et vindue bliver fokuseret"
+
+#: src/vibemapp/ui/smart_layers_page.py:528
+msgid "Focus tracking is unavailable"
+msgstr "Sporing af fokus er ikke tilgængelig"
+
+#: src/vibemapp/ui/smart_layers_page.py:539
+#, python-brace-format
+msgid "Focused: {game} (Steam)"
+msgstr "Fokuseret: {game} (Steam)"
+
+#: src/vibemapp/ui/smart_layers_page.py:543
+#, python-brace-format
+msgid "Focused: {app}"
+msgstr "Fokuseret: {app}"
+
+#: src/vibemapp/ui/smart_layers_page.py:549
+msgid "No layout loaded"
+msgstr "Intet layout indlæst"
+
+#: src/vibemapp/ui/smart_layers_page.py:560
+msgid "No rule — layer unchanged"
+msgstr "Ingen regel — laget ændres ikke"
+
+#: src/vibemapp/ui/smart_layers_page.py:562
+#, python-brace-format
+msgid "No rule — fallback to {layer}"
+msgstr "Ingen regel — skifter til reservelaget {layer}"
+
+#: src/vibemapp/ui/smart_layers_page.py:566
+msgid "Smart Layers is off"
+msgstr "Smart Layers er slået fra"
+
+#: src/vibemapp/ui/smart_layers_page.py:582
+msgid "Add Rule for This App"
+msgstr "Tilføj regel for dette program"
+
+#: src/vibemapp/ui/smart_layers_page.py:626
+#, python-brace-format
+msgid "Rule for {app} removed"
+msgstr "Regel for {app} fjernet"
+
+#: src/vibemapp/ui/smart_layers_page.py:627
+msgid "_Undo"
+msgstr "_Fortryd"
+
+#: src/vibemapp/ui/smart_layers_page.py:659
+msgid "Connect your keyboard to add rules"
+msgstr "Forbind dit tastatur for at tilføje regler"
+
+#: src/vibemapp/ui/smart_layers_page.ui:24
+msgid "Switch your keyboard to a layer automatically when you focus an app"
+msgstr "Skift automatisk dit tastatur til et lag, når du fokuserer et program"
+
+#: src/vibemapp/ui/smart_layers_page.ui:30
+msgid "Switch layers when the focused app changes"
+msgstr "Skift lag, når det fokuserede program skifter"
+
+#: src/vibemapp/ui/smart_layers_page.ui:66
+#: src/vibemapp/ui/smart_layers_page.ui:88
+msgid "Rules"
+msgstr "Regler"
+
+#: src/vibemapp/ui/smart_layers_page.ui:67
+msgid ""
+"The first enabled rule that matches the focused window is used. Drag rules "
+"to change their order."
+msgstr ""
+"Den første aktive regel, der passer på det fokuserede vindue, bruges. Træk i "
+"reglerne for at ændre deres rækkefølge."
+
+#: src/vibemapp/ui/smart_layers_page.ui:75
+msgid "_Add Rule"
+msgstr "_Tilføj regel"
+
+#: src/vibemapp/ui/smart_layers_page.ui:102
+msgid "Fallback Layer"
+msgstr "Reservelag"
+
+#: src/vibemapp/ui/smart_layers_page.ui:103
+msgid "Used when no rule matches the focused window"
+msgstr "Bruges, når ingen regel passer på det fokuserede vindue"
+
+#: src/vibemapp/ui/transparency.py:107
+msgid "Transparent: no layer below"
+msgstr "Gennemsigtig: intet lag nedenunder"
+
+#: src/vibemapp/ui/transparency.py:112
+#, python-brace-format
+msgid "Transparent: no key assigned on {layer}"
+msgstr "Gennemsigtig: ingen tast tildelt på {layer}"
+
+#: src/vibemapp/ui/transparency.py:114
+#, python-brace-format
+msgid "Transparent: uses “{label}” from {layer}"
+msgstr "Gennemsigtig: bruger “{label}” fra {layer}"
+
+#: src/vibemapp/ui/tray_controller.py:124
+msgid "No keyboard connected"
+msgstr "Intet tastatur forbundet"
+
+#: src/vibemapp/ui/tray_controller.py:126
+msgid "Layout not loaded"
+msgstr "Layout ikke indlæst"
+
+#. Translators: tray menu header, e.g. "Voyager · Layer 2 · Media".
+#: src/vibemapp/ui/tray_controller.py:137
+#, python-brace-format
+msgid "{device} · {layer}"
+msgstr "{device} · {layer}"
+
+#: src/vibemapp/ui/tray_controller.py:149
+msgid "Hide Vibemapp"
+msgstr "Skjul Vibemapp"
+
+#: src/vibemapp/ui/tray_controller.py:150
+msgid "Show Vibemapp"
+msgstr "Vis Vibemapp"
+
+#: src/vibemapp/ui/widgets.py:100
+msgid "Presses per key"
+msgstr "Tryk pr. tast"
+
+#: src/vibemapp/ui/widgets.py:112
+msgid "Colour scale"
+msgstr "Farveskala"
+
+#: src/vibemapp/ui/window.py:123
+msgid ""
+"The installed Vibemapp is also running. Both will switch keyboard layers."
+msgstr ""
+"Den installerede Vibemapp kører også. Begge vil skifte tastaturets lag."
+
+#: src/vibemapp/ui/window.py:140
+msgid "Quit Installed App"
+msgstr "Afslut installeret program"
+
+#: src/vibemapp/ui/window.py:148
+msgid "Couldn't quit the installed Vibemapp"
+msgstr "Kunne ikke afslutte den installerede Vibemapp"
+
+#: src/vibemapp/ui/window.py:269
+msgid "Ready to connect"
+msgstr "Klar til at forbinde"
+
+#: src/vibemapp/ui/window.py:271
+msgid "Can't open keyboard"
+msgstr "Kan ikke åbne tastaturet"
+
+#: src/vibemapp/ui/window.py:272
+msgid "Loading layout…"
+msgstr "Indlæser layout…"
+
+#: src/vibemapp/ui/window.py:273
+msgid "Connected · no layout"
+msgstr "Forbundet · intet layout"
+
+#: src/vibemapp/ui/window.ui:35
+msgid "Main Menu"
+msgstr "Hovedmenu"
+
+#: src/vibemapp/ui/window.ui:48
+msgid "_Layout"
+msgstr "_Layout"
+
+#: src/vibemapp/ui/window.ui:55
+msgid "_Smart Layers"
+msgstr "_Smart Layers"
+
+#: src/vibemapp/ui/window.ui:62
+msgid "_Heatmap"
+msgstr "_Varmekort"
+
+#: src/vibemapp/ui/window.ui:69
+msgid "Li_ghting"
+msgstr "_Belysning"
+
+#: src/vibemapp/ui/window.ui:76
+msgid "_Overlay"
+msgstr "_Overlejring"
+
+#: src/vibemapp/ui/window.ui:83
+msgid "_Insights"
+msgstr "_Indsigt"
+
+#: src/vibemapp/ui/window.ui:226
+msgid "_Preferences"
+msgstr "_Indstillinger"
+
+#: src/vibemapp/ui/window.ui:230
+msgid "_Keyboard Shortcuts"
+msgstr "_Tastaturgenveje"
+
+#: src/vibemapp/ui/window.ui:234
+msgid "_About Vibemapp"
+msgstr "_Om Vibemapp"
+
+#: src/vibemapp/ui/window.ui:240
+msgid "_Quit"
+msgstr "_Afslut"
