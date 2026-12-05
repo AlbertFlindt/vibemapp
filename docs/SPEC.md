@@ -463,6 +463,47 @@ a hint row with no layout; writes `notify-excluded-layers`) (Smart Layers group)
 `$XDG_CONFIG_HOME/autostart/io.github.albertflindt.Vibemapp.desktop` (`vibemapp --background`,
 `ui/autostart.py`; `Hidden=true` counts as off).
 
+### 4.7 Lighting
+Sidebar page **Lighting** (`ui/lighting_page.py`, Ctrl+7) shows the RGB Matrix animations the
+keyboard's firmware has, played on the layout, for the Voyager and Moonlander (other boards: "No
+Lighting Preview"). It only previews: the Oryx protocol can neither read nor set the animation,
+and nothing writes LEDs (3.2).
+- **Effects** (`backend/lighting.py`, pure): the 49 effects of ZSA's `firmware25` in enum order
+  (`rgb_matrix_effects.inc`, the MULTI variants after their single one), which is the order
+  `RGB_MOD` steps through, wrapping to Solid Colour. Both boards' `keyboard.json` turn on every
+  effect except Starlight Smooth; Solid Colour can't be turned off. Last comes Oryx Live Colours,
+  the `zsa/oryx` module's custom effect (`rgb_matrix_kb.inc`; Oryx builds set
+  `RGB_MATRIX_CUSTOM_KB`): it shows colours a host sends over the Oryx protocol, so it is dark in
+  the preview. 50 in all.
+- **What Oryx turned off:** the layout's `revision.config.disabledAnimations` (Oryx's camelCase
+  names) → `Layout.disabled_animations` (additive, 2.1). Oryx's exported `config.h` has an
+  `#undef ENABLE_RGB_MATRIX_<NAME>` per name; 16 names were matched that way
+  (`Effect.oryx_verified`; e.g. `spinBandSat`/`spinBandHue` are Band Pinwheel Sat/Val, `pendulum`
+  is Hue Pendulum). The rest follow the same pattern but are guesses, so a name matching no effect
+  is listed on the page ("Other Animations Turned Off").
+- **Renderer:** each effect's maths ported from `animations/*_anim.h` and `animations/runners/`
+  with QMK's 8-bit helpers (`sin8`, `atan2_8`, `scale8` with `FASTLED_SCALE8_FIXED`,
+  `hsv_to_rgb`), on the boards' LED tables (`rgb_matrix.layout`: matrix position, `x`/`y`,
+  flags; the Moonlander's LEDs run by column, and its centre is `(120, 36)`, the Voyager's QMK's
+  `(112, 32)`). Firmware frames are simulated every 26 ms (`RGB_MATRIX_LED_FLUSH_LIMIT`); random
+  triggers count how often their `scale16by8(timer, …) % n == 0` came true since the last frame.
+  Digital Rain counts task ticks, estimated at 3 ms. Brightness is always full; Speed and Colour
+  (hue) sliders change only the preview (defaults: QMK's 127 and 0).
+- **Key presses:** live `key-event` presses (while the page is visible) and clicks on the
+  preview feed the reactive effects and the typing heatmap (8 remembered hits, as the firmware).
+- **Layer colours:** an Oryx build's keymap paints each layer that has key colours over the
+  animation (`set_layer_color`: the coloured keys, every other key off) unless
+  `TOGGLE_LAYER_COLOR` turned it off. The page lists those layers (any key with `KeyBinding.color`);
+  clicking one shows its colours on the preview until an animation is picked.
+- **Page:** the preview (stays put, at most 36 % of the page height, keys 22–64 px) with the
+  effect's name and "Animation n of m" in the cycle; lit keys keep their cap colour with the LED's
+  hue as a glow around them and a tint that is stronger at the bottom edge. Below, in this order:
+  Preview sliders; Layer Colours; Lighting Keys, every key on any layer whose tap code changes the
+  lights (`RGB_*`, `RM_*`, `TOGGLE_LAYER_COLOR`, `LED_LEVEL`) with what it does and its layer
+  (clicking one flashes it); and last, because it is long, the Animations list (cycle number,
+  turned-off ones dimmed with "Turned off in Oryx", click to preview; the default is Cycle Left
+  Right, QMK's default mode).
+
 ## 5. Rename and migration
 Formerly KeyMapp for Linux. On first start, `~/.config/keymappforlinux/` and
 `~/.cache/keymappforlinux/` move to the `vibemapp` dirs (only missing entries if the new dirs

@@ -65,6 +65,13 @@
                               </object>
                             </child>
                             <child>
+                              <object class="AdwSidebarItem" id="lighting_item">
+                                <property name="title" translatable="yes">Li_ghting</property>
+                                <property name="use-underline">True</property>
+                                <property name="icon-name">display-brightness-symbolic</property>
+                              </object>
+                            </child>
+                            <child>
                               <object class="AdwSidebarItem" id="overlay_item">
                                 <property name="title" translatable="yes">_Overlay</property>
                                 <property name="use-underline">True</property>
@@ -169,6 +176,14 @@
                         <property name="name">heatmap</property>
                         <property name="child">
                           <object class="KmlHeatmapPage" id="heatmap_page"/>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkStackPage">
+                        <property name="name">lighting</property>
+                        <property name="child">
+                          <object class="KmlLightingPage" id="lighting_page"/>
                         </property>
                       </object>
                     </child>

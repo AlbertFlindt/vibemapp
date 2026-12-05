@@ -3,6 +3,15 @@
 All notable changes to Vibemapp. Each version is a tag and a GitHub release; the version at the
 top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on every merge.
 
+## 2.1.0 (unreleased)
+
+### Added
+- **Lighting page** (Voyager and Moonlander, Ctrl+7). Plays every RGB animation the keyboard's
+  firmware offers on your own layout, in the order the Next Animation key steps through them, with
+  the ones turned off in Oryx dimmed. Reactive effects light up as you type or click keys. It also
+  lists the layers whose key colours replace the animation and the keys that change the lights.
+  It is a preview only: it never changes the keyboard's lights.
+
 ## 2.0.0 (2026-12-04)
 
 ### Added

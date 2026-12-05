@@ -99,6 +99,9 @@ class Layout:
     # Whether Oryx said which Navigators there are (False for a cached layout
     # fetched before 1.10, so () means "don't know" there). Additive (1.10).
     navigators_known: bool = False
+    # The RGB animations Oryx turned off for this layout, in Oryx's names
+    # (revision ``config.disabledAnimations``, e.g. "alphaMods"). Additive (2.1).
+    disabled_animations: tuple[str, ...] = ()
 
 
 class LayoutSync(str, Enum):

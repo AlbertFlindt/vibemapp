@@ -96,6 +96,7 @@ class KeyboardView(Gtk.Widget):
         self._colors: dict[str, Gdk.RGBA] = {}
         self._heat: dict[int, int] | None = None
         self._heat_max = 0
+        self._led: dict[int, tuple[int, int, int]] | None = None
         self._overlay = False
         self._rest_opacity = 1.0
         self.max_unit_px = MAX_UNIT_PX
@@ -161,6 +162,26 @@ class KeyboardView(Gtk.Widget):
         self._heat = dict(counts) if counts is not None else None
         self._heat_max = max(self._heat.values(), default=0) if self._heat else 0
         self._update_accessible_label()
+        self.queue_draw()
+
+    @property
+    def height_units(self) -> float:
+        """The geometry's height in key units (0 without geometry)."""
+        if not self._geometry:
+            return 0.0
+        _x0, y0, _x1, y1 = self._bounds
+        return max(y1 - y0, 0.0)
+
+    def set_max_unit(self, px: float) -> None:
+        """Largest key size in px; the view asks for less height with a lower one."""
+        if px != self.max_unit_px:
+            self.max_unit_px = px
+            self.queue_resize()
+
+    def set_led_colors(self, colors: dict[int, tuple[int, int, int]] | None) -> None:
+        """Lighting mode: each key lit in its LED's (r, g, b) colour, 0–255,
+        black meaning off; ``None`` returns to the normal layout view."""
+        self._led = colors
         self.queue_draw()
 
     def set_overlay_style(self, overlay: bool) -> None:
@@ -404,6 +425,10 @@ class KeyboardView(Gtk.Widget):
             self._draw_heat_key(snapshot, geo, rect, rounded, unit, w, h, binding)
             snapshot.restore()
             return
+        if self._led is not None:
+            self._draw_led_key(snapshot, geo, rect, rounded, unit, w, h, binding, press)
+            snapshot.restore()
+            return
 
         blank_alpha = crossfade(cap_alpha)
         dashed = crossfade(lambda b: 1.0 if is_transparent(b) else 0.0)
@@ -638,6 +663,54 @@ class KeyboardView(Gtk.Widget):
             snapshot.save()
             snapshot.translate(Graphene.Point().init(-lw / 2, y))
             snapshot.append_layout(layout, _with_alpha(fg, 0.75 if count > 0 else 0.5))
+            snapshot.restore()
+
+    def _draw_led_key(self, snapshot: Gtk.Snapshot, geo: KeyGeometry, rect: Graphene.Rect,
+                      rounded: Gsk.RoundedRect, unit: float, w: float, h: float,
+                      binding: KeyBinding | None, press: float) -> None:
+        # An LED under a keycap: the cap keeps its own colour, the light bleeds
+        # out around it as a soft glow and tints the cap, stronger towards the
+        # bottom edge where the LED sits. Hue at full strength, brightness as
+        # the glow's opacity, so an off LED leaves the plain cap.
+        r, g, b = self._led.get(geo.index, (0, 0, 0)) if self._led else (0, 0, 0)
+        top = max(r, g, b)
+        level = top / 255
+        dark = Adw.StyleManager.get_default().get_dark()
+        key = self._color("key")
+        light = Gdk.RGBA()
+        if top:
+            light.red, light.green, light.blue, light.alpha = r / top, g / top, b / top, 1.0
+        if level > 0:
+            snapshot.append_outset_shadow(
+                rounded, _with_alpha(light, (0.55 if dark else 0.45) * level),
+                0, 0, max(unit * 0.02, 1.0), max(unit * 0.22, 3.0))
+        else:
+            snapshot.append_outset_shadow(rounded, self._color("shade"),
+                                          0, max(unit * 0.03, 1.0), 0, max(unit * 0.06, 1.0))
+        snapshot.push_rounded_clip(rounded)
+        snapshot.append_color(key, rect)
+        if level > 0:
+            tint = (0.30 if dark else 0.22) * level
+            strong = (0.62 if dark else 0.42) * level
+            stops = [Gsk.ColorStop(), Gsk.ColorStop()]
+            stops[0].offset, stops[0].color = 0.0, _with_alpha(light, tint)
+            stops[1].offset, stops[1].color = 1.0, _with_alpha(light, strong)
+            snapshot.append_linear_gradient(
+                rect, Graphene.Point().init(0, -h / 2), Graphene.Point().init(0, h / 2), stops)
+        if press > 0:
+            snapshot.append_color(_with_alpha(self._color("accent-bg"), press * 0.6), rect)
+        snapshot.pop()
+        border = _mix(self._color("border"), light, 0.5 * level) if level > 0 else \
+            self._color("border")
+        snapshot.append_border(rounded, [1, 1, 1, 1], [border] * 4)
+        label = TRANSPARENT_MARK if is_transparent(binding) else binding_label(binding)
+        if label:
+            # Labels stay the theme's text colour: the tint is light enough.
+            layout = self._fitted_layout(label, unit * 0.2, w * 0.84, bold=False)
+            lw, lh = layout.get_pixel_size()
+            snapshot.save()
+            snapshot.translate(Graphene.Point().init(-lw / 2, -lh / 2))
+            snapshot.append_layout(layout, _with_alpha(self._color("fg"), 0.85))
             snapshot.restore()
 
     def _draw_hold(self, snapshot: Gtk.Snapshot, text: str, w: float, h: float,

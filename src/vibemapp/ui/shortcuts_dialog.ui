@@ -44,6 +44,12 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
+            <property name="title" translatable="yes">Show Lighting</property>
+            <property name="accelerator">&lt;Ctrl&gt;7</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
             <property name="title" translatable="yes">Keyboard Information</property>
             <property name="accelerator">&lt;Ctrl&gt;i</property>
           </object>
