@@ -532,6 +532,25 @@ the Preview group) estimates them: `ui/lighting_tracker.py` `LightingTracker`, o
   reset), Oryx changing the enabled effects, or a mod-tap Shift make the estimate wrong. The fix
   is to pick what the keyboard shows again.
 
+#### 4.7.2 Find the Animation
+A dialog (`ui/find_animation_dialog.py`, from the Preview group's "Find the Animation" row) for
+telling which animation the keyboard shows when there are dozens enabled.
+- **Traits** (`backend/lighting_finder.py` `TRAITS`, one per effect): `rest` (still, moving, or
+  off while nobody types), `reacts` (key presses change it), `colours` (one hue in shades, or
+  several at once), `pattern` for moving ones (whole keyboard, waves, from the middle, pinwheel,
+  at random) and `reaction` for reacting ones (only the key, a cross, a spreading ring). A test
+  renders every effect on both boards and checks `rest`, `reacts` and `colours` against the
+  renderer (hue spread ≥ 0.15 in a frame is several); `pattern` and `reaction` are read from
+  each effect's formula.
+- **Questions** in `QUESTIONS` order; one is asked only when its answers split the enabled
+  candidates (Oryx's turned-off ones are left out), each answer says how many it keeps, and
+  "Not Sure" skips it. Answering truthfully leaves at most `SHOW_AT` (6) for every effect.
+- **Results:** at 6 or fewer the candidates play side by side on the layout (unlabelled keys,
+  the page's hue, saturation and speed, a random key pressed every 0.9 s for the reactive ones)
+  with their cycle number and "This One". With no question left and more than 12, they're a list.
+- **Choosing** sets the Follow Keyboard estimate to that animation (plus the sliders), turns
+  following on and shows it.
+
 ## 5. Rename and migration
 Formerly KeyMapp for Linux. On first start, `~/.config/keymappforlinux/` and
 `~/.cache/keymappforlinux/` move to the `vibemapp` dirs (only missing entries if the new dirs

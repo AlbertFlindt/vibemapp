@@ -16,6 +16,7 @@ from ..service import KeyboardService  # noqa: E402
 from .controller import DeviceController  # noqa: E402
 from .i18n import _, ngettext  # noqa: E402
 from .keyboard_view import KeyboardView  # noqa: E402,F401  (registers the type)
+from .find_animation_dialog import FindAnimationDialog  # noqa: E402
 from .lighting_tracker import LightingTracker  # noqa: E402
 from .resources import ui_file  # noqa: E402
 from .rows import plain_text  # noqa: E402
@@ -76,6 +77,7 @@ class LightingPage(Adw.Bin):
     sat_scale: Gtk.Scale = Gtk.Template.Child()
     preview_group: Adw.PreferencesGroup = Gtk.Template.Child()
     follow_row: Adw.SwitchRow = Gtk.Template.Child()
+    find_row: Adw.ActionRow = Gtk.Template.Child()
     effects_group: Adw.PreferencesGroup = Gtk.Template.Child()
     effects_list: Gtk.ListBox = Gtk.Template.Child()
     keys_group: Adw.PreferencesGroup = Gtk.Template.Child()
@@ -114,6 +116,7 @@ class LightingPage(Adw.Bin):
         for scale in (self.speed_scale, self.hue_scale, self.sat_scale):
             scale.connect("value-changed", lambda *_a: self._on_slider_changed())
         self.follow_row.connect("notify::active", lambda *_a: self._on_follow_toggled())
+        self.find_row.connect("activated", lambda *_a: self.find_animation())
         self.effects_list.connect("row-activated", self._on_effect_activated)
         self.keys_list.connect("row-activated", self._on_key_activated)
         self.layers_list.connect("row-activated", self._on_layer_activated)
@@ -279,6 +282,32 @@ class LightingPage(Adw.Bin):
         else:
             self._show_selected()
             self._render(force=True)
+
+    def find_animation(self) -> FindAnimationDialog | None:
+        """Ask what the keyboard shows; the answer sets the estimate and
+        turns Follow Keyboard on."""
+        if self._layout is None or self._leds is None:
+            return None
+        dialog = FindAnimationDialog(self._layout, self._leds, self._states,
+                                     hue=int(self.hue_scale.get_value()),
+                                     sat=int(self.sat_scale.get_value()),
+                                     speed=int(self.speed_scale.get_value()))
+        dialog.connect("chosen", lambda _d, name: self._on_found(name))
+        dialog.present(self)
+        return dialog
+
+    def _on_found(self, name: str) -> None:
+        state = self._state(name)
+        if self._tracker is not None and state is not None and state.enabled:
+            self._tracker.calibrate(mode=state.mode,
+                                    hue=int(self.hue_scale.get_value()),
+                                    sat=int(self.sat_scale.get_value()),
+                                    speed=int(self.speed_scale.get_value()))
+            self._syncing = True
+            self.follow_row.set_active(True)
+            self._syncing = False
+            self._tracker.following = True
+        self.select_effect(name)
 
     def _sync_preview_group(self) -> None:
         if self.following:

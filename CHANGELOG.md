@@ -14,6 +14,9 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
 - **Follow Keyboard** on the Lighting page: tell Vibemapp once which animation and colours the
   keyboard shows, and it keeps track as you press the keyboard's lighting keys (on any layer, with
   Shift reversing). It's an estimate: pick again whenever it drifts.
+- **Find the Animation** on the Lighting page: answer a few questions about what the keyboard
+  shows (does it move, react to keys, how many colours, what shape) and compare the few
+  animations that match side by side. Picking one starts Follow Keyboard from it.
 
 ## 2.0.0 (2026-12-04)
 
