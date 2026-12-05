@@ -218,8 +218,10 @@ class LayoutNavigatorTests(PointerServiceBase):
     def test_layout_trackpad_without_touchpad_interface(self) -> None:
         self.remake(with_navigators(NAVIGATORS_TRACKPAD_RIGHT))
         self.wait_connected()
-        self.assertTrue(spin(lambda: self.svc._mouse_reader is not None))  # heuristic first
         self.wait_layout()
+        # The heuristic read the mouse node before the layout arrived. Checked by what was
+        # opened, not by _mouse_reader: a fast layout closes the reader before a spin sees it.
+        self.assertIn("hidraw11", self.nodes.opened)
         self.assertEqual(self.svc.get_pointer_kind(), PointerKind.TRACKPAD)
         self.assertEqual(self.signals.count(("changed", PointerKind.TRACKPAD)), 1)
         self.assertIsNone(self.svc._mouse_reader)         # no trackball to look for
