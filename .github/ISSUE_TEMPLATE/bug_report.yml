@@ -1,0 +1,92 @@
+name: Bug report
+description: Something in Vibemapp doesn't work as it should.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please search the [open issues](https://github.com/AlbertFlindt/vibemapp/issues) first, in case it's already reported.
+        A problem with your layout itself, or with flashing firmware, belongs to ZSA's [Oryx](https://configure.zsa.io): Vibemapp never flashes or writes to the keyboard.
+  - type: input
+    id: version
+    attributes:
+      label: Vibemapp version
+      description: In Vibemapp's main menu › About Vibemapp, or from `pacman -Q vibemapp`. From source? Give the commit (`git rev-parse --short HEAD`).
+      placeholder: "e.g. 2.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: keyboard
+    attributes:
+      label: Keyboard
+      options:
+        - Voyager
+        - Moonlander
+        - ErgoDox EZ
+        - Planck EZ
+        - Other (say which below)
+    validations:
+      required: true
+  - type: dropdown
+    id: desktop
+    attributes:
+      label: Desktop
+      options:
+        - Hyprland
+        - KDE Plasma
+        - GNOME
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: desktop-version
+    attributes:
+      label: Desktop version and session
+      description: "`hyprctl version`, `plasmashell --version` or `gnome-shell --version`, and Wayland or X11."
+      placeholder: "e.g. GNOME 49.1, Wayland"
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: "e.g. Arch Linux, EndeavourOS, CachyOS"
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add a Smart Layers rule for Firefox → layer 2
+        2. Focus Firefox
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Screenshots help, especially for the layout view and the overlay.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Quit Vibemapp (tray › Quit if it runs in the tray), then start it from a terminal with more logging, reproduce the problem, and paste what it printed:
+
+        ```sh
+        VIBEMAPP_DEBUG=1 vibemapp
+        ```
+      render: text
+    validations:
+      required: false

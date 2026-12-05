@@ -500,7 +500,10 @@ and nothing writes LEDs (3.2).
   flags; the Moonlander's LEDs run by column, and its centre is `(120, 36)`, the Voyager's QMK's
   `(112, 32)`). Firmware frames are simulated every 26 ms (`RGB_MATRIX_LED_FLUSH_LIMIT`); random
   triggers count how often their `scale16by8(timer, …) % n == 0` came true since the last frame.
-  Digital Rain counts task ticks, estimated at 3 ms. Brightness is always full; the Speed, Colour
+  The C types are kept where they show: `sqrt16` takes 16 bits (the Moonlander's far corners
+  wrap), a splash's `uint16_t tick - dist` wraps so LEDs the ring hasn't reached stay dark, and
+  the typing heatmap cools one step a frame once 25 ms passed. Digital Rain counts task ticks,
+  estimated at 3 ms. Brightness is always full; the Speed, Colour
   (hue) and Saturation sliders set the preview (defaults: QMK's 127, 0 and 255).
 - **Key presses:** live `key-event` presses (while the page is visible) and clicks on the
   preview feed the reactive effects and the typing heatmap (8 remembered hits, as the firmware).

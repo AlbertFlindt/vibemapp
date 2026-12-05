@@ -169,6 +169,51 @@ class RendererTests(unittest.TestCase):
         r.advance(2000)
         self.assertTrue(all(c == (0, 0, 0) for c in r.colors))
 
+    def test_splash_ring_has_not_reached_far_keys(self) -> None:
+        # uint16_t effect = tick - dist: before the ring reaches an LED it wraps
+        # past 255 and the LED stays dark (zsa/qmk_firmware firmware25).
+        for effect in ("SPLASH", "MULTISPLASH", "SOLID_SPLASH", "SOLID_MULTISPLASH",
+                       "SOLID_REACTIVE_NEXUS", "SOLID_REACTIVE_MULTINEXUS"):
+            for model in BOARDS:
+                r = self.renderer(effect, model)
+                r.advance(0)
+                r.press(10, 0)
+                r.advance(lighting.FRAME_MS)
+                lit = sum(1 for c in r.colors if max(c) > 0)
+                self.assertLessEqual(lit, 3, (effect, model))
+
+    def test_sqrt16_takes_16_bits(self) -> None:
+        self.assertEqual(lighting.sqrt16(65025), 255)
+        self.assertEqual(lighting.sqrt16(240 * 240 + 91 * 91), lighting.sqrt16(346))
+
+    def test_typing_heatmap_stays_on_its_half(self) -> None:
+        r = self.renderer("TYPING_HEATMAP")
+        r.advance(0)
+        led = 0                                         # Voyager top-left, x = 0
+        r.press(r.leds.key_of_led[led], 0)
+        heated = [i for i, h in enumerate(r._heat) if h]
+        self.assertTrue(all(r.leds.points[i][0] <= 40 for i in heated),
+                        [r.leds.points[i] for i in heated])
+
+    def test_typing_heatmap_cools_one_step_per_frame(self) -> None:
+        r = self.renderer("TYPING_HEATMAP")
+        r.advance(0)
+        led = r.leds.led_of_key(10)
+        r.press(10, 0)
+        self.assertEqual(r._heat[led], 32)
+        r.advance(25 * lighting.FRAME_MS)               # 25 frames, 25 ms apart or more
+        self.assertEqual(r._heat[led], 32 - 25)
+        for _ in range(8):
+            r.press(10, 25 * lighting.FRAME_MS)
+        self.assertEqual(r._heat[led], 255)
+        r.advance(60_000)                               # window hidden for a minute
+        self.assertEqual(r._heat[led], 0)
+
+    def test_pixel_flow_starts_full(self) -> None:
+        r = self.renderer("PIXEL_FLOW")
+        r.advance(0)
+        self.assertGreater(sum(1 for c in r.colors if max(c) > 0), 5)
+
     def test_advance_only_reports_new_frames(self) -> None:
         r = self.renderer("CYCLE_ALL")
         self.assertTrue(r.advance(0))

@@ -9,7 +9,7 @@ Goal: someone with a ZSA keyboard on Hyprland, Plasma or GNOME can install it, a
 what's missing.
 - [ ] Published on the AUR (`packaging/arch/aur-publish.sh`), with the README's install section
       pointing there.
-- [ ] Bug report, feature request and "my desktop" issue forms, so feedback arrives in one shape.
+- [x] Bug report, feature request and "my desktop" issue forms, so feedback arrives in one shape.
 - [ ] Announced where ZSA and Linux desktop users are (ZSA's community, r/ErgoMechKeyboards,
       r/hyprland, r/kde, r/gnome), asking which desktop and keyboard people use.
 - [ ] ErgoDox EZ and Planck EZ confirmed by people who own one.

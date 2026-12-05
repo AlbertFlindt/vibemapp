@@ -1,0 +1,78 @@
+name: My desktop
+description: Tell us which desktop and keyboard you use Vibemapp with, and what works there.
+title: "My desktop: "
+labels:
+  - desktop report
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This helps us know which setups Vibemapp really runs on, beyond the ones we test ourselves. Reports that everything works are welcome too.
+        Something broken that you'd like fixed? A [bug report](https://github.com/AlbertFlindt/vibemapp/issues/new?template=bug_report.yml) gets you logs and steps; you can link it here.
+  - type: dropdown
+    id: desktop
+    attributes:
+      label: Desktop
+      options:
+        - Hyprland
+        - KDE Plasma
+        - GNOME
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: desktop-version
+    attributes:
+      label: Desktop version and session
+      description: "`hyprctl version`, `plasmashell --version` or `gnome-shell --version`, and Wayland or X11. For another desktop, its name too."
+      placeholder: "e.g. Plasma 6.5.2, Wayland"
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: "e.g. Arch Linux, EndeavourOS, CachyOS"
+    validations:
+      required: true
+  - type: dropdown
+    id: keyboard
+    attributes:
+      label: Keyboard
+      multiple: true
+      options:
+        - Voyager
+        - Moonlander
+        - ErgoDox EZ
+        - Planck EZ
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Vibemapp version
+      description: In Vibemapp's main menu › About Vibemapp, or from `pacman -Q vibemapp`.
+      placeholder: "e.g. 2.1.0"
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works
+      description: Tick what you tried and saw working.
+      options:
+        - label: Live Layout (the layout shows, with the active layer and pressed keys)
+        - label: Smart Layers (the layer switches when the focused app changes)
+        - label: Overlay (the see-through layer view; not available on GNOME)
+        - label: Tray icon
+        - label: Trackpad or trackball (Navigator)
+        - label: Heatmap and Insights
+        - label: Start at Login
+  - type: textarea
+    id: notes
+    attributes:
+      label: What doesn't work, or works oddly
+      description: Anything you tried that didn't work, or that you had to set up by hand (tray host, extensions, autostart).
+    validations:
+      required: false
