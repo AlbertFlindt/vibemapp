@@ -50,6 +50,7 @@ class Application(Adw.Application):
                          flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.service: KeyboardService | None = None
         self.controller = None
+        self.lighting_tracker = None
         self.settings = None
         self.window = None
         self._held = False
@@ -106,6 +107,10 @@ class Application(Adw.Application):
             "smart-layers-on-startup")
         self.controller = DeviceController(self.service, self.settings)
         self.controller.connect("error", self._on_error)
+        from .ui.lighting_tracker import LightingTracker
+        # Counts lighting key presses while the window is closed too.
+        self.lighting_tracker = LightingTracker(
+            self.service, "" if os.environ.get("VIBEMAPP_MEMORY_SETTINGS") == "1" else None)
         self.settings.connect("changed::run-in-background",
                               lambda *_a: self._sync_hold())
         self._setup_actions()
@@ -163,6 +168,9 @@ class Application(Adw.Application):
             self.tray.shutdown()
         if self.layer_notifier is not None:
             self.layer_notifier.shutdown()
+        if self.lighting_tracker is not None:
+            self.lighting_tracker.shutdown()
+            self.lighting_tracker = None
             self.layer_notifier = None
         if self.service is not None:
             try:

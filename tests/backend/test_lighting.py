@@ -176,6 +176,41 @@ class RendererTests(unittest.TestCase):
         self.assertTrue(r.advance(lighting.FRAME_MS))
 
 
+class StepStateTests(unittest.TestCase):
+    def test_mode_wraps_and_shift_reverses(self) -> None:
+        state = lighting.LightingState(mode=48)
+        state = lighting.step_state(state, "RGB_MOD", False, 48)
+        self.assertEqual(state.mode, 1)
+        self.assertEqual(lighting.step_state(state, "RGB_MOD", True, 48).mode, 48)
+        self.assertEqual(lighting.step_state(state, "RGB_RMOD", False, 48).mode, 48)
+        self.assertEqual(lighting.step_state(state, "RGB_MODE_FORWARD", False, 48).mode, 2)
+
+    def test_unknown_mode_stays_unknown(self) -> None:
+        state = lighting.LightingState()
+        self.assertIsNone(lighting.step_state(state, "RGB_MOD", False, 48).mode)
+        self.assertEqual(lighting.step_state(state, "RGB_SLD", False, 48).mode, 1)
+
+    def test_hue_wraps_sat_and_speed_saturate(self) -> None:
+        state = lighting.LightingState(mode=1, hue=252, sat=250, speed=8)
+        self.assertEqual(lighting.step_state(state, "RGB_HUI", False, 48).hue, 4)
+        self.assertEqual(lighting.step_state(state, "RGB_HUI", True, 48).hue, 244)
+        self.assertEqual(lighting.step_state(state, "RGB_SAI", False, 48).sat, 255)
+        self.assertEqual(lighting.step_state(state, "RGB_SPD", False, 48).speed, 0)
+
+    def test_toggles(self) -> None:
+        state = lighting.LightingState(mode=3)
+        self.assertFalse(lighting.step_state(state, "RGB_TOG", False, 48).on)
+        self.assertFalse(lighting.step_state(state, "TOGGLE_LAYER_COLOR", False, 48).layer_colors)
+        self.assertEqual(lighting.step_state(state, "KC_A", False, 48), state)
+
+    def test_json_round_trip(self) -> None:
+        state = lighting.LightingState(mode=7, hue=9, sat=10, speed=11, on=False)
+        self.assertEqual(lighting.LightingState.from_json(state.to_json()), state)
+        self.assertEqual(lighting.LightingState.from_json({"mode": 0, "hue": 999}),
+                         lighting.LightingState())
+        self.assertEqual(lighting.LightingState.from_json("junk"), lighting.LightingState())
+
+
 class OryxConfigTests(unittest.TestCase):
     def test_parse_disabled_animations(self) -> None:
         data = {"hashId": "x", "title": "t", "geometry": "voyager",

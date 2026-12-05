@@ -30,6 +30,10 @@ class FakeService(KeyboardService):
         super().__init__()
         self.layout: Layout | None = layout(("alphaMods", "reactiveSplash", "sparkles"))
         self.device = Device("d", model, model.value, "/dev/null")
+        self.layer = 0
+
+    def get_active_layer(self) -> int:
+        return self.layer
 
     def get_layout(self) -> Layout | None:
         return self.layout
@@ -117,6 +121,50 @@ class LightingPageTests(unittest.TestCase):
         geo = self.page.keyboard_view._geometry[3]
         renderer.press(geo.index, 0)
         self.assertEqual(len(renderer._hits), 1)
+
+
+    def test_follow_starts_from_the_preview(self) -> None:
+        tracker = self.page._tracker
+        self.page.select_effect("BREATHING")
+        self.page.follow_row.set_active(True)
+        self.assertTrue(tracker.following)
+        self.assertEqual(tracker.state.mode, 4)
+        self.assertIn("Estimated from key presses", self.page.effect_caption.get_label())
+        self.assertIn("what the keyboard shows", self.page.preview_group.get_description())
+
+    def test_follow_moves_with_key_presses(self) -> None:
+        self.page.follow_row.set_active(True)
+        self.page._tracker.calibrate(mode=4, hue=0)
+        self.service.emit("key-event", 3, True)        # RGB_MOD
+        self.assertEqual(self.page._selected, "BAND_SAT")
+        self.assertEqual(self.page.effect_title.get_label(), "Band Saturation")
+
+    def test_sliders_calibrate_while_following(self) -> None:
+        self.page.follow_row.set_active(True)
+        self.page.sat_scale.set_value(0)
+        self.assertEqual(self.page._tracker.state.sat, 0)
+        self.assertEqual(self.page._renderer.sat, 0)
+        self.page.follow_row.set_active(False)
+        self.page.hue_scale.set_value(100)
+        self.assertNotEqual(self.page._tracker.state.hue, 100)
+
+    def test_clicking_an_effect_calibrates(self) -> None:
+        self.page.follow_row.set_active(True)
+        effects = rows(self.page.effects_list)
+        self.page._on_effect_activated(self.page.effects_list, effects[4])   # Breathing
+        self.assertEqual(self.page._tracker.state.mode, 4)
+        self.page._on_effect_activated(self.page.effects_list, effects[1])   # turned off
+        self.assertEqual(self.page._tracker.state.mode, 4)
+
+    def test_lights_off_and_layer_colours(self) -> None:
+        self.page.follow_row.set_active(True)
+        self.page._tracker.calibrate(on=False)
+        self.assertEqual(self.page.effect_title.get_label(), "Lights Off")
+        self.assertEqual(self.page.keyboard_view._led[5], (0, 0, 0))
+        self.page._tracker.calibrate(on=True)
+        self.service.layer = 1
+        self.service.emit("layer-changed", 1)
+        self.assertIn("Media", self.page.effect_title.get_label())
 
 
 if __name__ == "__main__":

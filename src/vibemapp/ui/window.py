@@ -81,7 +81,8 @@ class Window(Adw.ApplicationWindow):
         self.layout_page.setup(service, controller)
         self.smart_layers_page.setup(service, controller, self.add_toast)
         self.heatmap_page.setup(service, controller)
-        self.lighting_page.setup(service, controller)
+        self.lighting_page.setup(service, controller,
+                                 getattr(self.get_application(), "lighting_tracker", None))
         self.overlay_page.setup(service, controller, settings, self.add_toast)
         self.insights_page.setup(service, controller)
         self.pointer_page.setup(service, settings, self.add_toast)

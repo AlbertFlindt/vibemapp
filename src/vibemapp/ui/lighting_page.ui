@@ -105,9 +105,15 @@
                                 <property name="orientation">vertical</property>
                                 <property name="spacing">18</property>
                                 <child>
-                                  <object class="AdwPreferencesGroup">
+                                  <object class="AdwPreferencesGroup" id="preview_group">
                                     <property name="title" translatable="yes">Preview</property>
                                     <property name="description" translatable="yes">Only changes the preview, not the keyboard</property>
+                                    <child>
+                                      <object class="AdwSwitchRow" id="follow_row">
+                                        <property name="title" translatable="yes">Follow Keyboard</property>
+                                        <property name="subtitle" translatable="yes">Estimates what the keyboard shows by counting presses of its lighting keys. Pick the animation and colours it shows now to start</property>
+                                      </object>
+                                    </child>
                                     <child>
                                       <object class="AdwActionRow" id="speed_row">
                                         <property name="title" translatable="yes">Speed</property>
@@ -149,6 +155,29 @@
                                             </property>
                                             <accessibility>
                                               <property name="label" translatable="yes">Colour</property>
+                                            </accessibility>
+                                          </object>
+                                        </child>
+                                      </object>
+                                    </child>
+                                    <child>
+                                      <object class="AdwActionRow" id="sat_row">
+                                        <property name="title" translatable="yes">Saturation</property>
+                                        <child type="suffix">
+                                          <object class="GtkScale" id="sat_scale">
+                                            <property name="hexpand">True</property>
+                                            <property name="valign">center</property>
+                                            <property name="width-request">200</property>
+                                            <property name="adjustment">
+                                              <object class="GtkAdjustment">
+                                                <property name="lower">0</property>
+                                                <property name="upper">255</property>
+                                                <property name="step-increment">16</property>
+                                                <property name="page-increment">32</property>
+                                              </object>
+                                            </property>
+                                            <accessibility>
+                                              <property name="label" translatable="yes">Saturation</property>
                                             </accessibility>
                                           </object>
                                         </child>
