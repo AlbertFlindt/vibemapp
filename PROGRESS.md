@@ -21,7 +21,7 @@ How things work: `docs/SPEC.md`.
 
 **Not verified:**
 - ErgoDox EZ and Planck EZ: geometry and key order come from QMK data; thumb-key angles are
-  estimates.
+  estimates. Needs someone who owns one.
 - Plasma: Steam games, Start at Login, overlay monitor follow, and Plasma 5.
 - GNOME: screen lock (extension `bye`/re-enable), the installed package, and GNOME 45–50.
 - Overlay with fractional monitor scaling, and the overlay on a Planck (no halves).
@@ -43,8 +43,7 @@ How things work: `docs/SPEC.md`.
 The immediate ones. The milestones after them are in `ROADMAP.md`.
 1. Check the Plasma, GNOME and Lighting items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
-3. 3.0: publish on the AUR (`aur-publish.sh`, rehearsed 2026-12-05) with the first stable release
-   after 2.0.0, whose tag has two randomly failing tests; then switch the README's install section.
+3. 3.0: niri focus source.
 
 ## Decisions
 - **Vibemapp owns the overlay's behaviour, not the compositor** (e.g. our own fade animation).
