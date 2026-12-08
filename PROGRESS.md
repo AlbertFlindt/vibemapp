@@ -1,6 +1,6 @@
 # Progress / handoff
 
-**Last updated:** 2026-12-05. **Latest release:** 2.0.0 (details in `CHANGELOG.md`).
+**Last updated:** 2026-12-08. **Latest release:** 2.1.0 (details in `CHANGELOG.md`).
 How things work: `docs/SPEC.md`.
 
 ## Current state

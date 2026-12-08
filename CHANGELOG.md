@@ -3,7 +3,7 @@
 All notable changes to Vibemapp. Each version is a tag and a GitHub release; the version at the
 top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on every merge.
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-08)
 
 ### Added
 - **Lighting page** (Voyager and Moonlander, Ctrl+7). Plays every RGB animation the keyboard's
