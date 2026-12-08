@@ -1,6 +1,6 @@
 # Progress / handoff
 
-**Last updated:** 2026-12-05. **Latest release:** 2.0.0 (details in `CHANGELOG.md`).
+**Last updated:** 2026-12-08. **Latest release:** 2.1.0 (details in `CHANGELOG.md`).
 How things work: `docs/SPEC.md`.
 
 ## Current state
@@ -28,12 +28,6 @@ How things work: `docs/SPEC.md`.
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
   wasn't run against the live Oryx API (blocked in the cloud session). Check with an unflashed edit.
-- Lighting (2.1): firmware25 code checked line by line against its source, not the keyboard. 33 Oryx
-  `disabledAnimations` names are guesses (`Effect.oryx_verified`), Digital Rain's tick is estimated,
-  Moonlander uses rev A's LEDs, Live Colours ending the cycle and Follow Keyboard are untested on it.
-  Oryx's colour keys (keymap.c `HSV_h_s_v`) aren't counted: JSON code unknown (add one, read the cache).
-- Danish (2.1): seen only in screenshots from the mock service (`LANGUAGE=da`). Not yet checked
-  installed (desktop file, metainfo, About), on Plasma or GNOME menus, or its mnemonics by hand.
 - AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check
@@ -41,7 +35,7 @@ How things work: `docs/SPEC.md`.
 
 ## Next steps
 The immediate ones. The milestones after them are in `ROADMAP.md`.
-1. Check the Plasma, GNOME and Lighting items under "Not verified" in daily use.
+1. Check the Plasma and GNOME items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
 3. 3.0: niri focus source.
 
