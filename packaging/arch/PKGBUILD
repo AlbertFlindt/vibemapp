@@ -16,6 +16,8 @@ checkdepends=('xorg-server-xvfb')
 optdepends=('hyprland: Smart Layers focus tracking'
             'kwin: Smart Layers on KDE Plasma (a KWin script Vibemapp loads itself)'
             'gnome-shell: Smart Layers on GNOME (with the bundled Shell extension)'
+            'niri: Smart Layers focus tracking'
+            'python-pywayland: Smart Layers on Sway, river, labwc, Wayfire and other wlroots compositors'
             'gtk4-layer-shell: on-screen layout overlay (required for it)')
 conflicts=('keymappforlinux')
 install=vibemapp.install

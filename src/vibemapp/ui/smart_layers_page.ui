@@ -16,7 +16,7 @@
         </child>
         <child type="top">
           <object class="AdwBanner" id="banner">
-            <property name="title" translatable="yes">Smart Layers requires Hyprland, KDE Plasma or GNOME</property>
+            <property name="title" translatable="yes">Smart Layers requires Hyprland, KDE Plasma, GNOME, niri or a wlroots compositor</property>
           </object>
         </child>
         <property name="content">

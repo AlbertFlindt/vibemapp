@@ -29,8 +29,8 @@
 | Feature | What it does |
 |---|---|
 | **Live Layout** | Your Oryx layout, the active layer and the keys you press, live. |
-| **Smart Layers** | Switches the keyboard's layer when the focused app changes (Hyprland, KDE Plasma, GNOME). |
-| **Overlay** | A see-through, click-through view of the layer you're on (Hyprland, KDE Plasma). |
+| **Smart Layers** | Switches the keyboard's layer when the focused app changes (Hyprland, KDE Plasma, GNOME, niri, Sway and other wlroots compositors). |
+| **Overlay** | A see-through, click-through view of the layer you're on (Hyprland, KDE Plasma, niri, wlroots compositors). |
 | **Trackpad and Trackball** | Shows what your ZSA Navigator does: fingers, scrolls, taps and clicks, live. |
 | **Heatmap and Insights** | Opt-in key-press counts and finger load. Counts only, never what you type. |
 | **Tray Icon** | Keeps Smart Layers running with the window closed. |
@@ -48,8 +48,11 @@ Transparent keys show the key they fall through to. Hover a key for details.
 
 Switches your keyboard's layer when the focused app changes. Rules can match one app, a
 window-class regex or all Steam games, with a fallback layer for everything else. Works on Hyprland, KDE Plasma 6 (through a
-small KWin script Vibemapp loads by itself) and GNOME 45+ (through the bundled GNOME Shell
-extension: log out and back in after installing, then press Enable on the Smart Layers page).
+small KWin script Vibemapp loads by itself), GNOME 45+ (through the bundled GNOME Shell
+extension: log out and back in after installing, then press Enable on the Smart Layers page),
+niri (its IPC socket) and wlroots compositors such as Sway, river, labwc and Wayfire (through
+`wlr-foreign-toplevel-management`; needs `python-pywayland`). Steam-game rules don't work on
+wlroots compositors, which don't say which process a window belongs to.
 
 ![Smart Layers rules for Firefox, kitty, Blender and all Steam games](data/screenshots/smart-layers.png)
 
@@ -74,7 +77,14 @@ layer. It never takes focus, and it follows the focused monitor or stays on a fi
   hl.bind("SUPER + O", hl.dsp.exec_cmd("vibemapp --toggle-overlay"))
   ```
 
-  On KDE Plasma: System Settings › Keyboard › Shortcuts › Add New › Command or Script.
+  On KDE Plasma: System Settings › Keyboard › Shortcuts › Add New › Command or Script. On niri,
+  in the `binds` section of `~/.config/niri/config.kdl`:
+
+  ```kdl
+  Mod+O { spawn "vibemapp" "--toggle-overlay"; }
+  ```
+
+  On Sway: `bindsym $mod+o exec vibemapp --toggle-overlay`.
 
 <p align="center">
   <img src="data/screenshots/overlay.png" alt="Overlay settings with the Symbols and Media layers selected" width="600">
@@ -132,12 +142,13 @@ keyboard and current layer, and toggles Smart Layers and the overlay.
   - Runtime: `python python-gobject gtk4 libadwaita glib2`
   - Build: `meson git`
 - Optional:
-  - For Smart Layers, one of: `hyprland`, KDE Plasma 6 (`kwin`) or GNOME 45+ (`gnome-shell`,
-    with the bundled extension).
+  - For Smart Layers, one of: `hyprland`, KDE Plasma 6 (`kwin`), GNOME 45+ (`gnome-shell`,
+    with the bundled extension), `niri`, or a wlroots compositor (`sway`, `river`, `labwc`,
+    `wayfire`) with `python-pywayland`.
   - A StatusNotifier tray host, for the tray icon: built into Plasma, Noctalia or Waybar on
     Hyprland, the AppIndicator extension on GNOME.
   - Steam, for Steam-game rules.
-  - `gtk4-layer-shell`, for the overlay (Hyprland, Plasma; GNOME can't show it).
+  - `gtk4-layer-shell`, for the overlay (Hyprland, Plasma, niri, wlroots; GNOME can't show it).
 
 Nothing is installed from pip.
 
@@ -175,6 +186,9 @@ Hyprland starts, add this to `~/.config/hypr/autostart.lua`:
 ```lua
 hl.on("hyprland.start", function () hl.exec_cmd("vibemapp --background") end)
 ```
+
+On niri, add `spawn-at-startup "vibemapp" "--background"` to `~/.config/niri/config.kdl`; on
+Sway, `exec vibemapp --background` to its config.
 
 ## Running from source
 

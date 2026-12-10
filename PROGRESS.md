@@ -28,6 +28,10 @@ How things work: `docs/SPEC.md`.
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
   wasn't run against the live Oryx API (blocked in the cloud session). Check with an unflashed edit.
+- niri and wlroots focus sources: only against headless Sway 1.12, labwc 0.20 and niri 26.04
+  (`tests/backend/wayland_nested.py`), not in a real session with a keyboard; river and Wayfire
+  not at all. The overlay there isn't tried either. Start at Login writes an XDG autostart entry,
+  which niri and Sway don't run by themselves (README gives their config lines instead).
 - AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check
@@ -37,7 +41,7 @@ How things work: `docs/SPEC.md`.
 The immediate ones. The milestones after them are in `ROADMAP.md`.
 1. Check the Plasma and GNOME items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
-3. 3.0: niri focus source.
+3. 3.0: try Smart Layers in a real niri and Sway session (see "Not verified").
 
 ## Decisions
 - **Vibemapp owns the overlay's behaviour, not the compositor** (e.g. our own fade animation).

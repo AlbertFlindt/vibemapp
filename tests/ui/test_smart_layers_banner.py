@@ -34,7 +34,9 @@ class StateTests(unittest.TestCase):
         self.assertIn("Log out", banner_text(desktop.GNOME, gx.MISSING)[0])
         self.assertIsNone(banner_text(desktop.GNOME, gx.FAILED)[1])
         self.assertIn("KWin", banner_text(desktop.PLASMA)[0])
-        self.assertIn("GNOME", banner_text(desktop.OTHER)[0])
+        self.assertIn("wlroots", banner_text(desktop.OTHER)[0])
+        self.assertIn("niri", banner_text(desktop.NIRI)[0])
+        self.assertIn("python-pywayland", banner_text(desktop.OTHER, pywayland=False)[0])
 
 
 class FakeExtension(GObject.Object):
