@@ -78,6 +78,8 @@ def main() -> int:
     parser.add_argument("--layer", type=int)
     parser.add_argument("--view-layer", type=int)
     parser.add_argument("--press", default="")
+    parser.add_argument("--key-tester", metavar="KEYS",
+                        help="Test Keys with these key indices pressed; a key given twice chatters")
     parser.add_argument("--search", default="")
     parser.add_argument("--pick")
     parser.add_argument("--kind", choices=["app", "steam-any", "pattern"])
@@ -179,6 +181,13 @@ def main() -> int:
             win.layout_page.view_layer_index(args.view_layer, animate=False)
         for idx in filter(None, args.press.split(",") if mock else []):
             svc.simulate_key(int(idx), True)
+        if args.key_tester is not None:
+            win.activate_action("win.key-tester", None)
+            last: dict[int, float] = {}
+            for n, idx in enumerate(int(v) for v in args.key_tester.split(",") if v):
+                # A key's second press comes 8 ms after its first: chatter.
+                last[idx] = last[idx] + 8 if idx in last else 1000.0 * n
+                win.layout_page.tester_key_event(idx, True, last[idx])
         if args.dialog == "add-rule":
             win.smart_layers_page.add_rule()
             dlg = win.get_visible_dialog()

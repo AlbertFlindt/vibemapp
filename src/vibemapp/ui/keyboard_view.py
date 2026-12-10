@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import replace
+from typing import Callable
 
 import gi
 
@@ -33,7 +34,11 @@ PRESS_OUT_MS = 280
 FADE_MS = 220
 
 _PROBES = ("fg", "key", "border", "dash", "shade", "accent-bg", "accent-fg",
-           "overlay-fg", "overlay-halo")
+           "overlay-fg", "overlay-halo", "success", "error")
+
+# Key tester (set_test_marks): tint of tested keys, and of keys that chatter.
+TEST_OK_ALPHA = 0.30
+TEST_CHATTER_ALPHA = 0.45
 
 # Transparent keys: a faint, flat face with a dashed outline, the ▽ marker and
 # the fall-through binding in dimmed text.
@@ -101,6 +106,10 @@ class KeyboardView(Gtk.Widget):
         self._rest_opacity = 1.0
         self.max_unit_px = MAX_UNIT_PX
         self._fixed_size: tuple[int, int] | None = None
+        self._test: dict[int, str] | None = None
+        self._test_tip: Callable[[int], str | None] | None = None
+        self._palette: dict[str, Gdk.RGBA] | None = None
+        self._dark_override: bool | None = None
 
         self._probes: list[Gtk.Widget] = []
         for name in _PROBES:
@@ -163,6 +172,29 @@ class KeyboardView(Gtk.Widget):
         self._heat_max = max(self._heat.values(), default=0) if self._heat else 0
         self._update_accessible_label()
         self.queue_draw()
+
+    def set_test_marks(self, states: dict[int, str] | None,
+                       tooltip: Callable[[int], str | None] | None = None) -> None:
+        """Key tester: per key index ``"untested"``, ``"ok"`` or ``"chatter"``
+        (``key_tester.KeyState``). Tested keys get a success tint, chattering
+        keys an error tint and outline; ``tooltip(index)`` replaces the key's
+        tooltip. ``None`` returns to the normal layout view."""
+        self._test = dict(states) if states is not None else None
+        self._test_tip = tooltip if states is not None else None
+        self.queue_draw()
+
+    def set_palette(self, colors: dict[str, Gdk.RGBA] | None, dark: bool | None = None) -> None:
+        """Fixed colours instead of the theme's (layout export), by probe name
+        (``fg``, ``key``, ``border``…); ``dark`` sets how strong key tints are."""
+        self._palette = dict(colors) if colors is not None else None
+        self._dark_override = dark
+        self._colors.clear()
+        self.queue_draw()
+
+    def _is_dark(self) -> bool:
+        if self._dark_override is not None:
+            return self._dark_override
+        return Adw.StyleManager.get_default().get_dark()
 
     @property
     def height_units(self) -> float:
@@ -321,10 +353,13 @@ class KeyboardView(Gtk.Widget):
     def do_size_allocate(self, width: int, height: int, baseline: int) -> None:
         self._layout_cache.clear()
 
-    def _transform(self) -> tuple[float, float, float]:
-        """(unit_px, offset_x, offset_y) mapping key units to widget pixels."""
+    def _transform(self, width: float | None = None,
+                   height: float | None = None) -> tuple[float, float, float]:
+        """(unit_px, offset_x, offset_y) mapping key units to pixels of a
+        ``width`` x ``height`` area (default: the widget's size)."""
         x0, y0, x1, y1 = self._bounds
-        width, height = self.get_width(), self.get_height()
+        if width is None or height is None:
+            width, height = self.get_width(), self.get_height()
         unit = min(width / max(x1 - x0, 0.1), height / max(y1 - y0, 0.1), self.max_unit_px)
         off_x = (width - (x1 - x0) * unit) / 2 - x0 * unit
         off_y = (height - (y1 - y0) * unit) / 2 - y0 * unit
@@ -336,6 +371,8 @@ class KeyboardView(Gtk.Widget):
         if not self._colors:
             for probe_name, probe in zip(_PROBES, self._probes):
                 self._colors[probe_name] = probe.get_color()
+            if self._palette:
+                self._colors.update(self._palette)
         return self._colors[name]
 
     def _text_layout(self, text: str, px: int, bold: bool) -> Pango.Layout:
@@ -366,9 +403,14 @@ class KeyboardView(Gtk.Widget):
     # --- drawing ---------------------------------------------------------
 
     def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
+        self.draw(snapshot, self.get_width(), self.get_height())
+
+    def draw(self, snapshot: Gtk.Snapshot, width: float, height: float) -> None:
+        """Draw the board into a ``width`` x ``height`` area (also used to
+        export the layout from a view that's never shown)."""
         if not self._geometry:
             return
-        unit, off_x, off_y = self._transform()
+        unit, off_x, off_y = self._transform(width, height)
         if unit <= 0:
             return
         bindings_new = {k.index: k for k in self._layer.keys} if self._layer else {}
@@ -433,7 +475,7 @@ class KeyboardView(Gtk.Widget):
         blank_alpha = crossfade(cap_alpha)
         dashed = crossfade(lambda b: 1.0 if is_transparent(b) else 0.0)
 
-        if dashed < 1.0:
+        if dashed < 1.0 and self._color("shade").alpha > 0:
             snapshot.append_outset_shadow(
                 rounded, _with_alpha(self._color("shade"), blank_alpha * (1 - dashed)),
                 0, max(unit * 0.03, 1.0), 0, max(unit * 0.06, 1.0))
@@ -441,18 +483,26 @@ class KeyboardView(Gtk.Widget):
         snapshot.append_color(_with_alpha(self._color("key"), blank_alpha), rect)
 
         # Oryx key colour tint, crossfaded between layers.
-        tint_alpha = 0.32 if Adw.StyleManager.get_default().get_dark() else 0.22
+        tint_alpha = 0.32 if self._is_dark() else 0.22
         for b, alpha in ((old if transition else None, 1 - fade), (binding, fade)):
             tint = _rgba(b.color) if b is not None else None
             if tint is not None and alpha > 0:
                 if is_transparent(b):
                     alpha *= 0.5
                 snapshot.append_color(_with_alpha(tint, tint_alpha * alpha), rect)
+        test = self._test.get(geo.index) if self._test is not None else None
+        if test == "ok":
+            snapshot.append_color(_with_alpha(self._color("success"), TEST_OK_ALPHA), rect)
+        elif test == "chatter":
+            snapshot.append_color(_with_alpha(self._color("error"), TEST_CHATTER_ALPHA), rect)
         if press > 0:
             snapshot.append_color(_with_alpha(self._color("accent-bg"), press), rect)
         snapshot.pop()
 
-        if dashed < 1.0:
+        if test == "chatter":
+            width = max(unit * 0.035, 2.0)
+            snapshot.append_border(rounded, [width] * 4, [self._color("error")] * 4)
+        elif dashed < 1.0:
             border = _with_alpha(self._color("border"), blank_alpha * (1 - dashed))
             snapshot.append_border(rounded, [1, 1, 1, 1], [border] * 4)
         if dashed > 0.0:
@@ -795,6 +845,8 @@ class KeyboardView(Gtk.Widget):
         if self._layer is None:
             return None
         binding = next((k for k in self._layer.keys if k.index == geo.index), None)
+        if self._test_tip is not None:
+            return self._test_tip(geo.index)
         if self._heat is not None:
             count = self._heat.get(geo.index, 0)
             name = _("Transparent") if is_transparent(binding) else binding_label(binding)

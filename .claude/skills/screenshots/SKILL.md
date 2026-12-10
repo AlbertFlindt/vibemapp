@@ -16,6 +16,7 @@ There is no grim or screenshot portal; GTK renders the pages off screen from the
   --pointer-pill scroll --modifiers Ctrl`. `VIBEMAPP_MOCK_POINTER=trackball|none` picks the device,
   `VIBEMAPP_MOCK_POINTER_SIDE=left|right` the half the mock layout's Navigator is on.
 - The real overlay on a live compositor (for `grim`): `PYTHONPATH=src python3 tests/ui/overlay_live.py [--layer 1] [--press 3,15]`
+- Key tester: `--key-tester 0,1,2,1` marks those keys pressed; a repeated index chatters.
 - Key tooltips (no pointer moves): `PYTHONPATH=src python3 tests/ui/tooltip_shot.py PREFIX [--layer N] KEY…`
 
 ## Release screenshots (`data/screenshots/`)

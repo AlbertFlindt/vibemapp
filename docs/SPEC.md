@@ -268,6 +268,24 @@ label and ▽. Key and layer wiring is shared with the overlay (`ui/view_binder.
 No keyboard: an `Adw.StatusPage` "Connect Your Keyboard", with a udev hint when a ZSA device
 exists but can't be opened.
 
+#### 4.1.1 Key tester
+Test Keys (Layout page keyboard menu, `win.key-tester`, a toggle) swaps the layer row under the
+board for a summary ("12 of 52 keys pressed", "1 key chatters", "All 52 keys work") with Reset and
+Done. Pure logic in `ui/key_tester.py`, fed from the live `key-event` signal with the time each
+event reaches the main loop (no contract change). Pressed keys get a success tint, keys never
+pressed stay plain, and a key **chatters** when two presses come less than `CHATTER_MS` (50 ms)
+apart: faster than a finger taps one key twice, so the switch bounced past the firmware's
+debounce. Releases don't count. Tooltips say how often a key was pressed or the shortest chatter
+gap. It works on any layer and stops when the layout goes away.
+
+#### 4.1.2 Layout export
+Export Layout (same menu, `win.export-layout` with `pdf`, `png` or `svg`) saves every layer
+through a file dialog (`ui/layout_export.py`). An unshown `KeyboardView` draws each layer with a
+fixed light palette (`PAPER`, no drop shadows), so a cheat sheet prints the same in dark mode.
+The page is the layout title, then per layer its colour dot, name and board, as one GtkSnapshot
+render node drawn with cairo: SVG and PNG (2× size) hold all layers stacked, a PDF (version
+1.4) has a page per layer, sized to the content. The toast offers Open.
+
 ### 4.2 Smart Layers
 - Rules per layout id in `$XDG_CONFIG_HOME/vibemapp/smart-layers.json`
   (`{"version":1,"layouts":{"<id>":{"fallback":0,"rules":[...]}}}`, atomic writes).
@@ -295,6 +313,13 @@ exists but can't be opened.
 - Paused when disabled or disconnected; re-evaluates on enable/connect. Restores layer 0 on
   quit, SIGTERM or disconnect if Smart Layers moved it. Firmware keys TOGGLE_SMART_LAYER and
   TRIGGER_SMART_LAYER toggle the feature and force a re-evaluation.
+- **Rule files** (Smart Layers page menu: Import Rules…, Export Rules…): one layout's rule set
+  as JSON, `{"format":"vibemapp-smart-layers-rules","version":1,"layout":"<title>",
+  "fallback":0|null,"rules":[...]}` (`smart_layers.rules_to_file`). Import also takes a bare
+  rule list or a `smart-layers.json` holding a single layout. Layers are by index; rules for a
+  layer the layout doesn't have are skipped, not pinned. With rules already there it asks: Add
+  (skips rules for the same window, places the rest like Add Rule) or Replace (rules and
+  fallback, in the file's order). The toast counts imported and skipped rules and has Undo.
 - **Notifications** (opt-in, `notify-layer-changes`, off by default): `ui/layer_notifier.py`
   listens to `rule-applied` and sends one notification with the fixed id `layer-changed`
   (each replaces the last), low priority. Title: the layer ("Layer 2 · Media"); body:

@@ -8,6 +8,8 @@ keyboardview > .probe-dash      { color: color-mix(in srgb, var(--window-fg-colo
 keyboardview > .probe-shade     { color: var(--card-shade-color); }
 keyboardview > .probe-accent-bg { color: var(--accent-bg-color); }
 keyboardview > .probe-accent-fg { color: var(--accent-fg-color); }
+keyboardview > .probe-success   { color: var(--success-bg-color); }
+keyboardview > .probe-error     { color: var(--error-bg-color); }
 
 /* Small round swatch for Oryx layer colours. The colour itself is drawn by
    LayerDot from Oryx data; this only adds an outline for contrast. */

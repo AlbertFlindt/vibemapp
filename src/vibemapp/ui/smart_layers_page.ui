@@ -12,6 +12,13 @@
                 <property name="title" translatable="yes">Smart Layers</property>
               </object>
             </property>
+            <child type="end">
+              <object class="GtkMenuButton" id="rules_menu_button">
+                <property name="icon-name">view-more-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Rules Menu</property>
+                <property name="menu-model">rules_menu</property>
+              </object>
+            </child>
           </object>
         </child>
         <child type="top">
@@ -110,4 +117,16 @@
       </object>
     </property>
   </template>
+  <menu id="rules_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Import Rules…</attribute>
+        <attribute name="action">rules.import</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">_Export Rules…</attribute>
+        <attribute name="action">rules.export</attribute>
+      </item>
+    </section>
+  </menu>
 </interface>

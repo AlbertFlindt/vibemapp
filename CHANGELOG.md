@@ -14,6 +14,12 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
   toggle key.
 - On a desktop where Smart Layers can't work at all, its sidebar item is grayed out (with the
   reason as a tooltip), like Trackpad without a Navigator, instead of a page with a banner.
+- **Key tester.** Test Keys in the Layout page's keyboard menu: press every key to see which
+  were never pressed, and which chatter (two presses less than 50 ms apart).
+- **Export the layout** as a PDF (a page per layer), PNG or SVG (all layers) from the same menu,
+  in light colours for a cheat sheet or a bug report.
+- **Import and export Smart Layers rules** as a JSON file from the Smart Layers page's menu, to
+  move a rule set to another computer or share it. Import adds to or replaces your rules.
 
 ### Changed
 - The overlay never takes more than 40 % of the screen's height. On a laptop screen a
