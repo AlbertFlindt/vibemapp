@@ -17,6 +17,7 @@ from .controller import DeviceController  # noqa: E402
 from .device_dialog import DeviceDialog  # noqa: E402
 from . import instance_check  # noqa: E402
 from .i18n import _  # noqa: E402
+from . import layout_export  # noqa: E402
 from .layout_page import LayoutPage  # noqa: E402
 from .lighting_page import LightingPage  # noqa: E402
 from ..appid import is_devel  # noqa: E402
@@ -181,6 +182,56 @@ class Window(Adw.ApplicationWindow):
             self.add_action(action)
             self._actions[name] = action
 
+        tester = Gio.SimpleAction.new_stateful("key-tester", None, GLib.Variant("b", False))
+        tester.connect("change-state", self._on_key_tester)
+        self.add_action(tester)
+        self._actions["key-tester"] = tester
+        export = Gio.SimpleAction.new("export-layout", GLib.VariantType.new("s"))
+        export.connect("activate", lambda _a, p: self.export_layout(p.get_string()))
+        self.add_action(export)
+        self._actions["export-layout"] = export
+
+    def _on_key_tester(self, action: Gio.SimpleAction, value: GLib.Variant) -> None:
+        if value.get_boolean() and self.content_stack.get_visible_child_name() != "layout":
+            self.show_page("layout")
+        self.layout_page.set_tester_active(value.get_boolean())
+        action.set_state(GLib.Variant("b", self.layout_page.tester_active))
+
+    def export_layout(self, fmt: str) -> None:
+        """Ask where to save the shown layout as ``fmt`` (pdf, png or svg)."""
+        layout = self.layout_page.layout
+        if layout is None or fmt not in layout_export.FORMATS:
+            return
+        names = {"pdf": _("PDF Document"), "png": _("PNG Image"), "svg": _("SVG Image")}
+        file_filter = Gtk.FileFilter(name=names[fmt])
+        file_filter.add_mime_type(layout_export.MIME_TYPES[fmt])
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(file_filter)
+        dialog = Gtk.FileDialog(title=_("Export Layout"), modal=True, filters=filters)
+        safe = "".join(c for c in layout.title if c not in '/\\:*?"<>|').strip()
+        dialog.set_initial_name(f"{safe or _('Layout')}.{fmt}")
+
+        def done(dlg: Gtk.FileDialog, result: Gio.AsyncResult) -> None:
+            try:
+                file = dlg.save_finish(result)
+            except GLib.Error:
+                return   # cancelled
+            path = file.get_path() if file is not None else None
+            if path is None:
+                return
+            try:   # OSError or cairo.Error
+                layout_export.export_layout(layout, path, fmt)
+            except Exception as exc:
+                self.add_toast(Adw.Toast(title=_("Couldn't export the layout: {error}").format(
+                    error=getattr(exc, "strerror", None) or str(exc))))
+                return
+            toast = Adw.Toast(title=_("Layout exported"), button_label=_("_Open"))
+            toast.connect("button-clicked", lambda _t: Gtk.FileLauncher.new(file).launch(
+                self, None, None))
+            self.add_toast(toast)
+
+        dialog.save(self, None, done)
+
     def _step_layer(self, delta: int) -> None:
         if self.content_stack.get_visible_child_name() != "layout":
             self.show_page("layout")
@@ -212,6 +263,10 @@ class Window(Adw.ApplicationWindow):
         self._actions["connect"].set_enabled(state in ("available", "failed"))
         self._actions["disconnect"].set_enabled(connected)
         self._actions["device-info"].set_enabled(True)
+        has_layout = ready and page.layout is not None
+        self._actions["key-tester"].set_enabled(has_layout)
+        self._actions["key-tester"].set_state(GLib.Variant("b", page.tester_active))
+        self._actions["export-layout"].set_enabled(has_layout)
 
     # --- navigation ------------------------------------------------------
 

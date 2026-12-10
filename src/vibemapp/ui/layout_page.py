@@ -11,7 +11,8 @@ from gi.repository import Adw, GLib, GObject, Gtk, Pango  # noqa: E402
 from ..models import Layout, LayoutSync  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
 from .controller import DeviceController  # noqa: E402
-from .i18n import _  # noqa: E402
+from .i18n import _, ngettext  # noqa: E402
+from .key_tester import KeyTester  # noqa: E402
 from .keyboard_view import KeyboardView  # noqa: E402,F401  (registers the type)
 from .resources import ui_file  # noqa: E402
 from .rules_model import layer_label  # noqa: E402
@@ -37,6 +38,8 @@ class LayoutPage(Adw.Bin):
     active_dot: LayerDot = Gtk.Template.Child()
     active_label: Gtk.Label = Gtk.Template.Child()
     request_revealer: Gtk.Revealer = Gtk.Template.Child()
+    footer_stack: Gtk.Stack = Gtk.Template.Child()
+    tester_label: Gtk.Label = Gtk.Template.Child()
 
     # Emitted when the viewed or active layer changes, so the window can
     # update action sensitivity.
@@ -52,6 +55,8 @@ class LayoutPage(Adw.Bin):
         self._selector_handler = 0
         self._status_action: str | None = None
         self._binder: KeyboardViewBinder | None = None
+        self._tester: KeyTester | None = None
+        self._tester_handler = 0
 
     def setup(self, service: KeyboardService, controller: DeviceController) -> None:
         self.service = service
@@ -68,6 +73,7 @@ class LayoutPage(Adw.Bin):
         self._sync()
 
     def teardown(self) -> None:
+        self.set_tester_active(False)
         for obj, handler in getattr(self, "_handlers", []):
             obj.disconnect(handler)
         self._handlers = []
@@ -92,6 +98,11 @@ class LayoutPage(Adw.Bin):
     def n_layers(self) -> int:
         return len(self._layout.layers) if self._layout else 0
 
+    @property
+    def layout(self) -> Layout | None:
+        """The layout shown, or None while there's none."""
+        return self._layout
+
     def _sync(self) -> None:
         assert self.controller is not None and self.service is not None
         state = self.controller.state
@@ -114,6 +125,8 @@ class LayoutPage(Adw.Bin):
         else:
             self._layout = None
             self._show_status(state)
+        if self._layout is None:
+            self.set_tester_active(False)
         self._sync_banner()
         self.emit("layers-changed")
 
@@ -198,6 +211,9 @@ class LayoutPage(Adw.Bin):
         self._view_layer = min(self.active_layer, max(len(layout.layers) - 1, 0))
         self._build_selector(layout)
         self._show_layer(animate=False)
+        if self._tester is not None:
+            self._tester.reset([geo.index for geo in layout.geometry])
+            self._sync_tester()
 
     def _build_selector(self, layout: Layout) -> None:
         if len(layout.layers) <= MAX_TOGGLES:
@@ -279,3 +295,77 @@ class LayoutPage(Adw.Bin):
             self.view_layer_index(index)
         self._update_active_label()
         self.emit("layers-changed")
+
+    # --- key tester (SPEC 4.1.1) ------------------------------------------
+
+    @property
+    def tester_active(self) -> bool:
+        return self._tester is not None
+
+    @property
+    def tester(self) -> KeyTester | None:
+        return self._tester
+
+    def set_tester_active(self, active: bool) -> None:
+        if active == (self._tester is not None):
+            return
+        if active:
+            if self._layout is None or self.service is None:
+                return
+            self._tester = KeyTester([geo.index for geo in self._layout.geometry])
+            self._tester_handler = self.service.connect("key-event", self._on_tester_key)
+            self.footer_stack.set_visible_child_name("tester")
+            self._sync_tester()
+        else:
+            if self.service is not None and self._tester_handler:
+                self.service.disconnect(self._tester_handler)
+            self._tester_handler = 0
+            self._tester = None
+            self.keyboard_view.set_test_marks(None)
+            self.footer_stack.set_visible_child_name("layer")
+        self.emit("layers-changed")
+
+    @Gtk.Template.Callback()
+    def on_tester_reset_clicked(self, _button: Gtk.Button) -> None:
+        if self._tester is not None:
+            self._tester.reset()
+            self._sync_tester()
+
+    def tester_key_event(self, index: int, pressed: bool, now_ms: float) -> None:
+        if self._tester is not None and self._tester.key_event(index, pressed, now_ms):
+            self._sync_tester()
+
+    def _on_tester_key(self, _service: KeyboardService, index: int, pressed: bool) -> None:
+        self.tester_key_event(index, pressed, GLib.get_monotonic_time() / 1000)
+
+    def _sync_tester(self) -> None:
+        tester = self._tester
+        if tester is None:
+            return
+        self.keyboard_view.set_test_marks(
+            {i: state.value for i, state in tester.states().items()}, self._tester_tooltip)
+        self.tester_label.set_label(tester_summary(tester))
+
+    def _tester_tooltip(self, index: int) -> str | None:
+        tester = self._tester
+        if tester is None:
+            return None
+        if index in tester.chatter:
+            return _("Chatters: pressed twice {ms} ms apart").format(
+                ms=round(tester.chatter[index]))
+        presses = tester.presses.get(index, 0)
+        if not presses:
+            return _("Not pressed yet")
+        return ngettext("Pressed {n} time", "Pressed {n} times", presses).format(n=presses)
+
+
+def tester_summary(tester: KeyTester) -> str:
+    total, tested, chatter = len(tester.keys), tester.tested, len(tester.chatter)
+    if tested == 0:
+        return _("Press every key on the keyboard")
+    if chatter:
+        return ngettext("{n} key chatters", "{n} keys chatter", chatter).format(n=chatter) + \
+            " · " + _("{tested} of {total} keys pressed").format(tested=tested, total=total)
+    if tested == total:
+        return ngettext("All {n} key works", "All {n} keys work", total).format(n=total)
+    return _("{tested} of {total} keys pressed").format(tested=tested, total=total)

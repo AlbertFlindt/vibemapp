@@ -11,11 +11,11 @@ use it, and tells us what's missing.
 - [x] niri: it has a focus event stream over IPC.
 - [x] wlroots compositors (Sway, river, labwc, Wayfire): one focus source over
       `wlr-foreign-toplevel-management`. Check first that a Wayland client library is a system package.
-- [ ] Key tester on the Layout page: press every key, mark the ones never pressed and flag
+- [x] Key tester on the Layout page: press every key, mark the ones never pressed and flag
       chatter (two presses very close together), from the live key events.
-- [ ] Export the layout (all layers) as SVG, PNG or PDF from the Layout page, for a cheat sheet
+- [x] Export the layout (all layers) as SVG, PNG or PDF from the Layout page, for a cheat sheet
       or a bug report.
-- [ ] Import and export Smart Layers rules as a JSON file, to move or share a rule set.
+- [x] Import and export Smart Layers rules as a JSON file, to move or share a rule set.
 
 ## 4.0: Integration
 Goal: the desktop and scripts can see and steer the layer, and Smart Layers reacts to more than the app.

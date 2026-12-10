@@ -148,5 +148,63 @@ class SidebarTests(unittest.TestCase):
         self.assertEqual(win.content_stack.get_visible_child_name(), "smart-layers")
 
 
+@unittest.skipUnless(Gtk.init_check(), "needs a display")
+class RuleFileTests(unittest.TestCase):
+    def setUp(self) -> None:
+        import tempfile
+        from vibemapp.backend import smart_layers as sl
+        from vibemapp.models import AppRule
+        from .test_mock_service import spin
+        Adw.init()
+        self.sl, self.AppRule = sl, AppRule
+        self.service = MockKeyboardService(speed=50, autostart=False)
+        self.addCleanup(self.service.shutdown)
+        self.controller = DeviceController(self.service, MemorySettings())
+        self.page = SmartLayersPage()
+        self.addCleanup(self.page.teardown)
+        self.toasts: list[Adw.Toast] = []
+        self.page.setup(self.service, self.controller, self.toasts.append,
+                        desktop_name=desktop.HYPRLAND)
+        self.service.simulate_plug()
+        self.assertTrue(spin(lambda: self.controller.state == "ready"))
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_import_into_empty_rules_then_undo(self) -> None:
+        self.service.set_rules([])
+        path = os.path.join(self.tmp.name, "r.json")
+        self.sl.write_rule_file(path, [self.AppRule("firefox", "Firefox", 1),
+                                       self.AppRule("zed", "Zed", 99)], 0)
+        before_fallback = self.service.get_fallback_layer()
+        self.page.import_rules_from(path)
+        self.assertEqual([r.app_class for r in self.service.get_rules()], ["firefox"])
+        self.assertEqual(self.service.get_fallback_layer(), 0)
+        self.assertIn("1 skipped", self.toasts[-1].get_title())
+        self.toasts[-1].emit("button-clicked")
+        self.assertEqual(self.service.get_rules(), [])
+        self.assertEqual(self.service.get_fallback_layer(), before_fallback)
+
+    def test_not_a_rule_file(self) -> None:
+        path = os.path.join(self.tmp.name, "x.json")
+        with open(path, "w") as f:
+            f.write("[1, 2")
+        before = self.service.get_rules()
+        self.page.import_rules_from(path)
+        self.assertEqual(self.service.get_rules(), before)
+        self.assertIn("no Smart Layers rules", self.toasts[-1].get_title())
+
+    def test_export_action_follows_rules(self) -> None:
+        self.service.set_rules([self.AppRule("firefox", "Firefox", 1)])
+        self.assertTrue(self.page._file_action("export").get_enabled())
+        self.page.remove_rule(0)
+        self.assertFalse(self.page._file_action("export").get_enabled())
+        self.assertTrue(self.page._file_action("import").get_enabled())
+
+    def test_file_name(self) -> None:
+        from vibemapp.ui.smart_layers_page import rule_file_name
+        self.assertEqual(rule_file_name("A/B: C"), "Smart Layers - AB C.json")
+        self.assertEqual(rule_file_name("//"), "Smart Layers.json")
+
+
 if __name__ == "__main__":
     unittest.main()

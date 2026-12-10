@@ -33,6 +33,9 @@ How things work: `docs/SPEC.md`.
   and monitor follow not checked there. labwc only headless, river and Wayfire not at all. The overlay showed there, too big on the laptop; the 40 % height cap isn't tried on it yet. Start at Login writes an XDG autostart entry,
   which niri and Sway don't run by themselves (README gives their config lines instead).
 - AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
+- Key tester chatter (3.0): event times are taken when `key-event` reaches the main loop, so a
+  delayed batch could make two real presses look closer than they were. Test with a real
+  double tap and a known bad switch.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
   layout with a custom term has been seen, so its name there (`tappingTerm`) is a guess. Check
   the cached layout JSON after changing it in Oryx. Per-key terms are verified to exist.

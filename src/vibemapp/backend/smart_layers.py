@@ -163,6 +163,72 @@ class RulesStore:
             raise
 
 
+# --- rule files (import/export) ---------------------------------------------------
+
+RULE_FILE_FORMAT = "vibemapp-smart-layers-rules"
+RULE_FILE_VERSION = 1
+
+
+class RuleFileError(ValueError):
+    """The file isn't a Smart Layers rule set."""
+
+
+def rules_to_file(rules: list[AppRule], fallback: int | None,
+                  layout_title: str | None = None) -> dict[str, Any]:
+    """A shareable rule set: one layout's rules and fallback layer. The layout's
+    title is only a hint for people; layers are by index."""
+    return {
+        "format": RULE_FILE_FORMAT,
+        "version": RULE_FILE_VERSION,
+        "layout": layout_title or "",
+        "fallback": fallback,
+        "rules": [rule_to_json(r) for r in rules],
+    }
+
+
+def rules_from_file(data: Any) -> tuple[list[AppRule], int | None, int]:
+    """Rules, fallback and the number of entries that weren't valid rules.
+
+    Reads a file from ``rules_to_file``, a bare list of rules, or the whole
+    ``smart-layers.json`` when it holds a single layout. Newer versions of the
+    file are read as far as they're understood (fields are additive)."""
+    entries: Any
+    fallback: Any = None
+    if isinstance(data, list):
+        entries = data
+    elif isinstance(data, dict) and isinstance(data.get("rules"), list):
+        entries, fallback = data["rules"], data.get("fallback")
+    elif isinstance(data, dict) and isinstance(data.get("layouts"), dict):
+        layouts = [e for e in data["layouts"].values() if isinstance(e, dict)]
+        if len(layouts) != 1:
+            raise RuleFileError("several layouts" if layouts else "no rules")
+        entries = layouts[0].get("rules") or []
+        fallback = layouts[0].get("fallback")
+        if not isinstance(entries, list):
+            raise RuleFileError("no rules")
+    else:
+        raise RuleFileError("no rules")
+    rules = [r for r in (rule_from_json(o) for o in entries) if r is not None]
+    return rules, _valid_fallback(fallback), len(entries) - len(rules)
+
+
+def read_rule_file(path: str) -> tuple[list[AppRule], int | None, int]:
+    """``rules_from_file`` for a path. Raises ``OSError`` or ``RuleFileError``."""
+    with open(path, "r", encoding="utf-8") as f:
+        try:
+            data = json.load(f)
+        except ValueError as exc:
+            raise RuleFileError(str(exc)) from exc
+    return rules_from_file(data)
+
+
+def write_rule_file(path: str, rules: list[AppRule], fallback: int | None,
+                    layout_title: str | None = None) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(rules_to_file(rules, fallback, layout_title), f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
 # --- matching ------------------------------------------------------------------------
 
 _regex_cache: dict[str, re.Pattern[str] | None] = {}
@@ -483,4 +549,5 @@ class SmartLayersEngine:
 
 __all__ = ["APP_ID", "RulesStore", "SmartLayersEngine", "match_rule", "rule_matches",
            "rule_from_json", "rule_to_json", "GLibScheduler", "Scheduler",
-           "DEFAULT_LAYOUT_KEY", "default_rules_path"]
+           "DEFAULT_LAYOUT_KEY", "default_rules_path", "RuleFileError", "rules_to_file",
+           "rules_from_file", "read_rule_file", "write_rule_file"]

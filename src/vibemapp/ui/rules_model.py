@@ -8,7 +8,7 @@ helper returns a new list and never mutates its input.
 from __future__ import annotations
 
 import re
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from ..appid import BASE_APP_ID, is_own_app_class
 from ..models import AppRule, Layer, RuleMatch
@@ -209,6 +209,41 @@ def clamp_rules_to_layers(rules: list[AppRule], n_layers: int) -> list[AppRule]:
         return list(rules)
     return [r if r.layer_index < n_layers else replace(r, layer_index=n_layers - 1)
             for r in rules]
+
+
+@dataclass(frozen=True)
+class ImportResult:
+    rules: list[AppRule]
+    added: int            # imported rules now in the list
+    wrong_layer: int      # skipped: their layer isn't in this layout
+    duplicates: int       # skipped (Add only): a rule for the same window exists
+
+
+def _same_window(a: AppRule, b: AppRule) -> bool:
+    return _same_target(a, b) and (a.title_pattern or None) == (b.title_pattern or None)
+
+
+def import_rules(current: list[AppRule], imported: list[AppRule], n_layers: int,
+                 *, replace_all: bool) -> ImportResult:
+    """Merge a rule file into ``current``.
+
+    Replace keeps the file's order. Add skips rules for a window that already
+    has one and places the rest like Add Rule does. Either way rules for a layer
+    this layout doesn't have are left out, not pinned to another layer.
+    """
+    usable = [r for r in imported if 0 <= r.layer_index < n_layers]
+    wrong_layer = len(imported) - len(usable)
+    if replace_all:
+        return ImportResult(list(usable), len(usable), wrong_layer, 0)
+    out = list(current)
+    added = duplicates = 0
+    for rule in usable:
+        if any(_same_window(r, rule) for r in out):
+            duplicates += 1
+            continue
+        out = add_rule(out, rule)
+        added += 1
+    return ImportResult(out, added, wrong_layer, duplicates)
 
 
 # --- labels -----------------------------------------------------------------

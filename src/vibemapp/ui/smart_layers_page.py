@@ -11,6 +11,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
 from .. import desktop  # noqa: E402
+from ..backend import smart_layers as sl  # noqa: E402
 from ..backend.focus.wlr import pywayland_available  # noqa: E402
 from ..models import AppRule, FocusedWindow, Layout  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
@@ -18,7 +19,7 @@ from . import gnome_extension as gx  # noqa: E402
 from . import rules_model as rm  # noqa: E402
 from .apps import AppEntry, AppIndex  # noqa: E402
 from .controller import DeviceController  # noqa: E402
-from .i18n import _  # noqa: E402
+from .i18n import _, ngettext  # noqa: E402
 from .resources import ui_file  # noqa: E402
 from .rule_dialog import present_rule_dialog, rule_presentation, steam_game_icon  # noqa: E402
 from .widgets import LayerDot  # noqa: E402
@@ -313,6 +314,7 @@ class SmartLayersPage(Adw.Bin):
     rules_list: Gtk.ListBox = Gtk.Template.Child()
     fallback_group: Adw.PreferencesGroup = Gtk.Template.Child()
     fallback_row: Adw.ComboRow = Gtk.Template.Child()
+    rules_menu_button: Gtk.MenuButton = Gtk.Template.Child()
 
     def __init__(self) -> None:
         super().__init__()
@@ -336,6 +338,12 @@ class SmartLayersPage(Adw.Bin):
         self._default_description = self.rules_group.get_description()
         self._compact = False
         self.status_row.connect("activated", lambda *_a: self.edit_focused())
+        self._file_actions = Gio.SimpleActionGroup()
+        for name, callback in (("import", self.import_rules), ("export", self.export_rules)):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", lambda _a, _p, cb=callback: cb())
+            self._file_actions.add_action(action)
+        self.insert_action_group("rules", self._file_actions)
 
     def set_compact(self, compact: bool) -> None:
         self._compact = compact
@@ -413,6 +421,8 @@ class SmartLayersPage(Adw.Bin):
         editable = self.editable
         self.rules_group.set_sensitive(editable)
         self.fallback_group.set_sensitive(editable)
+        self._file_action("import").set_enabled(editable)
+        self._file_action("export").set_enabled(editable and bool(self._rules))
         if editable:
             self.rules_group.set_description(self._default_description)
             self._placeholder_title.set_label(_("No Rules"))
@@ -597,6 +607,7 @@ class SmartLayersPage(Adw.Bin):
         if rebuild:
             self._rebuild_rules()
         self.service.set_rules(list(rules))
+        self._file_action("export").set_enabled(self.editable and bool(rules))
         self._update_status()
 
     def update_rule(self, position: int, **changes: object) -> None:
@@ -697,3 +708,135 @@ class SmartLayersPage(Adw.Bin):
                             running=self.service.list_running_apps(),
                             existing=self._rules, on_done=done, rule=original,
                             on_remove=remove)
+
+    # --- rule files ------------------------------------------------------
+
+    def _file_action(self, name: str) -> Gio.SimpleAction:
+        action = self._file_actions.lookup_action(name)
+        assert isinstance(action, Gio.SimpleAction)
+        return action
+
+    @staticmethod
+    def _json_filters() -> Gio.ListStore:
+        json_filter = Gtk.FileFilter(name=_("Smart Layers Rules"))
+        json_filter.add_mime_type("application/json")
+        json_filter.add_suffix("json")
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        filters.append(json_filter)
+        return filters
+
+    def export_rules(self) -> None:
+        if not self.editable or self.service is None or self._layout is None:
+            return
+        dialog = Gtk.FileDialog(title=_("Export Rules"), modal=True,
+                                filters=self._json_filters())
+        dialog.set_initial_name(rule_file_name(self._layout.title))
+        rules, fallback = list(self._rules), self.service.get_fallback_layer()
+        title = self._layout.title
+
+        def done(dlg: Gtk.FileDialog, result: Gio.AsyncResult) -> None:
+            try:
+                file = dlg.save_finish(result)
+            except GLib.Error:
+                return   # cancelled
+            path = file.get_path() if file is not None else None
+            if path is None:
+                return
+            try:
+                sl.write_rule_file(path, rules, fallback, title)
+            except OSError as exc:
+                self._toast(Adw.Toast(title=_("Couldn't export the rules: {error}").format(
+                    error=exc.strerror or str(exc))))
+                return
+            self._toast(Adw.Toast(title=_("Rules exported")))
+
+        dialog.save(self.get_root(), None, done)
+
+    def import_rules(self) -> None:
+        if not self.editable:
+            return
+        dialog = Gtk.FileDialog(title=_("Import Rules"), modal=True,
+                                filters=self._json_filters())
+
+        def done(dlg: Gtk.FileDialog, result: Gio.AsyncResult) -> None:
+            try:
+                file = dlg.open_finish(result)
+            except GLib.Error:
+                return
+            path = file.get_path() if file is not None else None
+            if path is not None:
+                self.import_rules_from(path)
+
+        dialog.open(self.get_root(), None, done)
+
+    def import_rules_from(self, path: str) -> None:
+        """Read ``path`` and ask whether to add its rules or replace ours."""
+        if not self.editable or self._layout is None:
+            return
+        try:
+            rules, fallback, invalid = sl.read_rule_file(path)
+        except (OSError, UnicodeDecodeError, sl.RuleFileError):
+            self._toast(Adw.Toast(title=_("This file has no Smart Layers rules")))
+            return
+        if not rules:
+            self._toast(Adw.Toast(title=_("This file has no Smart Layers rules")))
+            return
+        if not self._rules:
+            self.apply_import(rules, fallback, replace_all=True, invalid=invalid)
+            return
+        dialog = Adw.AlertDialog(
+            heading=ngettext("Import {n} Rule?", "Import {n} Rules?", len(rules)).format(
+                n=len(rules)),
+            body=_("Add them to your rules, or replace your rules and fallback layer "
+                   "with the file's."))
+        dialog.add_response("cancel", _("_Cancel"))
+        dialog.add_response("replace", _("_Replace"))
+        dialog.add_response("add", _("_Add"))
+        dialog.set_response_appearance("replace", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("add")
+        dialog.set_close_response("cancel")
+
+        def response(_dialog: Adw.AlertDialog, answer: str) -> None:
+            if answer in ("add", "replace"):
+                self.apply_import(rules, fallback, replace_all=answer == "replace",
+                                  invalid=invalid)
+
+        dialog.connect("response", response)
+        dialog.present(self)
+
+    def apply_import(self, rules: list[AppRule], fallback: int | None, *,
+                     replace_all: bool, invalid: int = 0) -> None:
+        if not self.editable or self._layout is None or self.service is None:
+            return
+        n_layers = len(self._layout.layers)
+        before = (list(self._rules), self.service.get_fallback_layer())
+        result = rm.import_rules(self._rules, rules, n_layers, replace_all=replace_all)
+        self._commit(result.rules)
+        if replace_all:
+            self.service.set_fallback_layer(
+                fallback if fallback is None or fallback < n_layers else None)
+        self._reload()
+        title = ngettext("{n} rule imported", "{n} rules imported", result.added).format(
+            n=result.added)
+        skipped = result.wrong_layer + result.duplicates + invalid
+        if skipped:
+            title = _("{imported}, {n} skipped").format(imported=title, n=skipped)
+        toast = Adw.Toast(title=title, button_label=_("_Undo"),
+                          priority=Adw.ToastPriority.HIGH)
+
+        def undo(_toast: Adw.Toast) -> None:
+            if self.editable and self.service is not None:
+                self._commit(before[0])
+                self.service.set_fallback_layer(before[1])
+                self._reload()
+
+        toast.connect("button-clicked", undo)
+        self._toast(toast)
+
+
+def rule_file_name(layout_title: str) -> str:
+    """``Smart Layers - <layout>.json`` without characters file names can't hold."""
+    safe = "".join(c for c in layout_title if c not in '/\\:*?"<>|').strip()
+    return _("Smart Layers - {layout}.json").format(layout=safe) if safe \
+        else _("Smart Layers.json")
