@@ -23,7 +23,9 @@ Goal: the desktop and scripts can see and steer the layer, and Smart Layers reac
       (Waybar, Noctalia) can show it and scripts can react to it.
 - [ ] Set or cycle the layer from the host (D-Bus, `vibemapp --layer N`, a compositor bind), and
       hold a chosen layer so Smart Layers doesn't replace it until released.
-- [ ] Smart Layers rules by workspace and by keyboard layout (xkb), from Hyprland's events.
+- [ ] Smart Layers rules by the active workspace (e.g. workspace 3 → layer 2, whatever app has
+      focus) and by the selected keyboard layout (switching xkb layouts, e.g. us ↔ dk), from
+      Hyprland's events. Not a key combination.
 - [ ] Heatmap and Insights over time: today, this week and all time, and presses per day.
 
 ## Later
