@@ -82,6 +82,9 @@ class ShortcutHintTests(unittest.TestCase):
         self.assertEqual(copy, "vibemapp --toggle-overlay")
         self.assertIn("System Settings", text)
         self.assertEqual(op.shortcut_hint(desktop.OTHER)[1], "vibemapp --toggle-overlay")
+        text, copy = op.shortcut_hint(desktop.NIRI)
+        self.assertIn("config.kdl", text)
+        self.assertIn('spawn "vibemapp" "--toggle-overlay"', copy)
 
 
 class FakeService(GObject.Object):

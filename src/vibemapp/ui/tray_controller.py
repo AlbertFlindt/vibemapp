@@ -149,7 +149,8 @@ class TrayController(GObject.Object):
             TrayMenuItem("show", _("Hide Vibemapp") if self.window_visible
                          else _("Show Vibemapp")),
             TrayMenuItem("smart-layers", _("Smart Layers"),
-                         toggle=bool(self.service.props.smart_layers_enabled)),
+                         toggle=bool(self.service.props.smart_layers_enabled),
+                         enabled=self.service.focus_source_supported()),
         ]
         if self._on_toggle_overlay is not None:
             # Checked while the overlay is on (any visibility but "off").

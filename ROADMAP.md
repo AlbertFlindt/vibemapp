@@ -8,8 +8,8 @@ worked on right now is under "Next steps" in `PROGRESS.md`.
 Goal: someone with a ZSA keyboard on Hyprland, Plasma, GNOME, niri or a wlroots compositor can
 use it, and tells us what's missing.
 - [x] Bug report, feature request and "my desktop" issue forms, so feedback arrives in one shape.
-- [ ] niri: it has a focus event stream over IPC.
-- [ ] wlroots compositors (Sway, river, labwc, Wayfire): one focus source over
+- [x] niri: it has a focus event stream over IPC.
+- [x] wlroots compositors (Sway, river, labwc, Wayfire): one focus source over
       `wlr-foreign-toplevel-management`. Check first that a Wayland client library is a system package.
 - [ ] Key tester on the Layout page: press every key, mark the ones never pressed and flag
       chatter (two presses very close together), from the live key events.

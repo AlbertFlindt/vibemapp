@@ -37,6 +37,7 @@ PREVIEW_ACTION = "overlay-preview"
 
 SHORTCUT_SNIPPET = 'hl.bind("SUPER + O", hl.dsp.exec_cmd("vibemapp --toggle-overlay"))'
 TOGGLE_COMMAND = "vibemapp --toggle-overlay"
+NIRI_SNIPPET = 'Mod+O { spawn "vibemapp" "--toggle-overlay"; }'
 INSTALL_COMMAND = "sudo pacman -S gtk4-layer-shell"
 HOLD_PILL_KEY = "hold-pill"
 HOLD_EXCLUDED_KEY = "hold-pill-excluded"
@@ -65,6 +66,9 @@ def shortcut_hint(desktop_name: str) -> tuple[str, str]:
         return (intro + " " + _("To show or hide the overlay with a key, add a shortcut in "
                                 "System Settings › Keyboard › Shortcuts (Add New › Command or "
                                 "Script) that runs this command"), TOGGLE_COMMAND)
+    if desktop_name == desktop.NIRI:
+        return (intro + " " + _("To show or hide the overlay with a key, add this to the "
+                                "binds section of ~/.config/niri/config.kdl"), NIRI_SNIPPET)
     return (intro + " " + _("To show or hide the overlay with a key, add a custom shortcut "
                             "in your desktop's keyboard settings that runs this command"),
             TOGGLE_COMMAND)

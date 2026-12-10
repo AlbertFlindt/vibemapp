@@ -1,4 +1,4 @@
-"""Abstract focus source: Hyprland and KWin today; GNOME can subclass later."""
+"""Abstract focus source, subclassed per compositor."""
 
 from __future__ import annotations
 

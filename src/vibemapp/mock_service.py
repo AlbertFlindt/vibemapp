@@ -11,6 +11,7 @@ like the real backend. Behaviour can be tuned with environment variables:
 ``VIBEMAPP_MOCK_DENIED=1``    device is listed with ``access_denied`` (udev hint)
 ``VIBEMAPP_MOCK_NO_ORYX=1``   firmware without Oryx raw HID
 ``VIBEMAPP_MOCK_NO_HYPRLAND=1`` focus source unavailable
+``VIBEMAPP_MOCK_NO_FOCUS_SOURCE=1`` desktop without any focus source (Smart Layers grayed out)
 ``VIBEMAPP_MOCK_NO_RULES=1``  start without the demo rules
 ``VIBEMAPP_MOCK_NO_STEAM=1``  Steam not installed (no games)
 ``VIBEMAPP_MOCK_HEATMAP_SEED=1`` pre-fill 30 days of plausible heatmap counts
@@ -383,7 +384,9 @@ class MockKeyboardService(KeyboardService):
         self._plugged = False
         self._denied = _env_flag("VIBEMAPP_MOCK_DENIED", False)
         self._oryx = not _env_flag("VIBEMAPP_MOCK_NO_ORYX", False)
-        self._focus_available = not _env_flag("VIBEMAPP_MOCK_NO_HYPRLAND", False)
+        self._focus_supported = not _env_flag("VIBEMAPP_MOCK_NO_FOCUS_SOURCE", False)
+        self._focus_available = (self._focus_supported
+                                 and not _env_flag("VIBEMAPP_MOCK_NO_HYPRLAND", False))
         self._device: Device | None = None
         self._layout: Layout | None = None
         self._layout_sync = LayoutSync.UNKNOWN
@@ -1012,6 +1015,9 @@ class MockKeyboardService(KeyboardService):
 
     def focus_source_available(self) -> bool:
         return self._focus_available
+
+    def focus_source_supported(self) -> bool:
+        return self._focus_supported
 
     def get_focused_window(self) -> FocusedWindow | None:
         if self._focused is None:

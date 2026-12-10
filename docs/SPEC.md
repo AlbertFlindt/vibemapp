@@ -10,14 +10,16 @@ Moonlander, ErgoDox EZ, Planck EZ) running Oryx firmware.
 - **In scope:** live layout view, Smart Layers (per-app layer switching), layout overlay,
   opt-in heatmap, tray icon, device handling, Arch packaging.
 - **Out of scope:** firmware flashing, EEPROM writes, layout editing, Keymapp's gRPC API,
-  focus sources other than Hyprland, KWin and GNOME Shell.
+  focus sources other than Hyprland, KWin, GNOME Shell, niri and wlr-foreign-toplevel.
 
 ## 2. Architecture
 
 ```
  Hyprland .socket2.sock ──► HyprlandFocusWatcher ─┐
  KWin script ─D-Bus─────► KWinFocusWatcher ─────┤
- GNOME Shell extension ─► GnomeFocusWatcher ────┴─focus/monitor──► SmartLayersEngine ──set-layer──► OryxConnection ──► /dev/hidrawN
+ GNOME Shell extension ─► GnomeFocusWatcher ────┤
+ niri IPC socket ───────► NiriFocusWatcher ─────┤
+ wlr-foreign-toplevel ──► WlrFocusWatcher ──────┴─focus/monitor──► SmartLayersEngine ──set-layer──► OryxConnection ──► /dev/hidrawN
                                                                        ▲ rules (JSON per layout)          │ LAYER/KEYDOWN/KEYUP events
  sysfs / hidraw hotplug ──► DeviceMonitor ──────────────────────────┐   │                                  ▼
  Oryx GraphQL / cache ──► LayoutRepository ──────────────────────► ZsaKeyboardService (KeyboardService) ──signals──► UI, tray, overlay
@@ -129,8 +131,11 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
 - Hyprland config is Lua (`hl.on`, `hl.exec_cmd`, `hl.bind`, `hl.dsp.exec_cmd`).
 - **Which source** (`focus.create_focus_watcher`, `desktop.current_desktop`): Hyprland when an
   instance socket or `HYPRLAND_INSTANCE_SIGNATURE` exists, else KWin when `XDG_CURRENT_DESKTOP`
-  has `KDE` (or `KDE_FULL_SESSION=true`), else GNOME Shell when it has `GNOME`, else Hyprland when `$XDG_RUNTIME_DIR/hypr` exists (it
-  reconnects once Hyprland starts), else none.
+  has `KDE` (or `KDE_FULL_SESSION=true`), else GNOME Shell when it has `GNOME`, else niri when it
+  has `niri`, `NIRI_SOCKET` is set or a live `$XDG_RUNTIME_DIR/niri.*.sock` exists, else (any
+  other desktop with `WAYLAND_DISPLAY`) wlroots when the compositor advertises
+  `zwlr_foreign_toplevel_manager_v1` (one short Wayland connection, only with python-pywayland),
+  else Hyprland when `$XDG_RUNTIME_DIR/hypr` exists (it reconnects once Hyprland starts), else none.
 
 ### 3.4.1 Focus source (KDE Plasma / KWin)
 - KWin has no focus stream for clients, so `backend/focus/kwin.py` writes a JS KWin script to
@@ -179,6 +184,40 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
   (GSettings in memory, own XDG dirs) with a test-only helper extension that leaves the overview
   and activates windows (manual, not in `check.sh`). From source, install the extension with
   `gnome-extensions install`, or symlink it into `~/.local/share/gnome-shell/extensions/`.
+
+### 3.4.3 Focus source (niri)
+- `backend/focus/niri.py` connects to `$NIRI_SOCKET`, or the newest live
+  `$XDG_RUNTIME_DIR/niri.*.sock` (shells not started by niri may lack the variable), sends the one
+  request `"EventStream"` and reads one JSON event per line after `{"Ok":"Handled"}`. The stream
+  starts with the full state, so nothing is queried. Vibemapp never sends actions.
+- Used events: `WindowsChanged`, `WindowOpenedOrChanged` (a focused window means no other is;
+  title changes arrive here), `WindowClosed`, `WindowFocusChanged`, `WindowFocusTimestampChanged`,
+  `WorkspacesChanged`, `WorkspaceActivated`. Focus is reported only after the first
+  `WindowsChanged`, so start-up doesn't flash "nothing focused".
+- Class = `app_id`, pid = `pid`, monitor = the output of the focused window's workspace (else of
+  the focused workspace). The window list is most recently focused first: focus changes seen by
+  Vibemapp first (niri updates `focus_timestamp` only after a window has kept focus a moment), then
+  niri's timestamps.
+- An `Err` reply or a closed socket makes it unavailable; it reconnects with backoff (niri restart).
+
+### 3.4.4 Focus source (wlroots compositors)
+- `backend/focus/wlr.py` opens its own Wayland connection with pywayland (`python-pywayland`, an
+  optdepend) and binds `zwlr_foreign_toplevel_manager_v1` (up to v3) and every `wl_output` v4+
+  (for its `name`, the connector). Sway, river, labwc and Wayfire offer it.
+- Handle events (`title`, `app_id`, `state`, `output_enter`/`output_leave`) are applied on `done`.
+  The focused window is the one whose `state` most recently gained `activated` (2). Its first
+  output is the monitor. `closed` removes it. The window list is most recently focused first.
+- No pid in the protocol, so Steam-game rules don't match here. No requests that change windows
+  are sent. If the compositor ends the connection (or sends `finished`), the source becomes
+  unavailable; Vibemapp's own window goes with the compositor anyway.
+- The GLib main loop watches the connection's fd: `read()` → `dispatch(block=False)` → `flush()`.
+- `_wlr_foreign_toplevel.py` is generated, with the `.wayland` imports changed to
+  `pywayland.protocol.wayland`:
+  `pywayland-scanner -i /usr/share/wayland/wayland.xml
+  /usr/share/wlr-protocols/unstable/wlr-foreign-toplevel-management-unstable-v1.xml -o OUT`.
+- **UI:** without python-pywayland on an unknown desktop, the Smart Layers banner names the package.
+- `tests/backend/wayland_nested.py` runs headless Sway and labwc, and niri nested in a headless
+  Sway (niri has no headless backend), each with two GTK windows (manual, not in `check.sh`).
 
 ### 3.5 Pointing device (Navigator)
 `backend/pointer.py` (pure logic), read by `zsa_service.py`; contract: `PointerKind`,
@@ -272,7 +311,10 @@ exists but can't be opened.
   redistributables are filtered out.
 - **UI:** master `Adw.SwitchRow`, focus status row ("Focused: kitty → Layer 1", Steam game
   names), rules list (layer combo, enable switch, remove), fallback combo, `Adw.Banner` when
-  no focus source is found (text per desktop, `smart_layers_page.banner_text`; GNOME in 3.4.2). Clicking the focus status row (when rules are editable) opens the
+  the focus source is unreachable (text per desktop, `smart_layers_page.banner_text`; GNOME in
+  3.4.2). On a desktop with no focus source at all (`KeyboardService.focus_source_supported`,
+  a `NullFocusWatcher`) the sidebar item is grayed out with that text as its tooltip, like the
+  Trackpad item, and Add Rule and the tray's Smart Layers toggle are disabled. Clicking the focus status row (when rules are editable) opens the
   window's rule (`rules_model.rule_for_window`: the winning rule, else a disabled app rule for
   that exact class) or Add Rule on the details step prefilled with the window's class (a Steam
   game keeps its name and icon; Back leads to the rule kinds, e.g. All Steam Games). Add Rule offers **App** (running or installed apps), **All Steam
@@ -301,12 +343,14 @@ docstring for sizing and half-spacing rules), `ui/overlay_page.py`/`.ui`.
   animations never apply, since the surface is never unmapped.
 - **Appearance:** anchor (bottom, top and the four corners, 24 px margin); monitor (focused
   via Hyprland, or a fixed connector); size as % of the real keyboard (19.05 mm per key unit,
-  default 80 %, 96 DPI fallback); half spacing 0–100 %; at-rest opacity (pressed keys are
+  default 80 %, 96 DPI fallback; never more than 40 % of the monitor's height, so a laptop
+  screen isn't covered); half spacing 0–100 %; at-rest opacity (pressed keys are
   full strength); fade duration. Drawing: outlines and tap labels only, white with a dark halo, no hold labels
   or tooltips; a layer-name pill.
 - **Control:** a Preview switch on the page (`app.overlay-preview`), a tray checkbox,
   `app.toggle-overlay` / `vibemapp --toggle-overlay` for a desktop shortcut (the page shows a
-  Hyprland `hl.bind` snippet, or on Plasma and elsewhere the command and where to add it;
+  Hyprland `hl.bind` snippet, a niri `binds` entry, or on Plasma and elsewhere the command and
+  where to add it;
   `overlay_page.shortcut_hint`). Works on KWin's layer-shell too. Toggle remembers the last non-off mode in memory.
 - **Trackpad or trackball** (`overlay-pointer`, off; switch on the Trackpad page and in
   Appearance, grayed out without a device): one pad per `Layout.navigators` entry (its kind, lit
@@ -583,7 +627,8 @@ temp dir, because opening a fixed-path schema at another path aborts GIO.
   `depends=(python python-gobject python-cairo gtk4 libadwaita glib2 pango graphene
   hicolor-icon-theme)` (Pango and Graphene are imported directly, so they're listed though GTK
   pulls them in), `makedepends=(meson git gettext)`, `checkdepends=(xorg-server-xvfb)`, optdepends the
-  three focus sources and `gtk4-layer-shell`. `conflicts=(keymappforlinux)`, no `replaces`: the old
+  focus sources (`hyprland`, `kwin`, `gnome-shell`, `niri`, `python-pywayland`) and
+  `gtk4-layer-shell`. `conflicts=(keymappforlinux)`, no `replaces`: the old
   name was never in a repository or on the AUR, so pacman offers to remove it on install. Its
   `check()` runs the test suite on Xvfb (X11 even in a Wayland session), in a private session bus
   with memory GSettings, so a build in a clean chroot works and one on a desktop never touches it.

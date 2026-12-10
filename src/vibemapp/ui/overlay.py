@@ -395,7 +395,7 @@ class OverlayController(GObject.Object):
             return 48.0
         board = geometry_bounds(geometry)
         _monitor, info = self.resolve_monitor()
-        return unit_px(info, self.config.size, board[2] - board[0])
+        return unit_px(info, self.config.size, board[2] - board[0], board[3] - board[1])
 
     def edge_clearance(self) -> int:
         """Logical px the overlay takes up from its anchored edge while it's
@@ -583,7 +583,7 @@ class OverlayController(GObject.Object):
             pads[n].append((pad, navigator))
             bounds[n] = union_bounds(bounds[n], pad)
             board = union_bounds(board, pad)
-        unit = unit_px(info, self.config.size, board[2] - board[0])
+        unit = unit_px(info, self.config.size, board[2] - board[0], board[3] - board[1])
         placements = place_parts(info, self.config.anchor, unit, board, bounds,
                                  self.config.half_spacing)
         return list(zip(parts, placements, bounds, (tuple(p) for p in pads)))

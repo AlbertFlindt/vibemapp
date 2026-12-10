@@ -171,8 +171,13 @@ class KeyboardService(GObject.Object):
         raise NotImplementedError
 
     def focus_source_available(self) -> bool:
-        """True when a supported focus source (Hyprland or KWin) is reachable."""
+        """True when the desktop's focus source is reachable right now."""
         raise NotImplementedError
+
+    def focus_source_supported(self) -> bool:
+        """False when this desktop has no focus source at all, so Smart Layers can't
+        work here (``focus_source_available`` may be False only for a while)."""
+        return True
 
     def get_focused_app(self) -> tuple[str, str] | None:
         """Last known (app_class, title), or None."""

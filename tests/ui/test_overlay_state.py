@@ -7,7 +7,7 @@ from gi.repository import GLib
 from vibemapp.backend import geometries
 from vibemapp.mock_service import voyager_geometry
 from vibemapp.models import KeyboardModel, KeyGeometry
-from vibemapp.ui.overlay_state import (DEFAULT_FADE_MS, MARGIN_PX, fade_durations, MonitorInfo, OverlayConfig, anchor_edges,
+from vibemapp.ui.overlay_state import (DEFAULT_FADE_MS, MARGIN_PX, MAX_HEIGHT_SHARE, fade_durations, MonitorInfo, OverlayConfig, anchor_edges,
                                        geometry_bounds, place_parts, px_per_mm,
                                        should_show, split_geometry, toggled_mode, unit_px)
 from vibemapp.ui.settings import MemorySettings
@@ -128,6 +128,17 @@ class PlacementTests(unittest.TestCase):
     def test_unit_px_never_exceeds_the_monitor(self) -> None:
         tiny = MonitorInfo("X", 800, 600, 150)
         self.assertLessEqual(unit_px(tiny, 150, 16.0) * 16.0, 800 - 2 * MARGIN_PX + 1e-6)
+
+    def test_unit_px_height_share(self) -> None:
+        laptop = MonitorInfo("eDP-1", 1920, 1080, 290)   # 13" laptop
+        moonlander = geometry_bounds(geometries.geometry_for(KeyboardModel.MOONLANDER))
+        w, h = moonlander[2] - moonlander[0], moonlander[3] - moonlander[1]
+        unit = unit_px(laptop, 80, w, h)
+        self.assertAlmostEqual(unit * h, 1080 * MAX_HEIGHT_SHARE)
+        self.assertLess(unit, unit_px(laptop, 80, w))
+        # A small size on a big monitor isn't touched.
+        big = MonitorInfo("DP-1", 3440, 1440, 800)
+        self.assertEqual(unit_px(big, 50, w, h), unit_px(big, 50, w))
 
     def test_split_boards_by_oryx_index_order(self) -> None:
         for model, n in ((KeyboardModel.VOYAGER, 26), (KeyboardModel.MOONLANDER, 36),

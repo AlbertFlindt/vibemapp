@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: vibemapp\n"
 "Report-Msgid-Bugs-To: https://github.com/AlbertFlindt/vibemapp/issues\n"
-"POT-Creation-Date: 2026-12-05 15:46+0100\n"
+"POT-Creation-Date: 2026-12-10 08:21+0100\n"
 "PO-Revision-Date: 2026-12-05 12:00+0100\n"
 "Last-Translator: Albert Flindt\n"
 "Language-Team: Danish <dansk@dansk-gruppen.dk>\n"
@@ -93,8 +93,12 @@ msgid "Runs quietly in the tray or in the background"
 msgstr "Kører diskret i systembakken eller i baggrunden"
 
 #: data/io.github.albertflindt.Vibemapp.metainfo.xml:25
-msgid "Smart Layers works on Hyprland, KDE Plasma and GNOME."
-msgstr "Smart Layers virker på Hyprland, KDE Plasma og GNOME."
+msgid ""
+"Smart Layers works on Hyprland, KDE Plasma, GNOME, niri, Sway and other "
+"wlroots compositors."
+msgstr ""
+"Smart Layers virker på Hyprland, KDE Plasma, GNOME, niri, Sway og andre "
+"wlroots-compositorer."
 
 #: data/io.github.albertflindt.Vibemapp.metainfo.xml:43
 msgid "Your Oryx layout with the active layer"
@@ -749,61 +753,61 @@ msgstr "Taster varmes op fra blå til rød, mens du skriver"
 msgid "Green drops falling down the keyboard"
 msgstr "Grønne dråber, der falder ned over tastaturet"
 
-#: src/vibemapp/backend/lighting.py:992 src/vibemapp/backend/lighting.py:993
+#: src/vibemapp/backend/lighting.py:1004 src/vibemapp/backend/lighting.py:1005
 msgid "Turns the lights on or off"
 msgstr "Tænder eller slukker lyset"
 
-#: src/vibemapp/backend/lighting.py:994 src/vibemapp/backend/lighting.py:995
-#: src/vibemapp/backend/lighting.py:996
+#: src/vibemapp/backend/lighting.py:1006 src/vibemapp/backend/lighting.py:1007
+#: src/vibemapp/backend/lighting.py:1008
 msgid "Next animation"
 msgstr "Næste animation"
 
-#: src/vibemapp/backend/lighting.py:997 src/vibemapp/backend/lighting.py:998
-#: src/vibemapp/backend/lighting.py:999
+#: src/vibemapp/backend/lighting.py:1009 src/vibemapp/backend/lighting.py:1010
+#: src/vibemapp/backend/lighting.py:1011
 msgid "Previous animation"
 msgstr "Forrige animation"
 
-#: src/vibemapp/backend/lighting.py:1000 src/vibemapp/backend/lighting.py:1001
+#: src/vibemapp/backend/lighting.py:1012 src/vibemapp/backend/lighting.py:1013
 msgid "Shifts the colour forward"
 msgstr "Skifter farven fremad"
 
-#: src/vibemapp/backend/lighting.py:1002 src/vibemapp/backend/lighting.py:1003
+#: src/vibemapp/backend/lighting.py:1014 src/vibemapp/backend/lighting.py:1015
 msgid "Shifts the colour back"
 msgstr "Skifter farven tilbage"
 
-#: src/vibemapp/backend/lighting.py:1004 src/vibemapp/backend/lighting.py:1005
+#: src/vibemapp/backend/lighting.py:1016 src/vibemapp/backend/lighting.py:1017
 msgid "More saturation"
 msgstr "Mere mætning"
 
-#: src/vibemapp/backend/lighting.py:1006 src/vibemapp/backend/lighting.py:1007
+#: src/vibemapp/backend/lighting.py:1018 src/vibemapp/backend/lighting.py:1019
 msgid "Less saturation"
 msgstr "Mindre mætning"
 
-#: src/vibemapp/backend/lighting.py:1008 src/vibemapp/backend/lighting.py:1009
+#: src/vibemapp/backend/lighting.py:1020 src/vibemapp/backend/lighting.py:1021
 msgid "Brighter"
 msgstr "Lysere"
 
-#: src/vibemapp/backend/lighting.py:1010 src/vibemapp/backend/lighting.py:1011
+#: src/vibemapp/backend/lighting.py:1022 src/vibemapp/backend/lighting.py:1023
 msgid "Dimmer"
 msgstr "Mørkere"
 
-#: src/vibemapp/backend/lighting.py:1012 src/vibemapp/backend/lighting.py:1013
+#: src/vibemapp/backend/lighting.py:1024 src/vibemapp/backend/lighting.py:1025
 msgid "Faster animation"
 msgstr "Hurtigere animation"
 
-#: src/vibemapp/backend/lighting.py:1014 src/vibemapp/backend/lighting.py:1015
+#: src/vibemapp/backend/lighting.py:1026 src/vibemapp/backend/lighting.py:1027
 msgid "Slower animation"
 msgstr "Langsommere animation"
 
-#: src/vibemapp/backend/lighting.py:1016
+#: src/vibemapp/backend/lighting.py:1028
 msgid "Solid colour"
 msgstr "Ensfarvet"
 
-#: src/vibemapp/backend/lighting.py:1017
+#: src/vibemapp/backend/lighting.py:1029
 msgid "Turns the layer colours on or off"
 msgstr "Tænder eller slukker lagfarverne"
 
-#: src/vibemapp/backend/lighting.py:1018
+#: src/vibemapp/backend/lighting.py:1030
 msgid "Status LED brightness"
 msgstr "Statusdiodens lysstyrke"
 
@@ -1289,8 +1293,8 @@ msgid "_Resume"
 msgstr "_Genoptag"
 
 #: src/vibemapp/ui/heatmap_page.ui:47 src/vibemapp/ui/insights_page.ui:26
-#: src/vibemapp/ui/lighting_page.ui:26 src/vibemapp/ui/overlay_page.py:405
-#: src/vibemapp/ui/smart_layers_page.py:419
+#: src/vibemapp/ui/lighting_page.ui:26 src/vibemapp/ui/overlay_page.py:409
+#: src/vibemapp/ui/smart_layers_page.py:427
 msgid "No Keyboard Layout"
 msgstr "Intet tastaturlayout"
 
@@ -1338,7 +1342,7 @@ msgstr "Altid"
 
 #: src/vibemapp/ui/heatmap_page.ui:128 src/vibemapp/ui/heatmap_page.ui:130
 #: src/vibemapp/ui/layout_page.py:205 src/vibemapp/ui/layout_page.py:222
-#: src/vibemapp/ui/rule_dialog.ui:314 src/vibemapp/ui/smart_layers_page.py:96
+#: src/vibemapp/ui/rule_dialog.ui:314 src/vibemapp/ui/smart_layers_page.py:97
 msgid "Layer"
 msgstr "Lag"
 
@@ -1598,8 +1602,8 @@ msgstr "Skiftet af en Smart Layers-regel"
 #. A Steam game's class (steam_app_<id>, or the game's own) makes a
 #. plain app rule; Back in the dialog offers All Steam Games.
 #: src/vibemapp/ui/layer_notifier.py:65 src/vibemapp/ui/rule_dialog.py:66
-#: src/vibemapp/ui/smart_layers_page.py:538
-#: src/vibemapp/ui/smart_layers_page.py:652
+#: src/vibemapp/ui/smart_layers_page.py:546
+#: src/vibemapp/ui/smart_layers_page.py:660
 #, python-brace-format
 msgid "Steam Game {id}"
 msgstr "Steam-spil {id}"
@@ -1898,16 +1902,16 @@ msgstr "Animationer"
 msgid "No Keyboard Connected"
 msgstr "Intet tastatur forbundet"
 
-#: src/vibemapp/ui/overlay_page.py:53
+#: src/vibemapp/ui/overlay_page.py:54
 msgid "The overlay isn't supported on GNOME yet. The rest of Vibemapp works."
 msgstr ""
 "Overlejringen understøttes endnu ikke på GNOME. Resten af Vibemapp virker."
 
-#: src/vibemapp/ui/overlay_page.py:59
+#: src/vibemapp/ui/overlay_page.py:60
 msgid "Apps can't add system-wide shortcuts on Wayland."
 msgstr "Programmer kan ikke tilføje genveje for hele systemet på Wayland."
 
-#: src/vibemapp/ui/overlay_page.py:61
+#: src/vibemapp/ui/overlay_page.py:62
 msgid ""
 "To show or hide the overlay with a key, add this to ~/.config/hypr/"
 "keybindings.lua (or any file required from hyprland.lua)"
@@ -1916,7 +1920,7 @@ msgstr ""
 "~/.config/hypr/keybindings.lua (eller en anden fil, som hyprland.lua "
 "indlæser med require)"
 
-#: src/vibemapp/ui/overlay_page.py:65
+#: src/vibemapp/ui/overlay_page.py:66
 msgid ""
 "To show or hide the overlay with a key, add a shortcut in System Settings › "
 "Keyboard › Shortcuts (Add New › Command or Script) that runs this command"
@@ -1925,7 +1929,15 @@ msgstr ""
 "i Systemindstillinger › Tastatur › Genveje (Tilføj ny › Kommando eller "
 "script), der kører denne kommando"
 
-#: src/vibemapp/ui/overlay_page.py:68
+#: src/vibemapp/ui/overlay_page.py:70
+msgid ""
+"To show or hide the overlay with a key, add this to the binds section of "
+"~/.config/niri/config.kdl"
+msgstr ""
+"For at vise eller skjule overlejringen med en tast skal du tilføje dette til "
+"binds-afsnittet i ~/.config/niri/config.kdl"
+
+#: src/vibemapp/ui/overlay_page.py:72
 msgid ""
 "To show or hide the overlay with a key, add a custom shortcut in your "
 "desktop's keyboard settings that runs this command"
@@ -1934,75 +1946,75 @@ msgstr ""
 "tilpasset genvej i dit skrivebords tastaturindstillinger, der kører denne "
 "kommando"
 
-#: src/vibemapp/ui/overlay_page.py:116
+#: src/vibemapp/ui/overlay_page.py:120
 msgid "Unknown Monitor"
 msgstr "Ukendt skærm"
 
 #. Translators: monitor name, then its connector, e.g. "Dell U2720Q (DP-1)"
-#: src/vibemapp/ui/overlay_page.py:119
+#: src/vibemapp/ui/overlay_page.py:123
 #, python-brace-format
 msgid "{name} ({connector})"
 msgstr "{name} ({connector})"
 
-#: src/vibemapp/ui/overlay_page.py:130
+#: src/vibemapp/ui/overlay_page.py:134
 msgid "Focused Monitor"
 msgstr "Fokuseret skærm"
 
 #. Translators: a monitor connector name such as "DP-2"
-#: src/vibemapp/ui/overlay_page.py:139
+#: src/vibemapp/ui/overlay_page.py:143
 #, python-brace-format
 msgid "{connector} (Not Connected)"
 msgstr "{connector} (ikke tilsluttet)"
 
-#: src/vibemapp/ui/overlay_page.py:333
+#: src/vibemapp/ui/overlay_page.py:337
 msgid "Choose the layers below"
 msgstr "Vælg lagene nedenfor"
 
-#: src/vibemapp/ui/overlay_page.py:335
+#: src/vibemapp/ui/overlay_page.py:339
 msgid "Shows on every layer, also while you type"
 msgstr "Vises på alle lag, også mens du skriver"
 
-#: src/vibemapp/ui/overlay_page.py:383
+#: src/vibemapp/ui/overlay_page.py:387
 msgid "Connect a keyboard to choose keys"
 msgstr "Forbind et tastatur for at vælge taster"
 
-#: src/vibemapp/ui/overlay_page.py:384
+#: src/vibemapp/ui/overlay_page.py:388
 msgid "No key in this layout sends a key when held"
 msgstr "Ingen tast i dette layout sender en tast, når den holdes nede"
 
-#: src/vibemapp/ui/overlay_page.py:406
+#: src/vibemapp/ui/overlay_page.py:410
 msgid "Connect your keyboard to choose its layers"
 msgstr "Forbind dit tastatur for at vælge dets lag"
 
-#: src/vibemapp/ui/overlay_page.py:414
+#: src/vibemapp/ui/overlay_page.py:418
 msgid "Shows the overlay whenever no other layer is active"
 msgstr "Viser overlejringen, når intet andet lag er aktivt"
 
-#: src/vibemapp/ui/overlay_page.py:422 src/vibemapp/ui/shortcuts_dialog.ui:41
+#: src/vibemapp/ui/overlay_page.py:426 src/vibemapp/ui/shortcuts_dialog.ui:41
 msgid "Show Trackpad or Trackball"
 msgstr "Pegeplade eller trackball på overlejringen"
 
-#: src/vibemapp/ui/overlay_page.py:423
+#: src/vibemapp/ui/overlay_page.py:427
 msgid "This keyboard has none. A trackball shows up after it first moves."
 msgstr ""
 "Dette tastatur har ingen. En trackball dukker op, efter den har bevæget sig "
 "første gang."
 
 #. Translators: "Show Trackpad" or "Show Trackball"
-#: src/vibemapp/ui/overlay_page.py:427
+#: src/vibemapp/ui/overlay_page.py:431
 #, python-brace-format
 msgid "Show {device}"
 msgstr "{device} på overlejringen"
 
-#: src/vibemapp/ui/overlay_page.py:428
+#: src/vibemapp/ui/overlay_page.py:432
 msgid "Light it up beside the keys as you use it"
 msgstr "Lys den op ved siden af tasterne, mens du bruger den"
 
-#: src/vibemapp/ui/overlay_page.py:591
+#: src/vibemapp/ui/overlay_page.py:595
 msgid "Not Supported on GNOME Yet"
 msgstr "Endnu ikke understøttet på GNOME"
 
-#: src/vibemapp/ui/overlay_page.py:610 src/vibemapp/ui/pointer_page.py:235
+#: src/vibemapp/ui/overlay_page.py:614 src/vibemapp/ui/pointer_page.py:235
 #: src/vibemapp/ui/preferences.py:175
 msgid "Copied to clipboard"
 msgstr "Kopieret til udklipsholderen"
@@ -2648,7 +2660,7 @@ msgid "Has a rule"
 msgstr "Har en regel"
 
 #: src/vibemapp/ui/rule_dialog.py:181 src/vibemapp/ui/rule_dialog.py:182
-#: src/vibemapp/ui/smart_layers_page.py:582
+#: src/vibemapp/ui/smart_layers_page.py:590
 msgid "Edit Rule"
 msgstr "Redigér regel"
 
@@ -2829,7 +2841,7 @@ msgstr "Titelmønster"
 msgid "_Remove Rule"
 msgstr "_Fjern regel"
 
-#: src/vibemapp/ui/rules_model.py:220 src/vibemapp/ui/smart_layers_page.py:456
+#: src/vibemapp/ui/rules_model.py:220 src/vibemapp/ui/smart_layers_page.py:464
 msgid "Don't Change"
 msgstr "Skift ikke"
 
@@ -2909,7 +2921,7 @@ msgid "Move Rule Down"
 msgstr "Flyt regel ned"
 
 #: src/vibemapp/ui/shortcuts_dialog.ui:129
-#: src/vibemapp/ui/smart_layers_page.py:109
+#: src/vibemapp/ui/smart_layers_page.py:110
 msgid "Remove Rule"
 msgstr "Fjern regel"
 
@@ -2917,92 +2929,104 @@ msgstr "Fjern regel"
 msgid "Rule Menu"
 msgstr "Regelmenu"
 
-#: src/vibemapp/ui/smart_layers_page.py:79
+#: src/vibemapp/ui/smart_layers_page.py:80
 msgid "Edit rule"
 msgstr "Redigér regel"
 
-#: src/vibemapp/ui/smart_layers_page.py:98
+#: src/vibemapp/ui/smart_layers_page.py:99
 #, python-brace-format
 msgid "Layer for {app}"
 msgstr "Lag for {app}"
 
-#: src/vibemapp/ui/smart_layers_page.py:104
+#: src/vibemapp/ui/smart_layers_page.py:105
 #, python-brace-format
 msgid "Enable rule for {app}"
 msgstr "Slå regel til for {app}"
 
-#: src/vibemapp/ui/smart_layers_page.py:112
+#: src/vibemapp/ui/smart_layers_page.py:113
 #, python-brace-format
 msgid "Remove rule for {app}"
 msgstr "Fjern regel for {app}"
 
-#: src/vibemapp/ui/smart_layers_page.py:139
+#: src/vibemapp/ui/smart_layers_page.py:140
 #, python-brace-format
 msgid "title matches “{pattern}”"
 msgstr "titel passer på “{pattern}”"
 
-#: src/vibemapp/ui/smart_layers_page.py:142
+#: src/vibemapp/ui/smart_layers_page.py:143
 msgid "Never used: an earlier rule always matches first"
 msgstr "Bruges aldrig: en tidligere regel passer altid først"
 
-#: src/vibemapp/ui/smart_layers_page.py:144
+#: src/vibemapp/ui/smart_layers_page.py:145
 msgid "Matches the focused window"
 msgstr "Passer på det fokuserede vindue"
 
-#: src/vibemapp/ui/smart_layers_page.py:189
+#: src/vibemapp/ui/smart_layers_page.py:190
 msgid "Move _Up"
 msgstr "Flyt _op"
 
-#: src/vibemapp/ui/smart_layers_page.py:190
+#: src/vibemapp/ui/smart_layers_page.py:191
 msgid "Move _Down"
 msgstr "Flyt _ned"
 
-#: src/vibemapp/ui/smart_layers_page.py:193
+#: src/vibemapp/ui/smart_layers_page.py:194
 msgid "_Edit…"
 msgstr "_Redigér…"
 
-#: src/vibemapp/ui/smart_layers_page.py:194
+#: src/vibemapp/ui/smart_layers_page.py:195
 msgid "_Remove"
 msgstr "_Fjern"
 
-#: src/vibemapp/ui/smart_layers_page.py:281
+#: src/vibemapp/ui/smart_layers_page.py:284
 msgid "Smart Layers needs Vibemapp's GNOME Shell extension"
 msgstr "Smart Layers kræver Vibemapps GNOME Shell-udvidelse"
 
-#: src/vibemapp/ui/smart_layers_page.py:281
+#: src/vibemapp/ui/smart_layers_page.py:284
 msgid "_Enable"
 msgstr "_Slå til"
 
-#: src/vibemapp/ui/smart_layers_page.py:283
+#: src/vibemapp/ui/smart_layers_page.py:286
 msgid "Log out and back in to load Vibemapp's GNOME Shell extension"
 msgstr "Log ud og ind igen for at indlæse Vibemapps GNOME Shell-udvidelse"
 
-#: src/vibemapp/ui/smart_layers_page.py:286
+#: src/vibemapp/ui/smart_layers_page.py:289
 msgid "Vibemapp's GNOME Shell extension couldn't start"
 msgstr "Vibemapps GNOME Shell-udvidelse kunne ikke starte"
 
-#: src/vibemapp/ui/smart_layers_page.py:287
+#: src/vibemapp/ui/smart_layers_page.py:290
 msgid "Vibemapp's GNOME Shell extension isn't responding"
 msgstr "Vibemapps GNOME Shell-udvidelse svarer ikke"
 
-#: src/vibemapp/ui/smart_layers_page.py:289
+#: src/vibemapp/ui/smart_layers_page.py:292
 msgid "KWin isn't responding, so Smart Layers can't see the focused app"
 msgstr "KWin svarer ikke, så Smart Layers kan ikke se det fokuserede program"
 
-#: src/vibemapp/ui/smart_layers_page.py:290
-#: src/vibemapp/ui/smart_layers_page.ui:19
-msgid "Smart Layers requires Hyprland, KDE Plasma or GNOME"
-msgstr "Smart Layers kræver Hyprland, KDE Plasma eller GNOME"
+#: src/vibemapp/ui/smart_layers_page.py:294
+msgid "niri isn't responding, so Smart Layers can't see the focused app"
+msgstr "niri svarer ikke, så Smart Layers kan ikke se det fokuserede program"
 
-#: src/vibemapp/ui/smart_layers_page.py:410
+#: src/vibemapp/ui/smart_layers_page.py:296
+msgid "Smart Layers on this desktop needs the python-pywayland package"
+msgstr "Smart Layers på dette skrivebord kræver pakken python-pywayland"
+
+#: src/vibemapp/ui/smart_layers_page.py:297
+#: src/vibemapp/ui/smart_layers_page.ui:19
+msgid ""
+"Smart Layers requires Hyprland, KDE Plasma, GNOME, niri or a wlroots "
+"compositor"
+msgstr ""
+"Smart Layers kræver Hyprland, KDE Plasma, GNOME, niri eller en wlroots-"
+"compositor"
+
+#: src/vibemapp/ui/smart_layers_page.py:418
 msgid "No Rules"
 msgstr "Ingen regler"
 
-#: src/vibemapp/ui/smart_layers_page.py:412
+#: src/vibemapp/ui/smart_layers_page.py:420
 msgid "Add a rule to switch layers when an app is focused"
 msgstr "Tilføj en regel for at skifte lag, når et program fokuseres"
 
-#: src/vibemapp/ui/smart_layers_page.py:414
+#: src/vibemapp/ui/smart_layers_page.py:422
 msgid ""
 "Rules are saved per layout. Connect a keyboard to see and edit the rules for "
 "its layout."
@@ -3010,72 +3034,72 @@ msgstr ""
 "Regler gemmes pr. layout. Forbind et tastatur for at se og redigere reglerne "
 "for dets layout."
 
-#: src/vibemapp/ui/smart_layers_page.py:417
+#: src/vibemapp/ui/smart_layers_page.py:425
 msgid "Rules become available once the keyboard's layout is loaded."
 msgstr "Regler bliver tilgængelige, når tastaturets layout er indlæst."
 
-#: src/vibemapp/ui/smart_layers_page.py:420
+#: src/vibemapp/ui/smart_layers_page.py:428
 msgid "Connect your keyboard to manage rules"
 msgstr "Forbind dit tastatur for at håndtere regler"
 
-#: src/vibemapp/ui/smart_layers_page.py:494
+#: src/vibemapp/ui/smart_layers_page.py:502
 msgid "Couldn't enable the extension. Try the Extensions app."
 msgstr "Kunne ikke slå udvidelsen til. Prøv programmet Udvidelser."
 
-#: src/vibemapp/ui/smart_layers_page.py:525
+#: src/vibemapp/ui/smart_layers_page.py:533
 #: src/vibemapp/ui/smart_layers_page.ui:35
 msgid "No Focused App"
 msgstr "Intet fokuseret program"
 
-#: src/vibemapp/ui/smart_layers_page.py:526
+#: src/vibemapp/ui/smart_layers_page.py:534
 msgid "Waiting for a window to be focused"
 msgstr "Venter på, at et vindue bliver fokuseret"
 
-#: src/vibemapp/ui/smart_layers_page.py:528
+#: src/vibemapp/ui/smart_layers_page.py:536
 msgid "Focus tracking is unavailable"
 msgstr "Sporing af fokus er ikke tilgængelig"
 
-#: src/vibemapp/ui/smart_layers_page.py:539
+#: src/vibemapp/ui/smart_layers_page.py:547
 #, python-brace-format
 msgid "Focused: {game} (Steam)"
 msgstr "Fokuseret: {game} (Steam)"
 
-#: src/vibemapp/ui/smart_layers_page.py:543
+#: src/vibemapp/ui/smart_layers_page.py:551
 #, python-brace-format
 msgid "Focused: {app}"
 msgstr "Fokuseret: {app}"
 
-#: src/vibemapp/ui/smart_layers_page.py:549
+#: src/vibemapp/ui/smart_layers_page.py:557
 msgid "No layout loaded"
 msgstr "Intet layout indlæst"
 
-#: src/vibemapp/ui/smart_layers_page.py:560
+#: src/vibemapp/ui/smart_layers_page.py:568
 msgid "No rule — layer unchanged"
 msgstr "Ingen regel — laget ændres ikke"
 
-#: src/vibemapp/ui/smart_layers_page.py:562
+#: src/vibemapp/ui/smart_layers_page.py:570
 #, python-brace-format
 msgid "No rule — fallback to {layer}"
 msgstr "Ingen regel — skifter til reservelaget {layer}"
 
-#: src/vibemapp/ui/smart_layers_page.py:566
+#: src/vibemapp/ui/smart_layers_page.py:574
 msgid "Smart Layers is off"
 msgstr "Smart Layers er slået fra"
 
-#: src/vibemapp/ui/smart_layers_page.py:582
+#: src/vibemapp/ui/smart_layers_page.py:590
 msgid "Add Rule for This App"
 msgstr "Tilføj regel for dette program"
 
-#: src/vibemapp/ui/smart_layers_page.py:626
+#: src/vibemapp/ui/smart_layers_page.py:634
 #, python-brace-format
 msgid "Rule for {app} removed"
 msgstr "Regel for {app} fjernet"
 
-#: src/vibemapp/ui/smart_layers_page.py:627
+#: src/vibemapp/ui/smart_layers_page.py:635
 msgid "_Undo"
 msgstr "_Fortryd"
 
-#: src/vibemapp/ui/smart_layers_page.py:659
+#: src/vibemapp/ui/smart_layers_page.py:667
 msgid "Connect your keyboard to add rules"
 msgstr "Forbind dit tastatur for at tilføje regler"
 
@@ -3229,3 +3253,6 @@ msgstr "_Om Vibemapp"
 #: src/vibemapp/ui/window.ui:240
 msgid "_Quit"
 msgstr "_Afslut"
+
+#~ msgid "Smart Layers works on Hyprland, KDE Plasma and GNOME."
+#~ msgstr "Smart Layers virker på Hyprland, KDE Plasma og GNOME."

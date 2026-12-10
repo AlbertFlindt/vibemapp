@@ -11,6 +11,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
 from .. import desktop  # noqa: E402
+from ..backend.focus.wlr import pywayland_available  # noqa: E402
 from ..models import AppRule, FocusedWindow, Layout  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
 from . import gnome_extension as gx  # noqa: E402
@@ -274,8 +275,10 @@ class RuleRow(Adw.ActionRow):
         return True
 
 
-def banner_text(desktop_name: str, extension_state: str = gx.UNKNOWN) -> tuple[str, str | None]:
-    """(title, button label or None) for the banner shown without a focus source."""
+def banner_text(desktop_name: str, extension_state: str = gx.UNKNOWN,
+                pywayland: bool = True) -> tuple[str, str | None]:
+    """(title, button label or None) for the banner shown without a focus source.
+    ``pywayland``: python-pywayland is installed (wlroots compositors need it)."""
     if desktop_name == desktop.GNOME:
         if extension_state == gx.DISABLED:
             return _("Smart Layers needs Vibemapp's GNOME Shell extension"), _("_Enable")
@@ -287,7 +290,12 @@ def banner_text(desktop_name: str, extension_state: str = gx.UNKNOWN) -> tuple[s
         return _("Vibemapp's GNOME Shell extension isn't responding"), None
     if desktop_name == desktop.PLASMA:
         return _("KWin isn't responding, so Smart Layers can't see the focused app"), None
-    return _("Smart Layers requires Hyprland, KDE Plasma or GNOME"), None
+    if desktop_name == desktop.NIRI:
+        return _("niri isn't responding, so Smart Layers can't see the focused app"), None
+    if not pywayland:
+        return _("Smart Layers on this desktop needs the python-pywayland package"), None
+    return _("Smart Layers requires Hyprland, KDE Plasma, GNOME, niri or a wlroots "
+             "compositor"), None
 
 
 @Gtk.Template(filename=ui_file("smart_layers_page.ui"))
@@ -484,7 +492,7 @@ class SmartLayersPage(Adw.Bin):
             self.banner.set_revealed(False)
             return
         state = self._extension.state() if self._extension is not None else gx.UNKNOWN
-        title, button = banner_text(self._desktop, state)
+        title, button = banner_text(self._desktop, state, pywayland_available())
         self.banner.set_title(title)
         self.banner.set_button_label(button)
         self.banner.set_revealed(True)
