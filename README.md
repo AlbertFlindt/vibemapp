@@ -68,7 +68,8 @@ layer. It never takes focus, and it follows the focused monitor or stays on a fi
 </p>
 
 - **Size** is a percentage of your keyboard's real size, so it looks the same on every
-  monitor (computed from each monitor's physical width).
+  monitor (computed from each monitor's physical width). It never takes more than 40 % of the
+  screen's height, so on a laptop it's smaller than set.
 - **Half spacing** moves the keyboard halves apart, up to the two corners of the screen edge.
 - **Toggle** it from the tray ("Show Overlay") or with a key that runs
   `vibemapp --toggle-overlay`. On Hyprland, in `~/.config/hypr/keybindings.lua`:

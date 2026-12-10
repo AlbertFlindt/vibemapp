@@ -10,6 +10,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
+from .. import desktop  # noqa: E402
+from ..backend.focus.wlr import pywayland_available  # noqa: E402
 from ..service import KeyboardService  # noqa: E402
 from .controller import DeviceController  # noqa: E402
 from .device_dialog import DeviceDialog  # noqa: E402
@@ -25,7 +27,7 @@ from .insights_page import InsightsPage  # noqa: E402
 from .overlay_page import OverlayPage  # noqa: E402
 from .pointer_activity import device_icon, device_title  # noqa: E402
 from .pointer_page import PointerPage  # noqa: E402
-from .smart_layers_page import SmartLayersPage  # noqa: E402
+from .smart_layers_page import SmartLayersPage, banner_text  # noqa: E402
 
 PAGES = ("layout", "smart-layers", "heatmap", "lighting", "overlay", "insights", "pointer")
 
@@ -55,6 +57,7 @@ class Window(Adw.ApplicationWindow):
     insights_page: InsightsPage = Gtk.Template.Child()
     pointer_page: PointerPage = Gtk.Template.Child()
     pointer_item: Adw.SidebarItem = Gtk.Template.Child()
+    smart_layers_item: Adw.SidebarItem = Gtk.Template.Child()
     device_status_icon: Gtk.Image = Gtk.Template.Child()
     device_status_title: Gtk.Label = Gtk.Template.Child()
     device_status_subtitle: Gtk.Label = Gtk.Template.Child()
@@ -95,6 +98,7 @@ class Window(Adw.ApplicationWindow):
             (service, service.connect("pointer-changed", lambda *_a: self._sync_pointer())),
         ]
         self._sync_pointer()
+        self._sync_smart_layers()
 
         self._setup_instance_check()
 
@@ -202,7 +206,7 @@ class Window(Adw.ApplicationWindow):
         self._actions["request-layer"].set_enabled(
             ready and page.view_layer != page.active_layer
             and bool(self.controller.device and self.controller.device.oryx_available))
-        self._actions["add-rule"].set_enabled(ready)
+        self._actions["add-rule"].set_enabled(ready and self.service.focus_source_supported())
         self._actions["reload-layout"].set_enabled(
             connected and bool(self.controller.device and self.controller.device.oryx_available))
         self._actions["connect"].set_enabled(state in ("available", "failed"))
@@ -228,10 +232,20 @@ class Window(Adw.ApplicationWindow):
             else:
                 self.content_page.set_title(page_title("pointer", kind))
 
+    def _sync_smart_layers(self) -> None:
+        """Grayed out on a desktop without any focus source. A source that's only
+        unreachable for now keeps the page, whose banner says why."""
+        supported = self.service.focus_source_supported()
+        self.smart_layers_item.set_enabled(supported)
+        self.smart_layers_item.set_tooltip(None if supported else banner_text(
+            desktop.current_desktop(), pywayland=pywayland_available())[0])
+
     def show_page(self, name: str, reveal: bool = True) -> None:
         if name not in PAGES:
             return
         if name == "pointer" and self.service.get_pointer_kind() is None:
+            return
+        if name == "smart-layers" and not self.service.focus_source_supported():
             return
         self.content_stack.set_visible_child_name(name)
         self.content_page.set_title(page_title(name, self.service.get_pointer_kind()))

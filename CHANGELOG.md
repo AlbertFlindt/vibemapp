@@ -12,6 +12,12 @@ top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on e
   package. Steam-game rules don't work on wlroots compositors, because they don't say which
   process a window belongs to. On niri, the Overlay page shows the `config.kdl` line for a
   toggle key.
+- On a desktop where Smart Layers can't work at all, its sidebar item is grayed out (with the
+  reason as a tooltip), like Trackpad without a Navigator, instead of a page with a banner.
+
+### Changed
+- The overlay never takes more than 40 % of the screen's height. On a laptop screen a
+  life-size keyboard covered most of it.
 
 ## 2.1.0 (2026-12-08)
 

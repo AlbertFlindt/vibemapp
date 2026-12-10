@@ -102,5 +102,51 @@ class PageBannerTests(unittest.TestCase):
         self.assertIsNone(self.page.banner.get_button_label())
 
 
+
+@unittest.skipUnless(Gtk.init_check(), "needs a display")
+class SidebarTests(unittest.TestCase):
+    app: Adw.Application
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.app = Adw.Application(application_id="io.github.albertflindt.Vibemapp.SidebarTest")
+        cls.app.register(None)
+
+    def window(self, **env: str):
+        from vibemapp.ui.window import Window
+        old = {k: os.environ.get(k) for k in env}
+        os.environ.update(env)
+        try:
+            svc = MockKeyboardService(autostart=False)
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        settings = MemorySettings()
+        win = Window(self.app, svc, DeviceController(svc, settings), settings)
+        self.addCleanup(svc.shutdown)
+        self.addCleanup(win.destroy)
+        self.addCleanup(win.teardown)
+        return svc, win
+
+    def test_grayed_out_without_any_focus_source(self) -> None:
+        svc, win = self.window(VIBEMAPP_MOCK_NO_FOCUS_SOURCE="1")
+        self.assertFalse(svc.focus_source_supported())
+        self.assertFalse(win.smart_layers_item.get_enabled())
+        self.assertTrue(win.smart_layers_item.get_tooltip())
+        win.show_page("smart-layers")
+        self.assertEqual(win.content_stack.get_visible_child_name(), "layout")
+        self.assertFalse(win.lookup_action("add-rule").get_enabled())
+
+    def test_unreachable_source_keeps_the_page(self) -> None:
+        svc, win = self.window(VIBEMAPP_MOCK_NO_HYPRLAND="1")
+        self.assertTrue(svc.focus_source_supported())
+        self.assertTrue(win.smart_layers_item.get_enabled())
+        win.show_page("smart-layers")
+        self.assertEqual(win.content_stack.get_visible_child_name(), "smart-layers")
+
+
 if __name__ == "__main__":
     unittest.main()

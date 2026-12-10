@@ -28,9 +28,9 @@ How things work: `docs/SPEC.md`.
 - Layout sync banners (1.7.0): that the firmware serial's revision equals Oryx's revision `hashId`
   is assumed (fetching by it and the cache already rely on it), and the newest-revision query
   wasn't run against the live Oryx API (blocked in the cloud session). Check with an unflashed edit.
-- niri and wlroots focus sources: only against headless Sway 1.12, labwc 0.20 and niri 26.04
-  (`tests/backend/wayland_nested.py`), not in a real session with a keyboard; river and Wayfire
-  not at all. The overlay there isn't tried either. Start at Login writes an XDG autostart entry,
+- niri and wlroots focus sources: basic Smart Layers use in real niri 26.04 and Sway 1.12
+  sessions with default configs (2026-12-10); rules beyond a simple app rule, the window list
+  and monitor follow not checked there. labwc only headless, river and Wayfire not at all. The overlay showed there, too big on the laptop; the 40 % height cap isn't tried on it yet. Start at Login writes an XDG autostart entry,
   which niri and Sway don't run by themselves (README gives their config lines instead).
 - AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no

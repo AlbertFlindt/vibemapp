@@ -11,7 +11,8 @@ Size
     the monitor's physical width (``Gdk.Monitor`` width_mm and logical
     width, so compositor scaling is respected), or 96 DPI when that's unknown
     or implausible. The board never gets wider than the monitor minus the
-    margins.
+    margins, nor taller than MAX_HEIGHT_SHARE of it (a life-size board would
+    cover most of a laptop screen).
 
 Half spacing (``overlay-half-spacing``, 0–100 %)
     Each half of a split board has two positions on the anchored edge:
@@ -57,6 +58,7 @@ MARGIN_PX = 24
 # Smallest gap (key units) between the halves for a board to count as split.
 MIN_SPLIT_GAP = 0.5
 KEY_PITCH_MM = 19.05          # one key unit on the real keyboard
+MAX_HEIGHT_SHARE = 0.4        # the board's most of the monitor's height
 FALLBACK_DPI = 96.0
 # Plausible pixel densities; outside this the monitor's width_mm is ignored.
 MIN_PX_PER_MM = 1.5           # ~38 DPI (TVs, projectors)
@@ -278,11 +280,15 @@ def px_per_mm(monitor: MonitorInfo) -> float:
     return FALLBACK_DPI / 25.4
 
 
-def unit_px(monitor: MonitorInfo, size_percent: int, board_width_units: float) -> float:
+def unit_px(monitor: MonitorInfo, size_percent: int, board_width_units: float,
+            board_height_units: float = 0.0) -> float:
     """Pixels per key unit for ``size_percent`` of the real keyboard, clamped
-    so the whole board fits between the side margins."""
+    so the whole board fits between the side margins and takes at most
+    MAX_HEIGHT_SHARE of the monitor's height."""
     unit = max(size_percent, 1) / 100 * KEY_PITCH_MM * px_per_mm(monitor)
     fit = max(monitor.width - 2 * MARGIN_PX, 1) / max(board_width_units, 0.1)
+    if board_height_units > 0 and monitor.height > 0:
+        fit = min(fit, monitor.height * MAX_HEIGHT_SHARE / board_height_units)
     return min(unit, fit)
 
 
@@ -326,5 +332,5 @@ def place_parts(monitor: MonitorInfo, anchor: str, unit: float, board: Bounds,
 
 __all__ = ["PAD_GAP", "PAD_UNITS", "pointer_pad_bounds", "union_bounds", "ANCHORS", "DEFAULT_FADE_MS", "DEFAULT_MODE", "fade_durations", "KEY_PITCH_MM", "MARGIN_PX", "MODES", "MonitorInfo",
            "OverlayConfig", "PartPlacement", "anchor_edges", "geometry_bounds",
-           "place_parts", "px_per_mm", "should_show", "split_geometry", "toggled_mode",
+           "place_parts", "MAX_HEIGHT_SHARE", "px_per_mm", "should_show", "split_geometry", "toggled_mode",
            "unit_px"]

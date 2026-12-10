@@ -43,7 +43,7 @@ from ..service import KeyboardService
 from . import devices as devmod
 from . import ergo, geometries, layouts
 from ._i18n import _
-from .focus import FocusWatcher, create_focus_watcher
+from .focus import FocusWatcher, NullFocusWatcher, create_focus_watcher
 from .heatmap import HeatmapStore
 from .steam import SteamLibrary
 from .migration import migrate_legacy_dirs
@@ -714,6 +714,9 @@ class ZsaKeyboardService(KeyboardService):
 
     def focus_source_available(self) -> bool:
         return self._watcher.available()
+
+    def focus_source_supported(self) -> bool:
+        return not isinstance(self._watcher, NullFocusWatcher)
 
     def get_focused_app(self) -> tuple[str, str] | None:
         return self._focused

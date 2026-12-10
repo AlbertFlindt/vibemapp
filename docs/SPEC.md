@@ -311,7 +311,10 @@ exists but can't be opened.
   redistributables are filtered out.
 - **UI:** master `Adw.SwitchRow`, focus status row ("Focused: kitty → Layer 1", Steam game
   names), rules list (layer combo, enable switch, remove), fallback combo, `Adw.Banner` when
-  no focus source is found (text per desktop, `smart_layers_page.banner_text`; GNOME in 3.4.2). Clicking the focus status row (when rules are editable) opens the
+  the focus source is unreachable (text per desktop, `smart_layers_page.banner_text`; GNOME in
+  3.4.2). On a desktop with no focus source at all (`KeyboardService.focus_source_supported`,
+  a `NullFocusWatcher`) the sidebar item is grayed out with that text as its tooltip, like the
+  Trackpad item, and Add Rule and the tray's Smart Layers toggle are disabled. Clicking the focus status row (when rules are editable) opens the
   window's rule (`rules_model.rule_for_window`: the winning rule, else a disabled app rule for
   that exact class) or Add Rule on the details step prefilled with the window's class (a Steam
   game keeps its name and icon; Back leads to the rule kinds, e.g. All Steam Games). Add Rule offers **App** (running or installed apps), **All Steam
@@ -340,7 +343,8 @@ docstring for sizing and half-spacing rules), `ui/overlay_page.py`/`.ui`.
   animations never apply, since the surface is never unmapped.
 - **Appearance:** anchor (bottom, top and the four corners, 24 px margin); monitor (focused
   via Hyprland, or a fixed connector); size as % of the real keyboard (19.05 mm per key unit,
-  default 80 %, 96 DPI fallback); half spacing 0–100 %; at-rest opacity (pressed keys are
+  default 80 %, 96 DPI fallback; never more than 40 % of the monitor's height, so a laptop
+  screen isn't covered); half spacing 0–100 %; at-rest opacity (pressed keys are
   full strength); fade duration. Drawing: outlines and tap labels only, white with a dark halo, no hold labels
   or tooltips; a layer-name pill.
 - **Control:** a Preview switch on the page (`app.overlay-preview`), a tray checkbox,
