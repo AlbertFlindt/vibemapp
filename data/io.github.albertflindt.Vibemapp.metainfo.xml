@@ -41,27 +41,27 @@
   <screenshots>
     <screenshot type="default">
       <caption>Your Oryx layout with the active layer</caption>
-      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v2.1.0/data/screenshots/layout.png</image>
+      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v3.0.0/data/screenshots/layout.png</image>
     </screenshot>
     <screenshot>
       <caption>Smart Layers switches layers per app</caption>
-      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v2.1.0/data/screenshots/smart-layers.png</image>
+      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v3.0.0/data/screenshots/smart-layers.png</image>
     </screenshot>
     <screenshot>
       <caption>An opt-in heatmap of your key presses</caption>
-      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v2.1.0/data/screenshots/heatmap.png</image>
+      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v3.0.0/data/screenshots/heatmap.png</image>
     </screenshot>
     <screenshot>
       <caption>Live trackpad view for a ZSA Navigator</caption>
-      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v2.1.0/data/screenshots/trackpad.png</image>
+      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v3.0.0/data/screenshots/trackpad.png</image>
     </screenshot>
     <screenshot>
       <caption>Overlay settings: which layers show it, where and how large</caption>
-      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v2.1.0/data/screenshots/overlay.png</image>
+      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v3.0.0/data/screenshots/overlay.png</image>
     </screenshot>
     <screenshot>
       <caption>Insights: the load on each finger and the hand split</caption>
-      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v2.1.0/data/screenshots/insights.png</image>
+      <image>https://raw.githubusercontent.com/AlbertFlindt/vibemapp/v3.0.0/data/screenshots/insights.png</image>
     </screenshot>
   </screenshots>
   <branding>
@@ -78,6 +78,11 @@
     <keyword>layer</keyword>
   </keywords>
   <releases>
+    <release version="3.0.0" date="2026-12-11">
+      <description translate="no">
+        <p>Vibemapp is ready for other people: Smart Layers now also works on niri and on wlroots compositors such as Sway, river, labwc and Wayfire. A key tester on the Layout page finds dead and chattering keys, the layout can be exported as PDF, PNG or SVG, and Smart Layers rules can be imported and exported as a JSON file. The overlay takes at most 40 % of the screen's height.</p>
+      </description>
+    </release>
     <release version="2.1.0" date="2026-12-08">
       <description translate="no">
         <p>A Lighting page for the Voyager and Moonlander that previews every RGB animation the firmware offers on your own layout, with Follow Keyboard to track the lighting keys and Find the Animation to identify what the keyboard shows. Vibemapp is now also translated into Danish.</p>
