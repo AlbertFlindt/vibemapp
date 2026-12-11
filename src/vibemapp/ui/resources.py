@@ -46,7 +46,7 @@ def app_title() -> str:
 
 
 def version() -> str:
-    return os.environ.get("VIBEMAPP_VERSION") or "2.2.0-dev"
+    return os.environ.get("VIBEMAPP_VERSION") or "3.0.0-dev"
 
 
 _css_loaded = False

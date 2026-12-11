@@ -3,7 +3,7 @@
 All notable changes to Vibemapp. Each version is a tag and a GitHub release; the version at the
 top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on every merge.
 
-## 2.2.0 (unreleased)
+## 3.0.0 (2026-12-11)
 
 ### Added
 - **Smart Layers on niri and wlroots compositors.** On niri, Vibemapp follows the focused app

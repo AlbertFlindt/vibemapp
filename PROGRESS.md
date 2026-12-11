@@ -1,6 +1,6 @@
 # Progress / handoff
 
-**Last updated:** 2026-12-08. **Latest release:** 2.1.0 (details in `CHANGELOG.md`).
+**Last updated:** 2026-12-11. **Latest release:** 3.0.0 (details in `CHANGELOG.md`).
 How things work: `docs/SPEC.md`.
 
 ## Current state
@@ -33,7 +33,7 @@ How things work: `docs/SPEC.md`.
   and monitor follow not checked there. labwc only headless, river and Wayfire not at all. The overlay showed there, too big on the laptop; the 40 % height cap isn't tried on it yet. Start at Login writes an XDG autostart entry,
   which niri and Sway don't run by themselves (README gives their config lines instead).
 - AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
-- Key tester chatter (3.0): event times are taken when `key-event` reaches the main loop, so a
+- Key tester chatter: event times are taken when `key-event` reaches the main loop, so a
   delayed batch could make two real presses look closer than they were. Test with a real
   double tap and a known bad switch.
 - A changed layout-wide tapping term: Oryx's `config` holds only non-default settings and no
@@ -44,7 +44,6 @@ How things work: `docs/SPEC.md`.
 The immediate ones. The milestones after them are in `ROADMAP.md`.
 1. Check the Plasma and GNOME items under "Not verified" in daily use.
 2. Check the remaining Voyager items under "Not verified" above.
-3. 3.0: try Smart Layers in a real niri and Sway session (see "Not verified").
 
 ## Decisions
 - **Vibemapp owns the overlay's behaviour, not the compositor** (e.g. our own fade animation).

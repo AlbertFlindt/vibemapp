@@ -4,19 +4,6 @@ Each milestone is a major version. Its items land as minor releases on the way; 
 release comes when the milestone is done. Order within a milestone is a suggestion. What's being
 worked on right now is under "Next steps" in `PROGRESS.md`.
 
-## 3.0: Ready for other people
-Goal: someone with a ZSA keyboard on Hyprland, Plasma, GNOME, niri or a wlroots compositor can
-use it, and tells us what's missing.
-- [x] Bug report, feature request and "my desktop" issue forms, so feedback arrives in one shape.
-- [x] niri: it has a focus event stream over IPC.
-- [x] wlroots compositors (Sway, river, labwc, Wayfire): one focus source over
-      `wlr-foreign-toplevel-management`. Check first that a Wayland client library is a system package.
-- [x] Key tester on the Layout page: press every key, mark the ones never pressed and flag
-      chatter (two presses very close together), from the live key events.
-- [x] Export the layout (all layers) as SVG, PNG or PDF from the Layout page, for a cheat sheet
-      or a bug report.
-- [x] Import and export Smart Layers rules as a JSON file, to move or share a rule set.
-
 ## 4.0: Integration
 Goal: the desktop and scripts can see and steer the layer, and Smart Layers reacts to more than the app.
 - [ ] Current layer over D-Bus and the command line (e.g. `vibemapp --layer`), so status bars
