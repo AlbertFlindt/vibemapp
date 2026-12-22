@@ -70,8 +70,8 @@ class TrayControllerTests(unittest.TestCase):
         fake = FakeTray.instances[-1]
         self.assertTrue(self.tray.active)
         self.assertEqual([i.id for i in fake.menu],
-                         ["status", "sep1", "show", "smart-layers", "sep2", "preferences",
-                          "quit"])
+                         ["status", "sep1", "show", "smart-layers", "hold-layer", "sep2",
+                          "preferences", "quit"])
         self.assertFalse(self.item("status").enabled)
         self.assertEqual(self.item("status").label, "No keyboard connected")
         self.assertEqual(fake.tooltip[1], "No keyboard connected")
@@ -93,6 +93,20 @@ class TrayControllerTests(unittest.TestCase):
         fake.emit("menu-item-activated", "status")      # insensitive header: no-op
         fake.emit("menu-item-activated", "quit")
         self.assertEqual(self.calls, ["toggle", "show", "preferences", "quit"])
+
+    def test_hold_layer_item(self) -> None:
+        fake = FakeTray.instances[-1]
+        self.assertFalse(self.item("hold-layer").enabled)          # no keyboard
+        self.svc.simulate_plug()
+        self.assertTrue(spin(lambda: self.item("hold-layer").enabled, timeout=5))
+        self.svc.request_layer(1)
+        self.assertTrue(spin(lambda: self.svc.get_active_layer() == 1))
+        fake.emit("menu-item-activated", "hold-layer")
+        self.assertEqual(self.svc.get_layer_hold(), 1)
+        self.assertTrue(self.item("hold-layer").toggle)
+        fake.emit("menu-item-activated", "hold-layer")
+        self.assertIsNone(self.svc.get_layer_hold())
+        self.assertFalse(self.item("hold-layer").toggle)
 
     def test_show_item_follows_window_visibility(self) -> None:
         fake = FakeTray.instances[-1]
@@ -130,8 +144,8 @@ class TrayControllerTests(unittest.TestCase):
         try:
             fake = FakeTray.instances[-1]
             self.assertEqual([i.id for i in fake.menu],
-                             ["status", "sep1", "show", "smart-layers", "overlay", "sep2",
-                              "preferences", "quit"])
+                             ["status", "sep1", "show", "smart-layers", "hold-layer",
+                              "overlay", "sep2", "preferences", "quit"])
             self.assertEqual(self.item("overlay").label, "Show Overlay")
             self.assertTrue(self.item("overlay").toggle)      # default mode "selected"
             fake.emit("menu-item-activated", "overlay")

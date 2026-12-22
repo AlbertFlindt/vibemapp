@@ -11,6 +11,7 @@ up with each other.
 
 from __future__ import annotations
 
+import datetime as dt
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -190,6 +191,16 @@ class RuleMatch(str, Enum):
     # Steam games. ``app_class`` == "" matches *any* Steam game; otherwise it is
     # a Steam app id ("1245620") and matches only that game. See FocusedWindow.
     STEAM_GAME = "steam-game"
+    # The desktop's state, whatever window has focus (additive, 3.1).
+    # ``app_class`` is the name of the active workspace ("3", "web") ...
+    WORKSPACE = "workspace"
+    # ... or the selected keyboard layout's name as xkb has it ("Danish").
+    KEYBOARD_LAYOUT = "keyboard-layout"
+
+    @property
+    def is_desktop(self) -> bool:
+        """Matches the desktop's state, not the focused window."""
+        return self in (RuleMatch.WORKSPACE, RuleMatch.KEYBOARD_LAYOUT)
 
 
 @dataclass(frozen=True)
@@ -261,6 +272,13 @@ class HeatmapApp:
     queried period."""
     key: str
     name: str
+    presses: int
+
+
+@dataclass(frozen=True)
+class DayCount:
+    """Key presses on one local calendar day. Additive (3.1)."""
+    day: dt.date
     presses: int
 
 
@@ -339,7 +357,7 @@ FALLBACK_KEEP: None = None
 
 __all__ = [
     "KeyboardModel", "KeyGeometry", "Device", "KeyBinding", "Layer", "Layout",
-    "AppRule", "RuleMatch", "FocusedWindow", "SteamGame", "RunningApp", "HeatmapPeriod", "HeatmapApp", "Finger", "KeyPairCount",
+    "AppRule", "RuleMatch", "FocusedWindow", "SteamGame", "RunningApp", "HeatmapPeriod", "HeatmapApp", "DayCount", "Finger", "KeyPairCount",
     "ErgoReport", "COMPARISON_MIN_PRESSES", "LayoutComparison",
     "FALLBACK_KEEP", "field",
 ]

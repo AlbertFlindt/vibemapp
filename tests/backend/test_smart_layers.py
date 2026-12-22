@@ -58,6 +58,24 @@ class MatchTests(unittest.TestCase):
         self.assertIsNone(match_rule(bad, "x", "anything"))
 
 
+class DesktopMatchTests(unittest.TestCase):
+    WORKSPACE = AppRule("3", "Workspace 3", 2, match=RuleMatch.WORKSPACE)
+    DANISH = AppRule("Danish", "Danish", 3, match=RuleMatch.KEYBOARD_LAYOUT)
+
+    def test_match_by_name_whatever_has_focus(self) -> None:
+        rules = [self.WORKSPACE, self.DANISH, *RULES]
+        self.assertIs(match_rule(rules, "kitty", "", workspace="3"), self.WORKSPACE)
+        self.assertIs(match_rule(rules, "", "", workspace="3"), self.WORKSPACE)
+        self.assertIs(match_rule(rules, "kitty", "", workspace="1", keyboard_layout="Danish"),
+                      self.DANISH)
+        self.assertEqual(match_rule(rules, "kitty", "", workspace="33").layer_index, 1)
+        self.assertIsNone(match_rule([self.WORKSPACE, self.DANISH], "3", ""))
+
+    def test_order_decides_between_kinds(self) -> None:
+        rules = [RULES[0], self.WORKSPACE]
+        self.assertEqual(match_rule(rules, "kitty", "", workspace="3").layer_index, 1)
+
+
 class EngineTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -265,7 +283,150 @@ class EngineTests(unittest.TestCase):
         self.assertIsNone(self.engine.fallback)    # unknown layout -> keep
 
 
+class DesktopStateTests(EngineTests):
+    """Workspace and keyboard layout rules (the inherited tests run with them, too)."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.store.set("L1", [AppRule("3", "Workspace 3", 2, match=RuleMatch.WORKSPACE),
+                              AppRule("Danish", "Danish", 3, match=RuleMatch.KEYBOARD_LAYOUT),
+                              *RULES], 0)
+        self.engine.set_layout("L1")
+        self.rules_changed = 0
+
+    def test_workspace_and_back(self) -> None:
+        self._activate()
+        self.engine.focus_changed("kitty", "")
+        self.sched.advance(60)
+        self.engine.set_desktop_state("3", "English (US)")
+        self.sched.advance(60)
+        self.engine.set_desktop_state("1", "English (US)")
+        self.sched.advance(60)
+        self.engine.set_desktop_state("1", "Danish")
+        self.sched.advance(60)
+        self.assertEqual(self.sent, [1, 2, 1, 3])
+        self.assertEqual([a[0] for a in self.applied], ["kitty", "3", "kitty", "Danish"])
+
+    def test_empty_workspace_without_a_focused_window(self) -> None:
+        self._activate()
+        self.engine.set_desktop_state("1", None)
+        self.sched.advance(60)
+        self.assertEqual(self.sent, [])         # focus unknown: no fallback yet
+        self.engine.set_desktop_state("3", None)
+        self.sched.advance(60)
+        self.assertEqual(self.sent, [2])
+
+    def test_catch_all_pattern_waits_for_a_focus(self) -> None:
+        self.store.set("L1", [AppRule(".*", "Any", 1, match=RuleMatch.CLASS_PATTERN)], 0)
+        self.engine.set_layout("L1")
+        self._activate()
+        self.engine.set_desktop_state("1", None)
+        self.sched.advance(60)
+        self.assertEqual(self.sent, [])
+
+    def test_unrelated_change_keeps_a_manual_layer(self) -> None:
+        self._activate()
+        self.engine.focus_changed("kitty", "")
+        self.sched.advance(60)
+        self.engine.keyboard_layer_changed(1)
+        self.engine.keyboard_layer_changed(4)   # by hand
+        self.engine.set_desktop_state("2", None)
+        self.sched.advance(60)
+        self.assertEqual(self.sent, [1])
+
+
+class HoldTests(EngineTests):
+    """Holding a layer (the inherited tests check that nothing changes without one)."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.holds: list[int | None] = []
+        self.engine._on_hold_changed = lambda: self.holds.append(self.engine.held)
+
+    def _on_kitty(self) -> None:
+        self._activate()
+        self.engine.focus_changed("kitty", "")
+        self.sched.advance(60)
+        self.engine.keyboard_layer_changed(1)
+        self.sent.clear()
+
+    def test_hold_ignores_focus_until_released(self) -> None:
+        self._on_kitty()
+        self.engine.hold(3)
+        self.engine.keyboard_layer_changed(3)
+        self.engine.focus_changed("firefox", "GitHub")
+        self.engine.set_desktop_state("3", "Danish")
+        self.sched.advance(60)
+        self.engine.set_rules(RULES)
+        self.assertEqual(self.sent, [3])
+        self.engine.release()
+        self.assertEqual(self.sent, [3, 2])         # what the rules say now
+        self.assertEqual(self.holds, [3, None])
+
+    def test_hold_cancels_a_pending_switch(self) -> None:
+        self._activate()
+        self.engine.focus_changed("kitty", "")
+        self.engine.hold(4)
+        self.sched.advance(60)
+        self.assertEqual(self.sent, [4])
+
+    def test_moving_and_repeating_a_hold(self) -> None:
+        self._on_kitty()
+        self.engine.hold(2)
+        self.engine.hold(3)
+        self.engine.hold(3)
+        self.assertEqual(self.sent, [2, 3, 3])
+        self.assertEqual(self.holds, [2, 3])
+        self.engine.release()
+        self.engine.release()
+        self.assertEqual(self.holds, [2, 3, None])
+
+    def test_smart_layers_off_goes_back_to_layer_0(self) -> None:
+        self.engine.set_connected(True)
+        self.engine.hold(2)
+        self.engine.keyboard_layer_changed(2)
+        self.engine.release()
+        self.assertEqual(self.sent, [2, 0])
+
+    def test_release_leaves_a_layer_chosen_on_the_keyboard(self) -> None:
+        self.engine.set_connected(True)
+        self.engine.hold(2)
+        self.engine.keyboard_layer_changed(1)
+        self.engine.release()
+        self.assertEqual(self.sent, [2])
+
+    def test_release_with_no_rule_or_fallback(self) -> None:
+        self._activate()
+        self.engine.set_fallback(None)
+        self.engine.focus_changed("gedit", "")
+        self.sched.advance(60)
+        self.engine.hold(2)
+        self.engine.release()
+        self.assertEqual(self.sent, [2, 0])
+
+    def test_disconnect_ends_the_hold(self) -> None:
+        self._on_kitty()
+        self.engine.hold(3)
+        self.engine.set_connected(False)
+        self.assertIsNone(self.engine.held)
+        self.assertEqual(self.holds, [3, None])
+        self.engine.hold(2)                          # nothing to hold it on
+        self.assertIsNone(self.engine.held)
+
+
 class StoreTests(unittest.TestCase):
+    def test_desktop_rules_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "r.json")
+            rules = [AppRule("special:magic", "Workspace special:magic", 1,
+                             match=RuleMatch.WORKSPACE),
+                     AppRule("Danish", "Danish", 2, match=RuleMatch.KEYBOARD_LAYOUT)]
+            RulesStore(path).set("L1", rules, None)
+            with open(path) as f:
+                kinds = [r["match"] for r in json.load(f)["layouts"]["L1"]["rules"]]
+            self.assertEqual(kinds, ["workspace", "keyboard-layout"])
+            self.assertEqual(RulesStore(path).get("L1"), (rules, None))
+
     def test_roundtrip_and_format(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "smart-layers.json")

@@ -4,9 +4,15 @@
   ``activewindow>>kitty,nvim foo.py``. The title can contain commas, so only
   the first comma is split. ``activewindow>>,`` means nothing is focused.
 * Command socket ``.socket.sock``: one request per connection. We only send
-  read-only ``j/activewindow``, ``j/clients`` and ``j/monitors``.
+  read-only ``j/activewindow``, ``j/clients``, ``j/monitors``, ``j/workspaces``
+  and ``j/devices``.
 * The focused monitor comes from ``focusedmon>>NAME,WORKSPACE`` /
   ``focusedmonv2>>NAME,WORKSPACEID`` (initially from ``j/monitors``).
+* The active workspace is the focused monitor's in ``j/monitors``, asked again on
+  every workspace event: what the events carry differs between Hyprland versions
+  (name or address), the JSON ``name`` doesn't. An open special workspace counts.
+* The keyboard layout is the ZSA keyboard's (Hyprland keeps one per keyboard),
+  from ``activelayout>>KEYBOARD,LAYOUT``, initially from ``j/devices``.
 * Instance discovery: ``$HYPRLAND_INSTANCE_SIGNATURE`` first, then the newest
   live ``hypr/*/.socket2.sock`` (the env var is often missing in shells that
   weren't started by Hyprland).
@@ -33,6 +39,7 @@ except (ImportError, ValueError, AttributeError):   # pragma: no cover - older G
     _fd_add_full = GLib.unix_fd_add_full
 
 from ...models import RunningApp
+from . import xkb
 from .base import FocusWatcher
 
 log = logging.getLogger(__name__)
@@ -154,8 +161,73 @@ def parse_monitors_json(text: str) -> str | None:
     return None
 
 
+def parse_active_workspace_json(text: str) -> str | None:
+    """Name of the focused monitor's workspace in ``j/monitors`` output; the
+    special workspace (``special:magic``) while one is open on it."""
+    try:
+        monitors = json.loads(text)
+    except ValueError:
+        return None
+    for mon in monitors if isinstance(monitors, list) else []:
+        if not isinstance(mon, dict) or mon.get("focused") is not True:
+            continue
+        for key in ("specialWorkspace", "activeWorkspace"):
+            workspace = mon.get(key)
+            if isinstance(workspace, dict) and workspace.get("name"):
+                return str(workspace["name"])
+    return None
+
+
+def parse_workspaces_json(text: str) -> list[str]:
+    """Workspace names in ``j/workspaces`` output: numbers first, in order."""
+    try:
+        items = json.loads(text)
+    except ValueError:
+        return []
+    names = {str(w["name"]) for w in (items if isinstance(items, list) else [])
+             if isinstance(w, dict) and w.get("name")}
+    return sorted(names, key=lambda n: (not n.isdecimal(), int(n) if n.isdecimal() else 0, n))
+
+
+# Parts of the names Hyprland gives ZSA keyboards ("zsa-technology-labs-voyager").
+_ZSA_KEYBOARDS = ("zsa", "voyager", "moonlander", "ergodox", "planck")
+
+
+def is_zsa_keyboard(name: str) -> bool:
+    return any(part in name.lower() for part in _ZSA_KEYBOARDS)
+
+
+def parse_activelayout(data: str) -> tuple[str, str]:
+    """``KEYBOARD,LAYOUT``. Layout names can contain commas ("English (US, intl.)")."""
+    keyboard, _sep, layout = data.partition(",")
+    return keyboard, layout.strip()
+
+
+def _keyboards(text: str) -> list[dict]:
+    try:
+        devices = json.loads(text)
+    except ValueError:
+        return []
+    items = devices.get("keyboards") if isinstance(devices, dict) else None
+    return [k for k in items if isinstance(k, dict)] if isinstance(items, list) else []
+
+
+def pick_keyboard(keyboards: list[dict]) -> dict | None:
+    """The keyboard whose layout counts: the ZSA one (its main interface if
+    Hyprland says so), else Hyprland's main keyboard, e.g. behind a key remapper."""
+    ranked = sorted(keyboards, key=lambda k: (not is_zsa_keyboard(str(k.get("name") or "")),
+                                              k.get("main") is not True))
+    return ranked[0] if ranked else None
+
+
+def _valid_layout(name: object) -> str | None:
+    """Hyprland says "none" or "error" for a keyboard without a keymap."""
+    return name if isinstance(name, str) and name not in ("", "none", "error") else None
+
+
 class HyprlandFocusWatcher(FocusWatcher):
     __gtype_name__ = "KmlHyprlandFocusWatcher"
+    REPORTS_DESKTOP_STATE = True
 
     MIN_BACKOFF_MS = 250
     MAX_BACKOFF_MS = 10_000
@@ -177,6 +249,8 @@ class HyprlandFocusWatcher(FocusWatcher):
         self._pid: int | None = None
         self._active_address: str | None = None
         self._monitor: str | None = None
+        self._workspace: str | None = None
+        self._keyboard_layout: str | None = None
         self._available = False
         self._started = False
 
@@ -190,6 +264,26 @@ class HyprlandFocusWatcher(FocusWatcher):
 
     def current_monitor(self) -> str | None:
         return self._monitor
+
+    def current_workspace(self) -> str | None:
+        return self._workspace
+
+    def current_keyboard_layout(self) -> str | None:
+        return self._keyboard_layout
+
+    def list_workspaces(self) -> list[str]:
+        text = self.query("j/workspaces")
+        return parse_workspaces_json(text) if text else []
+
+    def list_keyboard_layouts(self) -> list[str]:
+        """The configured layouts by name, the selected one included."""
+        text = self.query("j/devices")
+        keyboard = pick_keyboard(_keyboards(text)) if text else None
+        names = xkb.layout_names(str(keyboard.get("layout") or ""),
+                                 str(keyboard.get("variant") or "")) if keyboard else []
+        if self._keyboard_layout and self._keyboard_layout not in names:
+            names.append(self._keyboard_layout)
+        return names
 
     @property
     def instance_dir(self) -> str | None:
@@ -273,6 +367,8 @@ class HyprlandFocusWatcher(FocusWatcher):
         self._set_available(True)
         self._refresh_active()
         self._refresh_monitor()
+        self._refresh_workspace()
+        self._refresh_keyboard_layout()
 
     def _schedule_retry(self) -> None:
         if not self._started or self._retry_id:
@@ -362,6 +458,12 @@ class HyprlandFocusWatcher(FocusWatcher):
             monitor = parse_focusedmon(data)
             if monitor:
                 self._set_monitor(monitor)
+            if name == "focusedmon":       # always sent along with the v2 event
+                self._refresh_workspace()
+        elif name in ("workspace", "activespecial", "renameworkspace", "moveworkspace"):
+            self._refresh_workspace()
+        elif name == "activelayout":
+            self._on_activelayout(*parse_activelayout(data))
         elif name == "closewindow":
             if self._active_address and normalize_address(data) == self._active_address:
                 # Hyprland normally follows up with activewindow; re-query to be safe.
@@ -396,6 +498,31 @@ class HyprlandFocusWatcher(FocusWatcher):
         monitor = parse_monitors_json(text) if text else None
         if monitor:
             self._set_monitor(monitor)
+
+    def _refresh_workspace(self) -> None:
+        text = self.query("j/monitors")
+        workspace = parse_active_workspace_json(text) if text else None
+        if workspace and workspace != self._workspace:
+            self._workspace = workspace
+            self.emit("desktop-state-changed")
+
+    def _refresh_keyboard_layout(self) -> None:
+        text = self.query("j/devices")
+        keyboard = pick_keyboard(_keyboards(text)) if text else None
+        if keyboard is not None:
+            self._set_keyboard_layout(_valid_layout(keyboard.get("active_keymap")))
+
+    def _on_activelayout(self, keyboard: str, layout: str) -> None:
+        if is_zsa_keyboard(keyboard):
+            self._set_keyboard_layout(_valid_layout(layout))
+        else:
+            # Another keyboard: it only counts if no ZSA keyboard is known by name.
+            self._refresh_keyboard_layout()
+
+    def _set_keyboard_layout(self, layout: str | None) -> None:
+        if layout and layout != self._keyboard_layout:
+            self._keyboard_layout = layout
+            self.emit("desktop-state-changed")
 
     def _set_monitor(self, monitor: str) -> None:
         if monitor != self._monitor:

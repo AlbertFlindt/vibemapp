@@ -14,6 +14,8 @@ class FocusWatcher(GObject.Object):
     the GLib main loop. ``availability-changed(bool)`` fires when the
     source appears or goes away (for example when the compositor restarts).
     ``monitor-changed(connector)`` fires when the focused monitor changes.
+    ``desktop-state-changed`` fires when the active workspace or the keyboard
+    layout changes, only from sources with ``REPORTS_DESKTOP_STATE``.
     """
 
     __gtype_name__ = "KmlFocusWatcher"
@@ -21,7 +23,11 @@ class FocusWatcher(GObject.Object):
         "focus-changed": (GObject.SignalFlags.RUN_LAST, None, (str, str)),
         "availability-changed": (GObject.SignalFlags.RUN_LAST, None, (bool,)),
         "monitor-changed": (GObject.SignalFlags.RUN_LAST, None, (str,)),
+        "desktop-state-changed": (GObject.SignalFlags.RUN_LAST, None, ()),
     }
+
+    # Whether workspaces and keyboard layouts are reported (for rules by them).
+    REPORTS_DESKTOP_STATE = False
 
     def available(self) -> bool:
         """True when the focus source is reachable right now."""
@@ -37,6 +43,20 @@ class FocusWatcher(GObject.Object):
     def current_monitor(self) -> str | None:
         """Connector name of the focused monitor ("DP-1"), if known."""
         return None
+
+    def current_workspace(self) -> str | None:
+        """Name of the focused monitor's workspace, if known."""
+        return None
+
+    def current_keyboard_layout(self) -> str | None:
+        """Name of the selected keyboard layout ("Danish"), if known."""
+        return None
+
+    def list_workspaces(self) -> list[str]:
+        return []
+
+    def list_keyboard_layouts(self) -> list[str]:
+        return []
 
     def current_pid(self) -> int | None:
         """Process id of the focused window, if known. Up to date whenever

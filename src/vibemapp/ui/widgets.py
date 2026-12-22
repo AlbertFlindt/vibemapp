@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import datetime as dt
+
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gsk", "4.0")
 gi.require_version("Graphene", "1.0")
-from gi.repository import Gdk, Graphene, Gsk, Gtk, Pango  # noqa: E402
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, GLib, Graphene, Gsk, Gtk, Pango  # noqa: E402
 
-from .i18n import _  # noqa: E402
+from ..models import DayCount, HeatmapPeriod  # noqa: E402
+from ..service import KeyboardService  # noqa: E402
+from .i18n import _, ngettext  # noqa: E402
 
 
 class LayerDot(Gtk.Widget):
@@ -60,8 +65,6 @@ class _HeatBar(Gtk.Widget):
         self.set_valign(Gtk.Align.CENTER)
 
     def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
-        from gi.repository import Adw
-
         from . import heat
 
         w, h = self.get_width(), self.get_height()
@@ -93,8 +96,6 @@ class HeatLegend(Gtk.Box):
     __gtype_name__ = "KmlHeatLegend"
 
     def __init__(self) -> None:
-        from .i18n import _
-
         super().__init__()
         self.set_spacing(8)
         caption = Gtk.Label(label=_("Presses per key"))
@@ -122,29 +123,15 @@ class HeatLegend(Gtk.Box):
         self._bar.queue_draw()
 
 
-class FingerLoadChart(Gtk.Widget):
-    """Ten bars, left pinky to right pinky: each finger's share of the key presses.
+class _Chart(Gtk.Widget):
+    """Base of the drawn charts. Colours come from libadwaita through invisible
+    probe labels (accent, warning, foreground), so they follow the theme, dark
+    mode and the accent colour."""
 
-    A short line across each bar marks the finger's comfortable share; bars
-    above it use the warning colour. Colours come from libadwaita through
-    invisible probe labels (accent, warning, foreground), so it follows the
-    theme, dark mode and the accent colour. Values are always printed above
-    the bars, so colour is never the only channel.
-    """
-
-    __gtype_name__ = "KmlFingerLoadChart"
-
-    MIN_WIDTH = 260
-    HEIGHT = 200
-    GAP = 0.7                       # extra gap between the thumbs, in columns
+    __gtype_name__ = "KmlChart"
 
     def __init__(self) -> None:
         super().__init__()
-        self._loads: list[float] = [0.0] * 10
-        self._capacities: list[float] = [0.0] * 10
-        self._names: list[str] = [""] * 10      # full names, e.g. "Pinky"
-        self._initials: list[str] = [""] * 10
-        self._hands = ("", "")
         self._colors: dict[str, Gdk.RGBA] = {}
         self._probes: list[tuple[str, Gtk.Widget]] = []
         for name in ("accent", "warning"):
@@ -153,8 +140,6 @@ class FingerLoadChart(Gtk.Widget):
             probe.set_parent(self)
             probe.set_child_visible(False)
             self._probes.append((name, probe))
-        from gi.repository import Adw
-
         style = Adw.StyleManager.get_default()
         self._style_handlers = [
             style.connect("notify::dark", self._on_style_changed),
@@ -162,19 +147,9 @@ class FingerLoadChart(Gtk.Widget):
             style.connect("notify::high-contrast", self._on_style_changed),
         ]
 
-    def set_data(self, loads: list[float], capacities: list[float], names: list[str],
-                 initials: list[str], hands: tuple[str, str], description: str) -> None:
-        """``loads`` and ``capacities`` are shares (0..1) in finger order."""
-        self._loads, self._capacities = list(loads), list(capacities)
-        self._names, self._initials, self._hands = list(names), list(initials), hands
-        self.update_property([Gtk.AccessibleProperty.DESCRIPTION], [description])
-        self.queue_draw()
-
     # --- widget plumbing -------------------------------------------------
 
     def do_dispose(self) -> None:
-        from gi.repository import Adw
-
         style = Adw.StyleManager.get_default()
         for handler in getattr(self, "_style_handlers", []):
             style.disconnect(handler)
@@ -192,19 +167,12 @@ class FingerLoadChart(Gtk.Widget):
         self._colors.clear()
         Gtk.Widget.do_css_changed(self, change)
 
-    def do_measure(self, orientation: Gtk.Orientation, for_size: int) -> tuple[int, int, int, int]:
-        if orientation == Gtk.Orientation.HORIZONTAL:
-            return self.MIN_WIDTH, 460, -1, -1
-        return self.HEIGHT, self.HEIGHT, -1, -1
-
     def _color(self, name: str) -> Gdk.RGBA:
         if not self._colors:
             for probe_name, probe in self._probes:
                 self._colors[probe_name] = probe.get_color()
             self._colors["fg"] = self.get_color()
         return self._colors[name]
-
-    # --- drawing ---------------------------------------------------------
 
     def _layout(self, text: str, scale: float, bold: bool = False) -> Pango.Layout:
         layout = self.create_pango_layout(text)
@@ -226,15 +194,66 @@ class FingerLoadChart(Gtk.Widget):
         snapshot.restore()
         return height
 
+    def _faded(self, alpha: float) -> Gdk.RGBA:
+        fg, color = self._color("fg"), Gdk.RGBA()
+        color.red, color.green, color.blue, color.alpha = fg.red, fg.green, fg.blue, alpha
+        return color
+
+    @staticmethod
+    def _bar(snapshot: Gtk.Snapshot, x: float, base: float, width: float, height: float,
+             color: Gdk.RGBA) -> None:
+        """A bar standing on ``base`` with a rounded top."""
+        rect = Graphene.Rect().init(x, base - height, width, height)
+        radius = min(4.0, width / 2, height)
+        top, square = Graphene.Size().init(radius, radius), Graphene.Size().init(0, 0)
+        rounded = Gsk.RoundedRect()
+        rounded.init(rect, top, top, square, square)
+        snapshot.push_rounded_clip(rounded)
+        snapshot.append_color(color, rect)
+        snapshot.pop()
+
+
+class FingerLoadChart(_Chart):
+    """Ten bars, left pinky to right pinky: each finger's share of the key presses.
+
+    A short line across each bar marks the finger's comfortable share; bars
+    above it use the warning colour. Values are always printed below the bars,
+    so colour is never the only channel.
+    """
+
+    __gtype_name__ = "KmlFingerLoadChart"
+
+    MIN_WIDTH = 260
+    HEIGHT = 200
+    GAP = 0.7                       # extra gap between the thumbs, in columns
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._loads: list[float] = [0.0] * 10
+        self._capacities: list[float] = [0.0] * 10
+        self._names: list[str] = [""] * 10      # full names, e.g. "Pinky"
+        self._initials: list[str] = [""] * 10
+        self._hands = ("", "")
+
+    def set_data(self, loads: list[float], capacities: list[float], names: list[str],
+                 initials: list[str], hands: tuple[str, str], description: str) -> None:
+        """``loads`` and ``capacities`` are shares (0..1) in finger order."""
+        self._loads, self._capacities = list(loads), list(capacities)
+        self._names, self._initials, self._hands = list(names), list(initials), hands
+        self.update_property([Gtk.AccessibleProperty.DESCRIPTION], [description])
+        self.queue_draw()
+
+    def do_measure(self, orientation: Gtk.Orientation, for_size: int) -> tuple[int, int, int, int]:
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return self.MIN_WIDTH, 460, -1, -1
+        return self.HEIGHT, self.HEIGHT, -1, -1
+
     def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
         width, height = self.get_width(), self.get_height()
         if width <= 0 or height <= 0:
             return
         fg = self._color("fg")
-        dim = Gdk.RGBA()
-        dim.red, dim.green, dim.blue, dim.alpha = fg.red, fg.green, fg.blue, 0.65
-        faint = Gdk.RGBA()
-        faint.red, faint.green, faint.blue, faint.alpha = fg.red, fg.green, fg.blue, 0.18
+        dim, faint = self._faded(0.65), self._faded(0.18)
 
         columns = 10 + self.GAP
         column = width / columns
@@ -257,12 +276,7 @@ class FingerLoadChart(Gtk.Widget):
             color = self._color("warning" if over else "accent")
             bar_h = max(2.0, load / scale * room) if load > 0 else 0.0
             if bar_h:
-                rect = Graphene.Rect().init(cx - bar_w / 2, base - bar_h, bar_w, bar_h)
-                rounded = Gsk.RoundedRect()
-                rounded.init_from_rect(rect, 4)
-                snapshot.push_rounded_clip(rounded)
-                snapshot.append_color(color, rect)
-                snapshot.pop()
+                self._bar(snapshot, cx - bar_w / 2, base, bar_w, bar_h, color)
             marker_y = base - self._capacities[i] / scale * room
             snapshot.append_color(
                 fg, Graphene.Rect().init(cx - bar_w / 2 - 3, round(marker_y) - 1, bar_w + 6, 2))
@@ -276,3 +290,148 @@ class FingerLoadChart(Gtk.Widget):
 
 
 FingerLoadChart.set_css_name("fingerloadchart")
+
+
+def format_day(day: dt.date, pattern: str) -> str:
+    """``day`` in the desktop's language (GLib's strftime patterns)."""
+    return GLib.DateTime.new_local(day.year, day.month, day.day, 0, 0, 0).format(pattern) or ""
+
+
+class DailyChart(_Chart):
+    """Key presses per day, one bar a day, today last. A week shows each day's name and
+    count; longer spans label the busiest day and a few dates. Every day's count is
+    in its tooltip."""
+
+    __gtype_name__ = "KmlDailyChart"
+
+    MIN_WIDTH = 260
+    HEIGHT = 150
+    LABEL_GAP = 12                  # least space between two date labels
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._days: list[DayCount] = []
+        self.set_has_tooltip(True)
+        self.connect("query-tooltip", self._on_query_tooltip)
+
+    def set_days(self, days: list[DayCount]) -> None:
+        self._days = list(days)
+        self.update_property([Gtk.AccessibleProperty.DESCRIPTION],
+                             [", ".join(day_summary(d) for d in days if d.presses)])
+        self.trigger_tooltip_query()
+        self.queue_draw()
+
+    def do_measure(self, orientation: Gtk.Orientation, for_size: int) -> tuple[int, int, int, int]:
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            return self.MIN_WIDTH, 460, -1, -1
+        return self.HEIGHT, self.HEIGHT, -1, -1
+
+    def day_at(self, x: float) -> DayCount | None:
+        """The day whose column (the full height, not just the bar) is at ``x``."""
+        width = self.get_width()
+        if not self._days or not 0 <= x < width:
+            return None
+        return self._days[int(x / width * len(self._days))]
+
+    def _on_query_tooltip(self, _widget: Gtk.Widget, x: int, _y: int, keyboard: bool,
+                          tooltip: Gtk.Tooltip) -> bool:
+        day = None if keyboard else self.day_at(x)
+        if day is None:
+            return False
+        tooltip.set_text(day_summary(day))
+        return True
+
+    def do_snapshot(self, snapshot: Gtk.Snapshot) -> None:
+        width, height = self.get_width(), self.get_height()
+        if width <= 0 or height <= 0 or not self._days:
+            return
+        from . import heat
+
+        fg, dim, faint = self._color("fg"), self._faded(0.65), self._faded(0.18)
+        row_h = 17
+        base = height - row_h - 6
+        room = base - row_h - 6             # the counts sit above the bars
+        column = width / len(self._days)
+        bar_w = max(1.0, min(column - 2, 30, column * 0.7 if column > 8 else column))
+        week = len(self._days) <= 7
+        maximum = max(d.presses for d in self._days)
+        busiest = next(i for i, d in enumerate(self._days) if d.presses == maximum)
+        snapshot.append_color(faint, Graphene.Rect().init(0, base, width, 1))
+
+        def text(label: str, cx: float, y: float, color: Gdk.RGBA, bold: bool = False) -> None:
+            half = self._layout(label, 0.85, bold).get_pixel_size()[0] / 2
+            self._text(snapshot, label, min(max(cx, half), width - half), y, 0.85, color, bold)
+
+        for i, day in enumerate(self._days):
+            cx = (i + 0.5) * column
+            bar_h = max(2.0, day.presses / maximum * room) if day.presses else 0.0
+            if bar_h:
+                self._bar(snapshot, cx - bar_w / 2, base, bar_w, bar_h, self._color("accent"))
+                if week or i == busiest:
+                    text(heat.compact_count(day.presses), cx, base - bar_h - row_h - 1, fg, True)
+            if week:
+                text(format_day(day.day, "%a"), cx, base + 5, dim)
+        if not week:
+            # Dates counted back from today, as many as fit.
+            label_w = max(self._layout(format_day(self._days[i].day, "%-d %b"), 0.85)
+                          .get_pixel_size()[0] for i in (0, -1)) + self.LABEL_GAP
+            step = next((s for s in (7, 14, 28) if s * column >= label_w), len(self._days))
+            for i in range(len(self._days) - 1, -1, -step):
+                if i * column >= label_w / 2 or i == len(self._days) - 1:
+                    text(format_day(self._days[i].day, "%-d %b"), (i + 0.5) * column, base + 5, dim)
+
+
+def day_summary(day: DayCount) -> str:
+    """``Monday 21 December: 1,234 key presses``."""
+    from . import heat
+
+    # Translators: a day and its count, e.g. "Monday 21 December: 1,234 key presses"
+    return _("{day}: {presses}").format(
+        day=format_day(day.day, "%A %-d %B"),
+        presses=ngettext("{n} key press", "{n} key presses", day.presses).format(
+            n=heat.format_count(day.presses)))
+
+
+class DailyGroup(Adw.PreferencesGroup):
+    """"Presses per Day" on the Heatmap and Insights pages: a ``DailyChart`` with the
+    average in its description. ``show_days`` picks the days for a page's period."""
+
+    __gtype_name__ = "KmlDailyGroup"
+
+    MAX_DAYS = 90
+    MIN_DAYS = 7
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.set_title(_("Presses per Day"))      # GtkBuilder drops constructor properties
+        self.chart = DailyChart()
+        for side in ("top", "bottom", "start", "end"):
+            getattr(self.chart, f"set_margin_{side}")(12)
+        self.chart.update_property([Gtk.AccessibleProperty.LABEL], [_("Key presses per day")])
+        rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        rows.add_css_class("boxed-list")
+        rows.append(Gtk.ListBoxRow(activatable=False, focusable=False, child=self.chart))
+        self.add(rows)
+
+    def show_days(self, service: KeyboardService, period: HeatmapPeriod,
+                  layer: int | None = None, app: str | None = None) -> None:
+        """All Time shows everything up to ``MAX_DAYS``; Today and 7 Days the last week,
+        since a single day has nothing to compare with."""
+        days = service.get_daily_counts(None, layer, app) if period == HeatmapPeriod.ALL else []
+        if len(days) < self.MIN_DAYS:
+            days = service.get_daily_counts(self.MIN_DAYS, layer, app)
+        days = days[-self.MAX_DAYS:]
+        self.set_visible(any(d.presses for d in days))
+        self.set_description(daily_description(days))
+        self.chart.set_days(days)
+
+
+def daily_description(days: list[DayCount]) -> str:
+    from . import heat
+
+    used = [d.presses for d in days if d.presses]
+    average = heat.format_count(round(sum(used) / len(used))) if used else "0"
+    return ngettext("The last {n} day. {average} on an average day, not counting days "
+                    "without key presses.",
+                    "The last {n} days. {average} on an average day, not counting days "
+                    "without key presses.", len(days)).format(n=len(days), average=average)

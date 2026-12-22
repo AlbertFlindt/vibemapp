@@ -12,7 +12,7 @@ from vibemapp.backend.oryx import OryxConnection, OryxError
 from vibemapp.backend.oryx_api import LayoutCache, LayoutFetchError, LayoutRepository
 from vibemapp.backend.smart_layers import APP_ID
 from vibemapp.backend.zsa_service import ZsaKeyboardService
-from vibemapp.models import AppRule, LayoutSync, RunningApp
+from vibemapp.models import AppRule, LayoutSync, RuleMatch, RunningApp
 
 from ._util import FakeFirmware, drain, spin
 from .test_devices import KBD_DESC, RAW_DESC, make_node
@@ -44,6 +44,20 @@ class FakeWatcher(FocusWatcher):
     def focus(self, cls: str, title: str) -> None:
         self._current = (cls, title)
         self.emit("focus-changed", cls, title)
+
+    REPORTS_DESKTOP_STATE = True
+    _workspace: str | None = "1"
+    _layout: str | None = "English (US)"
+
+    def current_workspace(self):
+        return self._workspace
+
+    def current_keyboard_layout(self):
+        return self._layout
+
+    def desktop_state(self, workspace: str, layout: str) -> None:
+        self._workspace, self._layout = workspace, layout
+        self.emit("desktop-state-changed")
 
     def current_monitor(self):
         return getattr(self, "_monitor", None)
@@ -163,6 +177,47 @@ class ServiceTests(unittest.TestCase):
         self.assertTrue(spin(lambda: "disconnected" in self.names()))
         self.assertIsNone(self.svc.get_connected_device())
         self.assertEqual(self.svc.get_rules(), [])
+
+    def test_hold_layer(self) -> None:
+        holds: list[int | None] = []
+        self.svc.connect("layer-hold-changed", lambda s: holds.append(s.get_layer_hold()))
+        self.wait_connected()
+        self.svc.set_rules([AppRule("firefox", "Firefox", 1)])
+        self.svc.props.smart_layers_enabled = True
+        self.svc.hold_layer(9)                       # no such layer
+        self.assertIn("error", self.names())
+        self.assertIsNone(self.svc.get_layer_hold())
+        self.svc.hold_layer(2)
+        self.assertTrue(spin(lambda: self.svc.get_active_layer() == 2))
+        self.watcher.focus("firefox", "page")
+        drain(0.1)
+        self.assertEqual(self.svc.get_active_layer(), 2)
+        self.svc.request_layer(0)                    # moves the hold along
+        self.assertTrue(spin(lambda: self.svc.get_active_layer() == 0))
+        self.assertEqual(self.svc.get_layer_hold(), 0)
+        self.svc.hold_layer(None)
+        self.assertTrue(spin(lambda: self.svc.get_active_layer() == 1))
+        self.assertEqual(holds, [2, 0, None])
+
+    def test_hold_ends_on_shutdown_at_layer_0(self) -> None:
+        self.wait_connected()
+        self.svc.hold_layer(2)
+        self.assertTrue(spin(lambda: self.svc.get_active_layer() == 2))
+        self.svc.shutdown()
+        self.assertTrue(spin(lambda: self.fw.set_layer_commands()[-1:] == [(1, 0)]))
+
+    def test_desktop_rules(self) -> None:
+        self.wait_connected()
+        self.assertTrue(self.svc.desktop_rules_supported())
+        self.assertEqual((self.svc.get_active_workspace(), self.svc.get_keyboard_layout()),
+                         ("1", "English (US)"))
+        self.svc.set_rules([AppRule("3", "Workspace 3", 2, match=RuleMatch.WORKSPACE)])
+        self.svc.set_fallback_layer(0)
+        self.svc.props.smart_layers_enabled = True
+        self.watcher.desktop_state("3", "Danish")
+        self.assertTrue(spin(lambda: self.svc.get_active_layer() == 2))
+        self.watcher.desktop_state("1", "Danish")
+        self.assertTrue(spin(lambda: self.svc.get_active_layer() == 0))
 
     def test_focused_monitor_relayed(self) -> None:
         seen: list[str] = []

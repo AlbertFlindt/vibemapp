@@ -135,6 +135,15 @@ class LayerNotifierTests(unittest.TestCase):
         self.assertEqual(self.sent, [("layer-changed", "Layer 3 · Navigation",
                                       "Switched for ELDEN RING")])
 
+    def test_workspace_and_keyboard_layout(self) -> None:
+        self.svc.set_rules([
+            AppRule("3", "Workspace 3", 2, match=RuleMatch.WORKSPACE),
+            AppRule("Danish", "Danish", 1, match=RuleMatch.KEYBOARD_LAYOUT)])
+        self.svc.simulate_desktop_state("3")
+        self.svc.simulate_desktop_state("1", "Danish")
+        self.assertEqual([body for _id, _title, body in self.sent],
+                         ["Switched for workspace 3", "Switched for Danish"])
+
     def exclude(self, *layers: int) -> None:
         self.settings.set_value(ln.EXCLUDED_KEY, GLib.Variant("ai", list(layers)))
 

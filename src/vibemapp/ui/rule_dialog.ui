@@ -69,6 +69,55 @@
                       </object>
                     </child>
                     <child>
+                      <object class="AdwPreferencesGroup" id="desktop_kinds_group">
+                        <property name="title" translatable="yes">Whatever App Has Focus</property>
+                        <child>
+                          <object class="AdwActionRow" id="kind_workspace_row">
+                            <property name="title" translatable="yes">_Workspace</property>
+                            <property name="use-underline">True</property>
+                            <property name="subtitle" translatable="yes">While a workspace is active</property>
+                            <property name="activatable">True</property>
+                            <signal name="activated" handler="on_kind_activated"/>
+                            <child type="prefix">
+                              <object class="GtkImage">
+                                <property name="icon-name">video-display-symbolic</property>
+                                <property name="pixel-size">32</property>
+                                <property name="accessible-role">presentation</property>
+                              </object>
+                            </child>
+                            <child type="suffix">
+                              <object class="GtkImage">
+                                <property name="icon-name">go-next-symbolic</property>
+                                <property name="accessible-role">presentation</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="AdwActionRow" id="kind_keyboard_layout_row">
+                            <property name="title" translatable="yes">_Keyboard Layout</property>
+                            <property name="use-underline">True</property>
+                            <property name="subtitle" translatable="yes">While a keyboard layout is selected, like Danish</property>
+                            <property name="activatable">True</property>
+                            <signal name="activated" handler="on_kind_activated"/>
+                            <child type="prefix">
+                              <object class="GtkImage">
+                                <property name="icon-name">vibemapp-keyboard-symbolic</property>
+                                <property name="pixel-size">32</property>
+                                <property name="accessible-role">presentation</property>
+                              </object>
+                            </child>
+                            <child type="suffix">
+                              <object class="GtkImage">
+                                <property name="icon-name">go-next-symbolic</property>
+                                <property name="accessible-role">presentation</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
                       <object class="AdwPreferencesGroup">
                         <property name="title" translatable="yes">Advanced</property>
                         <child>
@@ -308,6 +357,44 @@
                       </object>
                     </child>
                     <child>
+                      <object class="AdwPreferencesGroup" id="workspace_group">
+                        <property name="title" translatable="yes">Workspace</property>
+                        <property name="description" translatable="yes">Matches while this workspace is active on the focused monitor, whatever app has focus.</property>
+                        <property name="visible">False</property>
+                        <child>
+                          <object class="AdwEntryRow" id="workspace_row">
+                            <property name="title" translatable="yes">Workspace Name or Number</property>
+                            <property name="input-hints">no-spellcheck</property>
+                            <signal name="changed" handler="on_workspace_changed"/>
+                            <signal name="entry-activated" handler="on_save_clicked"/>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkLabel" id="workspace_hint">
+                            <property name="xalign">0</property>
+                            <property name="wrap">True</property>
+                            <property name="wrap-mode">word-char</property>
+                            <property name="margin-top">12</property>
+                            <style>
+                              <class name="caption"/>
+                              <class name="dim-label"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwPreferencesGroup" id="keyboard_layout_group">
+                        <property name="description" translatable="yes">Matches while this layout is selected for the keyboard, whatever app has focus. The layouts come from the desktop's keyboard settings.</property>
+                        <property name="visible">False</property>
+                        <child>
+                          <object class="AdwComboRow" id="keyboard_layout_row">
+                            <property name="title" translatable="yes">Keyboard Layout</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
                       <object class="AdwPreferencesGroup">
                         <child>
                           <object class="AdwComboRow" id="layer_row">
@@ -345,7 +432,7 @@
                       </object>
                     </child>
                     <child>
-                      <object class="AdwPreferencesGroup">
+                      <object class="AdwPreferencesGroup" id="title_group">
                         <property name="title" translatable="yes">Window Title</property>
                         <property name="description" translatable="yes">Optional. A regular expression the window title must contain. Leave empty to ignore the title.</property>
                         <child>

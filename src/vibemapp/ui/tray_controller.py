@@ -59,6 +59,7 @@ class TrayController(GObject.Object):
         self._handlers = [
             (service, service.connect("notify::smart-layers-enabled", lambda *_a: self._sync())),
             (service, service.connect("layer-changed", lambda *_a: self._sync())),
+            (service, service.connect("layer-hold-changed", lambda *_a: self._sync())),
             (service, service.connect("layout-loaded", lambda *_a: self._sync())),
             (controller, controller.connect("notify::state", lambda *_a: self._sync())),
             (settings, settings.connect("changed::show-in-tray",
@@ -151,6 +152,10 @@ class TrayController(GObject.Object):
             TrayMenuItem("smart-layers", _("Smart Layers"),
                          toggle=bool(self.service.props.smart_layers_enabled),
                          enabled=self.service.focus_source_supported()),
+            # Keeps the current layer until unchecked, whatever Smart Layers says.
+            TrayMenuItem("hold-layer", _("Hold Layer"),
+                         toggle=self.service.get_layer_hold() is not None,
+                         enabled=device is not None and self.controller.layout is not None),
         ]
         if self._on_toggle_overlay is not None:
             # Checked while the overlay is on (any visibility but "off").
@@ -170,6 +175,9 @@ class TrayController(GObject.Object):
                 self._on_show_window()
         elif item_id == "smart-layers":
             self.service.props.smart_layers_enabled = not self.service.props.smart_layers_enabled
+        elif item_id == "hold-layer":
+            held = self.service.get_layer_hold()
+            self.service.hold_layer(self.service.get_active_layer() if held is None else None)
         elif item_id == "overlay" and self._on_toggle_overlay is not None:
             self._on_toggle_overlay()
         elif item_id == "preferences" and self._on_preferences is not None:

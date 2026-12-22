@@ -17,7 +17,7 @@ from .keyboard_view import KeyboardView  # noqa: E402,F401  (registers the type)
 from .resources import ui_file  # noqa: E402
 from .rows import plain_text  # noqa: E402
 from .rules_model import layer_label  # noqa: E402
-from .widgets import HeatLegend  # noqa: E402,F401  (registers the type)
+from .widgets import DailyGroup, HeatLegend  # noqa: E402,F401  (registers the type)
 from .transparency import is_transparent  # noqa: E402
 
 TOP_KEYS = 5
@@ -39,6 +39,7 @@ class HeatmapPage(Adw.Bin):
     legend: HeatLegend = Gtk.Template.Child()
     total_label: Gtk.Label = Gtk.Template.Child()
     total_caption: Gtk.Label = Gtk.Template.Child()
+    daily_group: DailyGroup = Gtk.Template.Child()
     top_list: Gtk.ListBox = Gtk.Template.Child()
 
     def __init__(self) -> None:
@@ -184,6 +185,7 @@ class HeatmapPage(Adw.Bin):
         total = sum(counts.values())
         self.total_label.set_label(heat.format_count(total))
         self.total_caption.set_label(ngettext("key press", "key presses", total))
+        self.daily_group.show_days(self.service, self.period(), layer, self.app_filter())
         self._fill_top_keys(counts, total, layer)
 
     def _show(self, name: str) -> None:

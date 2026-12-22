@@ -58,6 +58,51 @@ class OnScreenKeysTests(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_DISPLAY, "needs a display")
+class DesktopRuleTests(unittest.TestCase):
+    LAYOUT = Layout("x", "X", (), (Layer(0, "Base", None, ()), Layer(1, "Game", None, ())))
+
+    def dialog(self, rule: AppRule | None = None, desktop: bool = True):
+        from vibemapp.ui.rule_dialog import DesktopState, RuleDialog
+        state = DesktopState("2", ("1", "2"), "Danish", ("English (US)", "Danish"))
+        return RuleDialog(layout=self.LAYOUT, running=[], existing=[], on_done=lambda _r: None,
+                          rule=rule, desktop=state if desktop else None)
+
+    def test_kinds_only_where_supported(self) -> None:
+        self.assertTrue(self.dialog().desktop_kinds_group.get_visible())
+        self.assertFalse(self.dialog(desktop=False).desktop_kinds_group.get_visible())
+
+    def test_new_workspace_rule(self) -> None:
+        dialog = self.dialog()
+        dialog.on_kind_activated(dialog.kind_workspace_row)
+        self.assertEqual(dialog.workspace_row.get_text(), "2")       # the active one
+        self.assertFalse(dialog.title_group.get_visible())
+        self.assertFalse(dialog.app_group.get_visible())
+        dialog.workspace_row.set_text(" special:magic ")
+        built = dialog.build_rule()
+        self.assertEqual((built.match, built.app_class, built.title_pattern),
+                         (RuleMatch.WORKSPACE, "special:magic", None))
+        self.assertTrue(dialog.save_button.get_sensitive())
+        dialog.workspace_row.set_text("  ")
+        self.assertFalse(dialog.save_button.get_sensitive())
+
+    def test_new_keyboard_layout_rule(self) -> None:
+        dialog = self.dialog()
+        dialog.on_kind_activated(dialog.kind_keyboard_layout_row)
+        self.assertEqual(dialog.build_rule().app_class, "Danish")     # the selected one
+        dialog.keyboard_layout_row.set_selected(0)
+        built = dialog.build_rule()
+        self.assertEqual((built.match, built.app_class), (RuleMatch.KEYBOARD_LAYOUT,
+                                                          "English (US)"))
+
+    def test_edit_keeps_a_layout_that_is_no_longer_configured(self) -> None:
+        rule = AppRule("German", "German", 1, match=RuleMatch.KEYBOARD_LAYOUT, enabled=False)
+        for desktop in (True, False):
+            built = self.dialog(rule, desktop).build_rule()
+            self.assertEqual((built.app_class, built.match, built.layer_index, built.enabled),
+                             ("German", RuleMatch.KEYBOARD_LAYOUT, 1, False))
+
+
+@unittest.skipUnless(HAVE_DISPLAY, "needs a display")
 class PrefilledAppTests(unittest.TestCase):
     def test_opens_on_details_for_the_app(self) -> None:
         from gi.repository import Gio

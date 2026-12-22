@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 from vibemapp.backend import zsa_service
-from vibemapp.backend.heatmap import HeatmapStore
+from vibemapp.backend.heatmap import HeatmapStore, fill_days
 from vibemapp.backend.oryx import OryxConnection
 from vibemapp.backend.oryx_api import LayoutCache, LayoutRepository
 from vibemapp.backend.zsa_service import ZsaKeyboardService
@@ -63,6 +63,30 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(s.counts(HeatmapPeriod.WEEK), {9: 1})
         self.assertEqual(s.counts(HeatmapPeriod.ALL), {5: 4, 7: 1, 9: 1})
         self.assertEqual(s.counts("week"), {9: 1})
+
+    def test_daily(self) -> None:
+        s = self.store
+        self.assertEqual([d.presses for d in s.daily()], [0])       # just today
+        s.record(0, 1)
+        s.record(1, 1)
+        s.record(1, 2, app="kitty")
+        self.clock.advance(3)
+        s.record(0, 1)
+        days = s.daily()
+        self.assertEqual([d.presses for d in days], [3, 0, 0, 1])
+        self.assertEqual((days[0].day, days[-1].day),
+                         (dt.date(2026, 10, 10), dt.date(2026, 10, 13)))
+        self.assertEqual([d.presses for d in s.daily(2)], [0, 1])
+        self.assertEqual([d.presses for d in s.daily(5)], [0, 3, 0, 0, 1])
+        self.assertEqual([d.presses for d in s.daily(4, layer=1)], [2, 0, 0, 0])
+        self.assertEqual([d.presses for d in s.daily(4, app="kitty")], [1, 0, 0, 0])
+        self.assertEqual([d.presses for d in s.daily(4, layer=0, app="kitty")], [0] * 4)
+        s.set_layout(None)
+        self.assertEqual(s.daily(), [])
+
+    def test_fill_days_skips_leading_empty_days(self) -> None:
+        days = fill_days({"2026-10-01": 0, "2026-10-09": 2}, None, dt.date(2026, 10, 10))
+        self.assertEqual([d.presses for d in days], [2, 0])
 
     def test_persistence_roundtrip_and_privacy(self) -> None:
         self.store.record(0, 1)

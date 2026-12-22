@@ -51,6 +51,35 @@ class MatchingTests(unittest.TestCase):
         self.assertIsNotNone(rm.validate_pattern("Downloads("))
 
 
+class DesktopRuleTests(unittest.TestCase):
+    """Workspace and keyboard layout rules; mirrors the engine's semantics."""
+
+    WORKSPACE = AppRule("3", "Workspace 3", 2, match=RuleMatch.WORKSPACE)
+    DANISH = AppRule("Danish", "Danish", 3, match=RuleMatch.KEYBOARD_LAYOUT)
+
+    def test_matching(self) -> None:
+        rules = [self.WORKSPACE, self.DANISH, rule("kitty", 1)]
+        self.assertEqual(rm.target_layer(rules, 0, "kitty", "", None, "3", "Danish")[0], 2)
+        self.assertEqual(rm.target_layer(rules, 0, "kitty", "", None, "1", "Danish")[0], 3)
+        self.assertEqual(rm.target_layer(rules, 0, "kitty", "", None, "1", None)[0], 1)
+        self.assertEqual(rm.target_layer(rules, 0, "", "", None, "3")[0], 2)
+
+    def test_added_first_in_their_own_order(self) -> None:
+        rules = rm.add_rule([rule("a", 0), rule("b", 1)], self.WORKSPACE)
+        rules = rm.add_rule(rules, self.DANISH)
+        self.assertEqual([r.app_class for r in rules], ["3", "Danish", "a", "b"])
+
+    def test_shadowed_only_by_the_same_target(self) -> None:
+        everything = AppRule(".*", "Pattern", 1, match=RuleMatch.CLASS_PATTERN)
+        self.assertEqual(rm.shadowed_rules([everything, self.WORKSPACE, self.DANISH]), set())
+        self.assertEqual(rm.shadowed_rules([self.WORKSPACE, rule("3", 1), self.WORKSPACE]), {2})
+
+    def test_the_focused_windows_rule_is_its_app_rule(self) -> None:
+        rules = [self.WORKSPACE, rule("kitty", 1)]
+        self.assertEqual(rm.rule_for_window(rules, "kitty", ""), 1)
+        self.assertIsNone(rm.rule_for_window(rules, "3", ""))
+
+
 class EditingTests(unittest.TestCase):
     def setUp(self) -> None:
         self.rules = [rule("a", 0), rule("b", 1), rule("c", 2)]

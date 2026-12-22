@@ -1,14 +1,15 @@
 """Add/Edit Rule dialog.
 
-Step 1 picks what the rule matches (an app, all Steam games or a window class
-pattern); the details page then sets the layer and optional
+Step 1 picks what the rule matches (an app, all Steam games, the active workspace,
+the keyboard layout or a window class pattern); the details page then sets the layer and
+optional
 title pattern. Editing opens straight on the details page.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Callable
 
 import gi
@@ -18,6 +19,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, Gtk  # noqa: E402
 
 from ..models import AppRule, Layout, RuleMatch, RunningApp  # noqa: E402
+from ..service import KeyboardService  # noqa: E402
 from .apps import AppEntry, AppIndex  # noqa: E402
 from . import overlay_page  # noqa: E402
 from .i18n import _  # noqa: E402
@@ -28,8 +30,28 @@ from .rules_model import (classes_matching, is_own_app_class, layer_label,  # no
 
 GAMING_ICON = "input-gaming-symbolic"
 PATTERN_ICON = "edit-find-symbolic"
+WORKSPACE_ICON = "video-display-symbolic"
+# Our own copy: Breeze's input-keyboard-symbolic is a blank square at 32 px.
+KEYBOARD_LAYOUT_ICON = "vibemapp-keyboard-symbolic"
 PATTERN_EXAMPLE = "steam_app_.*"
 PREVIEW_LIMIT = 4
+
+
+@dataclass(frozen=True)
+class DesktopState:
+    """What workspace and keyboard layout rules can match right now."""
+    workspace: str | None = None
+    workspaces: tuple[str, ...] = ()
+    keyboard_layout: str | None = None
+    keyboard_layouts: tuple[str, ...] = ()
+
+    @classmethod
+    def of(cls, service: KeyboardService) -> DesktopState | None:
+        """None when this desktop doesn't report them."""
+        if not service.desktop_rules_supported():
+            return None
+        return cls(service.get_active_workspace(), tuple(service.list_workspaces()),
+                   service.get_keyboard_layout(), tuple(service.list_keyboard_layouts()))
 
 
 def steam_game_icon(app_id: str | None) -> Gio.Icon:
@@ -70,6 +92,11 @@ def rule_presentation(rule: AppRule) -> tuple[str, str, Gio.Icon]:
         return (rule.display_name or _("Window Class Pattern"),
                 _("Pattern: {pattern}").format(pattern=rule.app_class),
                 Gio.ThemedIcon.new(PATTERN_ICON))
+    if rule.match == RuleMatch.WORKSPACE:
+        return (_("Workspace {name}").format(name=rule.app_class), _("Active workspace"),
+                Gio.ThemedIcon.new(WORKSPACE_ICON))
+    if rule.match == RuleMatch.KEYBOARD_LAYOUT:
+        return rule.app_class, _("Keyboard layout"), Gio.ThemedIcon.new(KEYBOARD_LAYOUT_ICON)
     entry = AppIndex.get().entry_for(rule.app_class, icon_name=rule.icon_name,
                                      fallback_name=rule.display_name)
     return rule.display_name or entry.name, rule.app_class, entry.icon
@@ -115,6 +142,9 @@ class RuleDialog(Adw.Dialog):
     kind_app_row: Adw.ActionRow = Gtk.Template.Child()
     kind_steam_any_row: Adw.ActionRow = Gtk.Template.Child()
     kind_steam_any_row_icon: Gtk.Image = Gtk.Template.Child()
+    desktop_kinds_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    kind_workspace_row: Adw.ActionRow = Gtk.Template.Child()
+    kind_keyboard_layout_row: Adw.ActionRow = Gtk.Template.Child()
     kind_pattern_row: Adw.ActionRow = Gtk.Template.Child()
     apps_page: Adw.NavigationPage = Gtk.Template.Child()
     details_page: Adw.NavigationPage = Gtk.Template.Child()
@@ -132,6 +162,12 @@ class RuleDialog(Adw.Dialog):
     class_pattern_group: Adw.PreferencesGroup = Gtk.Template.Child()
     class_pattern_row: Adw.EntryRow = Gtk.Template.Child()
     class_pattern_hint: Gtk.Label = Gtk.Template.Child()
+    workspace_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    workspace_row: Adw.EntryRow = Gtk.Template.Child()
+    workspace_hint: Gtk.Label = Gtk.Template.Child()
+    keyboard_layout_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    keyboard_layout_row: Adw.ComboRow = Gtk.Template.Child()
+    title_group: Adw.PreferencesGroup = Gtk.Template.Child()
     layer_row: Adw.ComboRow = Gtk.Template.Child()
     pattern_row: Adw.EntryRow = Gtk.Template.Child()
     pattern_hint: Gtk.Label = Gtk.Template.Child()
@@ -145,7 +181,8 @@ class RuleDialog(Adw.Dialog):
                  existing: list[AppRule], on_done: Callable[[AppRule], None],
                  rule: AppRule | None = None,
                  on_remove: Callable[[], None] | None = None,
-                 app: AppEntry | None = None) -> None:
+                 app: AppEntry | None = None,
+                 desktop: DesktopState | None = None) -> None:
         super().__init__()
         self._layout = layout
         self._running = [r for r in running if r.app_class and not is_own_app_class(r.app_class)]
@@ -158,6 +195,14 @@ class RuleDialog(Adw.Dialog):
         self._entry: AppEntry | None = None     # APP and STEAM_GAME targets
         self._target = ""                       # app_class stored in the rule
         self._index = AppIndex.get()
+        self._desktop = desktop or DesktopState()
+        self.desktop_kinds_group.set_visible(desktop is not None)
+        self._keyboard_layouts = list(self._desktop.keyboard_layouts)
+        if (rule is not None and rule.match == RuleMatch.KEYBOARD_LAYOUT
+                and rule.app_class not in self._keyboard_layouts):
+            self._keyboard_layouts.append(rule.app_class)
+        self.keyboard_layout_row.set_model(Gtk.StringList.new(self._keyboard_layouts))
+        self.kind_keyboard_layout_row.set_sensitive(bool(self._keyboard_layouts))
 
         self.remove_group.set_visible(rule is not None and on_remove is not None)
         # Nothing on screen without layer-shell (GNOME, or the package missing);
@@ -204,6 +249,15 @@ class RuleDialog(Adw.Dialog):
             self._show_details(RuleMatch.STEAM_GAME, "",
                                AppEntry("", _("All Steam Games"), steam_client_icon()),
                                subtitle=_("Any game launched from Steam"))
+        elif row is self.kind_workspace_row:
+            if not self.workspace_row.get_text():
+                self.workspace_row.set_text(self._desktop.workspace or "")
+            self._show_details(RuleMatch.WORKSPACE, "", None)
+            self.workspace_row.grab_focus()
+        elif row is self.kind_keyboard_layout_row:
+            self._select_keyboard_layout(self._desktop.keyboard_layout)
+            self._show_details(RuleMatch.KEYBOARD_LAYOUT, "", None)
+            self.set_focus(self.keyboard_layout_row)
         elif row is self.kind_pattern_row:
             if not self.class_pattern_row.get_text():
                 self.class_pattern_row.set_text(PATTERN_EXAMPLE)
@@ -215,10 +269,20 @@ class RuleDialog(Adw.Dialog):
         if rule.match == RuleMatch.CLASS_PATTERN:
             self.class_pattern_row.set_text(rule.app_class)
             self._show_details(RuleMatch.CLASS_PATTERN, "", None, push=False)
+        elif rule.match == RuleMatch.WORKSPACE:
+            self.workspace_row.set_text(rule.app_class)
+            self._show_details(RuleMatch.WORKSPACE, "", None, push=False)
+        elif rule.match == RuleMatch.KEYBOARD_LAYOUT:
+            self._select_keyboard_layout(rule.app_class)
+            self._show_details(RuleMatch.KEYBOARD_LAYOUT, "", None, push=False)
         else:
             self._show_details(rule.match, rule.app_class,
                                AppEntry(rule.app_class, title, icon),
                                subtitle=subtitle, push=False)
+
+    def _select_keyboard_layout(self, name: str | None) -> None:
+        if name in self._keyboard_layouts:
+            self.keyboard_layout_row.set_selected(self._keyboard_layouts.index(name))
 
     # --- step 2a: apps ---------------------------------------------------
 
@@ -298,8 +362,17 @@ class RuleDialog(Adw.Dialog):
         self._target = target
         self._entry = entry
         is_pattern = kind == RuleMatch.CLASS_PATTERN
-        self.app_group.set_visible(not is_pattern)
+        self.app_group.set_visible(not is_pattern and not kind.is_desktop)
         self.class_pattern_group.set_visible(is_pattern)
+        self.workspace_group.set_visible(kind == RuleMatch.WORKSPACE)
+        self.keyboard_layout_group.set_visible(kind == RuleMatch.KEYBOARD_LAYOUT)
+        self.title_group.set_visible(not kind.is_desktop)
+        self.layer_row.set_subtitle(
+            _("Switch to this layer while the workspace is active")
+            if kind == RuleMatch.WORKSPACE
+            else _("Switch to this layer while the keyboard layout is selected")
+            if kind == RuleMatch.KEYBOARD_LAYOUT
+            else _("Switch to this layer when a matching window is focused"))
         if entry is not None:
             self.app_row.set_title(entry.name)
             self.app_row.set_subtitle(subtitle)
@@ -307,7 +380,7 @@ class RuleDialog(Adw.Dialog):
         self._validate()
         if push:
             self.nav.push(self.details_page)
-            if not is_pattern:
+            if not is_pattern and not kind.is_desktop:
                 self.set_focus(self.layer_row)
 
     def _open_titles(self) -> list[str]:
@@ -348,7 +421,19 @@ class RuleDialog(Adw.Dialog):
         hint.add_css_class("dim-label")
         return True
 
+    def _validate_workspace(self) -> bool:
+        workspaces = self._desktop.workspaces
+        self.workspace_hint.set_visible(bool(workspaces))
+        self.workspace_hint.set_label(
+            _("Open workspaces: {names}").format(names=", ".join(workspaces)))
+        return bool(self.workspace_row.get_text().strip())
+
     def _validate(self) -> bool:
+        if self._kind.is_desktop:        # no window title to match
+            valid = (self._validate_workspace() if self._kind == RuleMatch.WORKSPACE
+                     else self._selected_keyboard_layout() is not None)
+            self.save_button.set_sensitive(valid)
+            return valid
         target_ok = (self._validate_class_pattern() if self._kind == RuleMatch.CLASS_PATTERN
                      else self._entry is not None)
         pattern = self.pattern_row.get_text()
@@ -382,6 +467,15 @@ class RuleDialog(Adw.Dialog):
         self.save_button.set_sensitive(valid)
         return valid
 
+    def _selected_keyboard_layout(self) -> str | None:
+        selected = self.keyboard_layout_row.get_selected()
+        return (self._keyboard_layouts[selected]
+                if 0 <= selected < len(self._keyboard_layouts) else None)
+
+    @Gtk.Template.Callback()
+    def on_workspace_changed(self, _row: Adw.EntryRow) -> None:
+        self._validate()
+
     @Gtk.Template.Callback()
     def on_class_pattern_changed(self, _row: Adw.EntryRow) -> None:
         self._validate()
@@ -412,6 +506,14 @@ class RuleDialog(Adw.Dialog):
         if layer == Gtk.INVALID_LIST_POSITION:
             layer = 0
         enabled = self._editing.enabled if self._editing else True
+        if self._kind == RuleMatch.WORKSPACE:
+            name = self.workspace_row.get_text().strip()
+            return AppRule(name, _("Workspace {name}").format(name=name), int(layer),
+                           enabled=enabled, icon_name=WORKSPACE_ICON, match=self._kind)
+        if self._kind == RuleMatch.KEYBOARD_LAYOUT:
+            name = self._selected_keyboard_layout() or ""
+            return AppRule(name, name, int(layer), enabled=enabled,
+                           icon_name=KEYBOARD_LAYOUT_ICON, match=self._kind)
         if self._kind == RuleMatch.CLASS_PATTERN:
             pattern = self.class_pattern_row.get_text().strip()
             name = (self._editing.display_name if self._editing
@@ -444,8 +546,10 @@ def present_rule_dialog(parent: Gtk.Widget, *, layout: Layout,
                         on_done: Callable[[AppRule], None],
                         rule: AppRule | None = None,
                         on_remove: Callable[[], None] | None = None,
-                        app: AppEntry | None = None) -> RuleDialog:
+                        app: AppEntry | None = None,
+                        desktop: DesktopState | None = None) -> RuleDialog:
     dialog = RuleDialog(layout=layout, running=running, existing=existing,
-                        on_done=on_done, rule=rule, on_remove=on_remove, app=app)
+                        on_done=on_done, rule=rule, on_remove=on_remove, app=app,
+                        desktop=desktop)
     dialog.present(parent)
     return dialog

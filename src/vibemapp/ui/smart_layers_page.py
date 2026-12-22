@@ -21,7 +21,8 @@ from .apps import AppEntry, AppIndex  # noqa: E402
 from .controller import DeviceController  # noqa: E402
 from .i18n import _, ngettext  # noqa: E402
 from .resources import ui_file  # noqa: E402
-from .rule_dialog import present_rule_dialog, rule_presentation, steam_game_icon  # noqa: E402
+from .rule_dialog import (DesktopState, present_rule_dialog, rule_presentation,  # noqa: E402
+                          steam_game_icon)
 from .widgets import LayerDot  # noqa: E402
 
 DRAG_PREFIX = "kml-rule:"
@@ -142,8 +143,11 @@ class RuleRow(Adw.ActionRow):
         line = " · ".join(parts)
         if self._shadowed:
             line += "\n" + _("Never used: an earlier rule always matches first")
+        elif self.rule.match.is_desktop and not self.page.desktop_rules_supported:
+            line += "\n" + _("Never used: this needs Hyprland")
         elif self._matching and self.rule.enabled:
-            line += "\n" + _("Matches the focused window")
+            line += "\n" + (_("Active now") if self.rule.match.is_desktop
+                            else _("Matches the focused window"))
         self.set_subtitle(line)
 
     # --- editing ---------------------------------------------------------
@@ -312,6 +316,8 @@ class SmartLayersPage(Adw.Bin):
     status_chevron: Gtk.Image = Gtk.Template.Child()
     rules_group: Adw.PreferencesGroup = Gtk.Template.Child()
     rules_list: Gtk.ListBox = Gtk.Template.Child()
+    hold_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    hold_row: Adw.ComboRow = Gtk.Template.Child()
     fallback_group: Adw.PreferencesGroup = Gtk.Template.Child()
     fallback_row: Adw.ComboRow = Gtk.Template.Child()
     rules_menu_button: Gtk.MenuButton = Gtk.Template.Child()
@@ -326,6 +332,7 @@ class SmartLayersPage(Adw.Bin):
         self._focus: FocusedWindow | None = None
         self._fallback_handler = self.fallback_row.connect(
             "notify::selected", self._on_fallback_selected)
+        self._hold_handler = self.hold_row.connect("notify::selected", self._on_hold_selected)
         self._placeholder_title = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER)
         self._placeholder_title.add_css_class("heading")
         self._placeholder_body = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER)
@@ -371,6 +378,8 @@ class SmartLayersPage(Adw.Bin):
             (service, service.connect("focus-source-changed", self._on_focus_source_changed)),
             (service, service.connect("layer-changed", lambda *_a: self._update_status())),
             (service, service.connect("rule-applied", lambda *_a: self._update_status())),
+            (service, service.connect("layer-hold-changed", self._on_hold_changed)),
+            (service, service.connect("desktop-state-changed", lambda *_a: self._update_status())),
             (service, service.connect("notify::smart-layers-enabled",
                                       lambda *_a: self._update_status())),
             (controller, controller.connect("notify::state",
@@ -403,6 +412,10 @@ class SmartLayersPage(Adw.Bin):
         return (self.controller is not None and self.controller.state == "ready"
                 and self._layout is not None)
 
+    @property
+    def desktop_rules_supported(self) -> bool:
+        return self.service is not None and self.service.desktop_rules_supported()
+
     def _reload(self, force: bool = False) -> None:
         assert self.service is not None and self.controller is not None
         self._sync_banner()
@@ -414,6 +427,7 @@ class SmartLayersPage(Adw.Bin):
             self._rules = rules
             self._rebuild_rules()
         self._sync_fallback()
+        self._sync_hold()
         self._sync_sensitivity()
         self._update_status()
 
@@ -421,6 +435,7 @@ class SmartLayersPage(Adw.Bin):
         editable = self.editable
         self.rules_group.set_sensitive(editable)
         self.fallback_group.set_sensitive(editable)
+        self.hold_group.set_sensitive(editable)
         self._file_action("import").set_enabled(editable)
         self._file_action("export").set_enabled(editable and bool(self._rules))
         if editable:
@@ -468,22 +483,45 @@ class SmartLayersPage(Adw.Bin):
             child = child.get_next_sibling()
         return rows
 
-    def _sync_fallback(self) -> None:
-        assert self.service is not None
-        layout = self._layout
-        labels = [_("Don't Change")]
-        if layout is not None:
-            labels += [rm.layer_label(layer, layer.index) for layer in layout.layers]
-        self.fallback_row.handler_block(self._fallback_handler)
-        model = self.fallback_row.get_model()
+    def _sync_layer_row(self, row: Adw.ComboRow, handler: int, none_label: str,
+                        value: int | None) -> None:
+        """Show ``value`` in a row that lists ``none_label`` (None), then the layers."""
+        labels = [none_label]
+        if self._layout is not None:
+            labels += [rm.layer_label(layer, layer.index) for layer in self._layout.layers]
+        row.handler_block(handler)
+        model = row.get_model()
         current = ([model.get_string(i) for i in range(model.get_n_items())]
                    if isinstance(model, Gtk.StringList) else None)
         if current != labels:
-            self.fallback_row.set_model(Gtk.StringList.new(labels))
-        fallback = self.service.get_fallback_layer() if layout is not None else None
-        selected = 0 if fallback is None else min(fallback + 1, len(labels) - 1)
-        self.fallback_row.set_selected(selected)
-        self.fallback_row.handler_unblock(self._fallback_handler)
+            row.set_model(Gtk.StringList.new(labels))
+        row.set_selected(0 if value is None or self._layout is None
+                         else min(value + 1, len(labels) - 1))
+        row.handler_unblock(handler)
+
+    def _sync_fallback(self) -> None:
+        assert self.service is not None
+        self._sync_layer_row(self.fallback_row, self._fallback_handler, _("Don't Change"),
+                             self.service.get_fallback_layer())
+
+    def _sync_hold(self) -> None:
+        assert self.service is not None
+        self._sync_layer_row(self.hold_row, self._hold_handler, _("Off"),
+                             self.service.get_layer_hold())
+
+    def _on_hold_changed(self, _service: KeyboardService) -> None:
+        self._sync_hold()
+        self._update_status()
+
+    def _on_hold_selected(self, row: Adw.ComboRow, _pspec: object) -> None:
+        if self.service is None or not self.editable:
+            return
+        selected = row.get_selected()
+        if selected == Gtk.INVALID_LIST_POSITION:
+            return
+        value = None if selected == 0 else int(selected) - 1
+        if value != self.service.get_layer_hold():
+            self.service.hold_layer(value)
 
     def _on_fallback_selected(self, row: Adw.ComboRow, _pspec: object) -> None:
         if self.service is None or not self.editable:
@@ -545,14 +583,11 @@ class SmartLayersPage(Adw.Bin):
                              if self.service.focus_source_available()
                              else _("Focus tracking is unavailable"))
             self.status_icon.set_from_icon_name("focus-windows-symbolic")
-            target_label.set_label("")
-            self._set_status_action(None)
-            for rule_row in self._rows():
-                rule_row.set_matching(False)
-            return
-
-        app_class, title, steam_id = focus.app_class, focus.title, focus.steam_app_id
-        if steam_id:
+        app_class, title, steam_id = ((focus.app_class, focus.title, focus.steam_app_id)
+                                      if focus is not None else ("", "", None))
+        if focus is None:
+            pass
+        elif steam_id:
             name = focus.steam_game_name or _("Steam Game {id}").format(id=steam_id)
             row.set_title(_("Focused: {game} (Steam)").format(game=name))
             self.status_icon.set_from_gicon(steam_game_icon(steam_id))
@@ -560,32 +595,40 @@ class SmartLayersPage(Adw.Bin):
             entry = AppIndex.get().entry_for(app_class)
             row.set_title(_("Focused: {app}").format(app=entry.name))
             self.status_icon.set_from_gicon(entry.icon)
-        row.set_subtitle(title or app_class)
+        if focus is not None:
+            row.set_subtitle(title or app_class)
 
         match_pos = None
+        target_label.set_tooltip_text(None)
         if self._layout is None:
-            target_label.set_label(_("No layout loaded"))
+            target_label.set_label(_("No layout loaded") if focus is not None else "")
             target_label.add_css_class("dim-label")
         else:
             fallback = self.service.get_fallback_layer()
-            target, rule = rm.target_layer(self._rules, fallback, app_class, title, steam_id)
+            target, rule = rm.target_layer(
+                self._rules, fallback, app_class, title, steam_id,
+                self.service.get_active_workspace(), self.service.get_keyboard_layout())
             layers = self._layout.layers
             layer = layers[target] if target is not None and 0 <= target < len(layers) else None
             if rule is not None:
                 match_pos = self._rules.index(rule)
                 target_label.set_label("→ " + rm.layer_label(layer, target))
+            elif focus is None:
+                target_label.set_label("")
             elif fallback is None:
                 target_label.set_label(_("No rule — layer unchanged"))
             else:
                 target_label.set_label(_("No rule — fallback to {layer}").format(
                     layer=rm.layer_label(layer, target)))
-            if not self.service.props.smart_layers_enabled:
+            held = self.service.get_layer_hold()
+            if held is not None:
+                target_label.set_label(_("Held on {layer}").format(layer=rm.layer_label(
+                    layers[held] if held < len(layers) else None, held)))
+            elif not self.service.props.smart_layers_enabled:
                 target_label.add_css_class("dim-label")
                 target_label.set_tooltip_text(_("Smart Layers is off"))
-            else:
-                target_label.set_tooltip_text(None)
         self._set_status_action(
-            None if not self.editable
+            None if focus is None or not self.editable
             else rm.rule_for_window(self._rules, app_class, title, steam_id) is not None)
         for rule_row in self._rows():
             rule_row.set_matching(rule_row.position == match_pos)
@@ -642,7 +685,9 @@ class SmartLayersPage(Adw.Bin):
         before = list(self._rules)
         removed = before[position]
         self._commit(rm.remove_rule(before, position))
-        toast = Adw.Toast(title=_("Rule for {app} removed").format(app=removed.display_name),
+        toast = Adw.Toast(title=_("Rule for {app} removed").format(
+                              app=rule_presentation(removed)[0] if removed.match.is_desktop
+                              else removed.display_name),
                           button_label=_("_Undo"), priority=Adw.ToastPriority.HIGH)
 
         def undo(_toast: Adw.Toast) -> None:
@@ -684,7 +729,8 @@ class SmartLayersPage(Adw.Bin):
 
         present_rule_dialog(self, layout=self._layout,
                             running=self.service.list_running_apps(),
-                            existing=self._rules, on_done=done, app=app)
+                            existing=self._rules, on_done=done, app=app,
+                            desktop=DesktopState.of(self.service))
 
     def edit_rule(self, position: int) -> None:
         if not self.editable or self._layout is None or self.service is None:
@@ -707,7 +753,7 @@ class SmartLayersPage(Adw.Bin):
         present_rule_dialog(self, layout=self._layout,
                             running=self.service.list_running_apps(),
                             existing=self._rules, on_done=done, rule=original,
-                            on_remove=remove)
+                            on_remove=remove, desktop=DesktopState.of(self.service))
 
     # --- rule files ------------------------------------------------------
 

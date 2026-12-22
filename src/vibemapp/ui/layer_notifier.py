@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Callable
 
-from ..models import FocusedWindow
+from ..models import AppRule, FocusedWindow, RuleMatch
 from ..service import KeyboardService
 from . import rules_model as rm
 from .i18n import _
@@ -67,6 +67,14 @@ def focused_app_name(window: FocusedWindow,
         from .apps import AppIndex
         return AppIndex.get().display_name(window.app_class)
     return app_name(window.app_class)
+
+
+def desktop_rule_name(rule: AppRule) -> str:
+    """What a workspace or keyboard layout rule matched: "workspace 3", "Danish"."""
+    if rule.match == RuleMatch.WORKSPACE:
+        # Translators: inserted in "Switched for {app}"
+        return _("workspace {name}").format(name=rule.app_class)
+    return rule.app_class
 
 
 class LayerNotifier:
@@ -135,7 +143,8 @@ class LayerNotifier:
 
     def _describe(self, service: KeyboardService,
                   app_class: str) -> tuple[str | None, bool]:
-        """``(app name, is fallback)`` for the window that caused the switch.
+        """``(app name, is fallback)`` for what caused the switch: the focused
+        window, or the workspace or keyboard layout of the rule that won.
 
         The signal's ``app_class`` is the rule's, not the window's (a regex for
         pattern rules, an app id or "" for Steam rules), so the name comes from
@@ -143,12 +152,15 @@ class LayerNotifier:
         rules are checked again to tell them apart.
         """
         window = service.get_focused_window()
-        if window is None or rm.is_own_app_class(window.app_class):
+        known = window is not None and not rm.is_own_app_class(window.app_class)
+        _target, rule = rm.target_layer(
+            service.get_rules(), service.get_fallback_layer(),
+            window.app_class if known else "", window.title if known else "",
+            window.steam_app_id if known else None,
+            service.get_active_workspace(), service.get_keyboard_layout())
+        if rule is not None and rule.match.is_desktop:
+            return desktop_rule_name(rule), False
+        if not known:
             return None, app_class == ""
-        fallback = False
-        if app_class == "":
-            _target, rule = rm.target_layer(
-                service.get_rules(), service.get_fallback_layer(),
-                window.app_class, window.title, window.steam_app_id)
-            fallback = rule is None
+        fallback = app_class == "" and rule is None
         return focused_app_name(window, self._app_name), fallback
