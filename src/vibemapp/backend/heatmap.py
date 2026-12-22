@@ -33,7 +33,7 @@ import re
 import tempfile
 from typing import Any, Callable
 
-from ..models import HeatmapApp, HeatmapPeriod
+from ..models import DayCount, HeatmapApp, HeatmapPeriod
 
 log = logging.getLogger(__name__)
 
@@ -54,6 +54,16 @@ def default_heatmap_dir() -> str:
 
 def _safe(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]", "_", name) or "_"
+
+
+def fill_days(presses: dict[str, int], days: int | None, today: dt.date) -> list[DayCount]:
+    """``{ISO day: presses}`` as one entry per day up to today, gaps as 0; the last
+    ``days`` days, or (None) everything since the first day with presses."""
+    if days is None:
+        first = min((d for d, n in presses.items() if n), default=today.isoformat())
+        days = (today - dt.date.fromisoformat(first)).days + 1
+    span = (today - dt.timedelta(days=back) for back in range(days - 1, -1, -1))
+    return [DayCount(day, presses.get(day.isoformat(), 0)) for day in span]
 
 
 def period_start(period: HeatmapPeriod, today: dt.date) -> dt.date | None:
@@ -197,6 +207,18 @@ class HeatmapStore:
                     for idx, n in keys.items():
                         out[idx] = out.get(idx, 0) + n
         return out
+
+    def daily(self, days: int | None = None, layer: int | None = None,
+              app: str | None = None) -> list[DayCount]:
+        """Presses per day, oldest first, ending today (see ``fill_days``)."""
+        if self._layout_id is None:
+            return []
+        presses: dict[str, int] = {}
+        for day, entry in self._days.items() if app is None else self._app_days.items():
+            layers = entry if app is None else entry.get(app, {})
+            presses[day] = sum(sum(keys.values()) for lay, keys in layers.items()
+                               if layer is None or lay == layer)
+        return fill_days(presses, days, self._clock())
 
     def apps(self, period: HeatmapPeriod) -> list[HeatmapApp]:
         """Apps with presses in ``period``, most presses first, then by name."""
@@ -397,4 +419,4 @@ def _parse_layers_by_day(raw_days: dict) -> dict[str, dict[int, dict[int, int]]]
     return days
 
 
-__all__ = ["HeatmapStore", "default_heatmap_dir", "period_start"]
+__all__ = ["HeatmapStore", "fill_days", "default_heatmap_dir", "period_start"]

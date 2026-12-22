@@ -1,6 +1,6 @@
 # Progress / handoff
 
-**Last updated:** 2026-12-11. **Latest release:** 3.0.0 (details in `CHANGELOG.md`).
+**Last updated:** 2026-12-22. **Latest release:** 3.0.0 (details in `CHANGELOG.md`).
 How things work: `docs/SPEC.md`.
 
 ## Current state
@@ -32,6 +32,9 @@ How things work: `docs/SPEC.md`.
   sessions with default configs (2026-12-10); rules beyond a simple app rule, the window list
   and monitor follow not checked there. labwc only headless, river and Wayfire not at all. The overlay showed there, too big on the laptop; the 40 % height cap isn't tried on it yet. Start at Login writes an XDG autostart entry,
   which niri and Sway don't run by themselves (README gives their config lines instead).
+- 3.1 in a real Hyprland session with the keyboard (built against a mock and a fake socket):
+  workspace and keyboard layout rules (the ZSA keyboard's name in `j/devices` is assumed),
+  Hold Layer, and `--layer --watch --json` in Waybar and Noctalia.
 - AUR: a real clean-chroot build, the SSH push, and installing with paru or yay.
 - Key tester chatter: event times are taken when `key-event` reaches the main loop, so a
   delayed batch could make two real presses look closer than they were. Test with a real
@@ -41,14 +44,17 @@ How things work: `docs/SPEC.md`.
   the cached layout JSON after changing it in Oryx. Per-key terms are verified to exist.
 
 ## Next steps
-The immediate ones. The milestones after them are in `ROADMAP.md`.
-1. Check the Plasma and GNOME items under "Not verified" in daily use.
-2. Check the remaining Voyager items under "Not verified" above.
+1. Use the 3.1 features on Hyprland for a few days; then 4.0.0 can be released (every item is done).
+2. Check the remaining items under "Not verified" above.
 
 ## Decisions
 - **Vibemapp owns the overlay's behaviour, not the compositor** (e.g. our own fade animation).
-- **Insights is Finger Load only** (2026-10-29): the other metrics didn't earn their place. Their
+- **Insights is Finger Load and Presses per Day**: the other metrics didn't earn their place. Their
   backend stays (additive contract); pair recording is off.
+- **Hold lives in the service, not saved**: every way to set it agrees, and a forgotten hold
+  can't outlast the keyboard. `--layer N` doesn't hold, so a script can't switch off Smart Layers.
+- **Workspace and layout rules go above app rules** when added: below them they'd rarely apply.
+- **The command line never starts the app**: a status bar would otherwise bring it back after Quit.
 - **Overlay requires gtk4-layer-shell, no fallback window**, as long as the UI says what to install.
 - **Overlay settings live on their own sidebar page**, not in Preferences: it has many tweaks.
 - **Hold actions show as an on-screen pill, not a desktop notification** (2026-10-29): holding
@@ -71,7 +77,6 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **Distribution is the AUR, no AppImage or Flatpak:** GTK4 bundling, and the sandbox blocks
   hidraw, the Hyprland socket and `/proc` for Steam.
 - **System Python, PyGObject and libadwaita:** nothing from pip, no Rust toolchain.
-- **Focus source is pluggable (`FocusWatcher`):** Hyprland, KWin and GNOME Shell.
 - **Plasma focus is a KWin script Vibemapp loads itself**, reporting to our unique bus name:
   nothing to install, dev and installed apps get one each. KWin has no focus stream for clients.
 - **GNOME focus is our own Shell extension**, shipped and enabled from the banner: Mutter exposes nothing else.
@@ -81,12 +86,9 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **`uaccess` udev rules instead of ZSA's `plugdev` group:** no group membership needed.
 - **Restore layer 0 on exit:** otherwise the keyboard stays on the last app's layer.
 - **Fallback layer defaults to "Don't change":** least surprising for a new layout.
-- **Ignore our own window's focus:** opening Vibemapp to edit rules shouldn't reset the layer.
-- **Auto-connect is a service property:** the UI binds it to GSettings, so there's one policy.
 - **Heatmap is opt-in and stores counts only:** privacy; typing can't be reconstructed.
 - **Per-app heatmap counts are part of the heatmap opt-in** (window class or Steam game, never
   titles); `days` stays the all-apps total so old files load unchanged.
-- **Ergo score gets its own Insights sidebar page**; the Heatmap page only gains the App filter.
 - **No rule-based coach** (dropped 2026-10-20 after trying it on a Voyager). It
   suggested odd swaps (O↔Æ, Shift↔U); even restricted to non-letter keys it wasn't useful. Letters are
   compared as whole well-known layouts instead (Alternative Layouts), with Æ Ø Å kept in place.
@@ -95,7 +97,6 @@ The immediate ones. The milestones after them are in `ROADMAP.md`.
 - **Transparent keys fall through to the base layer only** (`transparency.BASE_ONLY`): set-layer is
   `layer_move` (only target and base active), and LT/MO layers are reached from the base. A full
   stack walk showed misleading blanks. Switch in `KeyboardView.set_layer` if that changes.
-- **Lighting animation names stay English in every language:** they're the names Oryx shows.
 - **Dev-run conflict is a warning, not a block:** banner with "Quit Installed App".
 
 ## Known issues / dead ends

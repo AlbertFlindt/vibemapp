@@ -47,12 +47,16 @@ Transparent keys show the key they fall through to. Hover a key for details.
 ### Smart Layers
 
 Switches your keyboard's layer when the focused app changes. Rules can match one app, a
-window-class regex or all Steam games, with a fallback layer for everything else. Works on Hyprland, KDE Plasma 6 (through a
+window-class regex or all Steam games, with a fallback layer for everything else. On Hyprland, rules can also
+match the active workspace or the selected keyboard layout, whatever app has focus. Works on Hyprland, KDE Plasma 6 (through a
 small KWin script Vibemapp loads by itself), GNOME 45+ (through the bundled GNOME Shell
 extension: log out and back in after installing, then press Enable on the Smart Layers page),
 niri (its IPC socket) and wlroots compositors such as Sway, river, labwc and Wayfire (through
 `wlr-foreign-toplevel-management`; needs `python-pywayland`). Steam-game rules don't work on
 wlroots compositors, which don't say which process a window belongs to.
+
+**Hold Layer** (on the page, in the tray or from a [script](#status-bars-and-scripts)) keeps one
+layer until you release it, whatever the rules say.
 
 ![Smart Layers rules for Firefox, kitty, Blender and all Steam games](data/screenshots/smart-layers.png)
 
@@ -112,15 +116,15 @@ comes from your layout in Oryx. The page is greyed out on a keyboard without a N
 
 ### Heatmap
 
-Opt-in key-press counts per key, layer and app, for today, the last 7 days or all time. Only
-counts are stored, never what you typed.
+Opt-in key-press counts per key, layer and app, for today, the last 7 days or all time, and
+presses per day. Only counts are stored, never what you typed.
 
 ![Heatmap of key presses over the last 7 days, with the top keys](data/screenshots/heatmap.png)
 
 ### Insights
 
 Finger Load, from the heatmap counts: the share of key presses each finger takes, against a
-comfortable share per finger, and the split between your hands. Filter it by period and app.
+comfortable share per finger, the split between your hands, and presses per day. Filter it by period and app.
 
 <p align="center">
   <img src="data/screenshots/insights.png" alt="Insights page with the finger load chart and hand split" width="600">
@@ -130,11 +134,48 @@ comfortable share per finger, and the split between your hands. Filter it by per
 
 Closing the window keeps Vibemapp, and Smart Layers, running in the tray. On GNOME the tray
 needs the AppIndicator and KStatusNotifierItem Support extension. The menu shows the
-keyboard and current layer, and toggles Smart Layers and the overlay.
+keyboard and current layer, and toggles Smart Layers, Hold Layer and the overlay.
 
 <p align="center">
   <img src="data/screenshots/tray.png" alt="Tray menu with the current layer, Hide Vibemapp, Smart Layers, Show Overlay, Preferences and Quit" width="260">
 </p>
+
+### Status Bars and Scripts
+
+The running app tells and changes the layer from the command line:
+
+| Command | |
+|---|---|
+| `vibemapp --layer` | Print the active layer, e.g. `2 Media` (`--json` for JSON) |
+| `vibemapp --layer --watch` | The same, and a new line at every change |
+| `vibemapp --layer 2`, `--layer next`, `--layer prev` | Switch, until Smart Layers next does |
+| `vibemapp --hold-layer 2` | Switch and stay there; without a number, stay on the active layer |
+| `vibemapp --release-layer` | Let Smart Layers choose again |
+| `vibemapp --toggle-hold` | Hold the active layer, or release the held one |
+
+A Waybar module (add `"custom/layer"` to a `modules-` list). Click for the next layer,
+right-click to hold:
+
+```json
+"custom/layer": {
+    "exec": "vibemapp --layer --watch --json",
+    "return-type": "json",
+    "escape": true,
+    "on-click": "vibemapp --layer next",
+    "on-click-right": "vibemapp --toggle-hold"
+}
+```
+
+Style it with the classes `layer-0`, `layer-1`, …, `held` and `disconnected`. Other bars, such as
+Noctalia, can run the same command. A Hyprland bind (`~/.config/hypr/hyprland.lua`):
+
+```lua
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("vibemapp --toggle-hold"))
+```
+
+Programs can use D-Bus directly: interface `io.github.albertflindt.Vibemapp.Layers` on
+`io.github.albertflindt.Vibemapp`, object `/io/github/albertflindt/Vibemapp`
+(`busctl --user introspect` lists it).
 
 ## Requirements
 

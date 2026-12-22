@@ -22,7 +22,8 @@ Moonlander, ErgoDox EZ, Planck EZ) running Oryx firmware.
  wlr-foreign-toplevel ──► WlrFocusWatcher ──────┴─focus/monitor──► SmartLayersEngine ──set-layer──► OryxConnection ──► /dev/hidrawN
                                                                        ▲ rules (JSON per layout)          │ LAYER/KEYDOWN/KEYUP events
  sysfs / hidraw hotplug ──► DeviceMonitor ──────────────────────────┐   │                                  ▼
- Oryx GraphQL / cache ──► LayoutRepository ──────────────────────► ZsaKeyboardService (KeyboardService) ──signals──► UI, tray, overlay
+ Oryx GraphQL / cache ──► LayoutRepository ──────────────────────► ZsaKeyboardService (KeyboardService) ──signals──► UI, tray, overlay,
+                                                                                                                       LayerBus (D-Bus) ◄── vibemapp --layer
 ```
 
 - **The contract** is `src/vibemapp/models.py` + `service.py`. The UI only talks to a
@@ -125,8 +126,19 @@ The full, verified notes are in the `backend/oryx.py` module docstring. The sour
 - Events from `.socket2.sock`: `activewindow>>class,title` (split on the first comma only),
   `activewindowv2>>`, `closewindow>>`, empty class for no focus, and `focusedmon>>` /
   `focusedmonv2>>` for the overlay's monitor.
-- Read-only queries on `.socket.sock`: `j/clients`, `j/activewindow`, `j/monitors`. Vibemapp
-  never changes Hyprland state.
+- Read-only queries on `.socket.sock`: `j/clients`, `j/activewindow`, `j/monitors`,
+  `j/workspaces`, `j/devices`. Vibemapp never changes Hyprland state.
+- **Active workspace** (3.1, for workspace rules): the focused monitor's `activeWorkspace.name` in
+  `j/monitors`, or its `specialWorkspace.name` (`special:magic`) while one is open. Asked again on
+  `workspace`, `activespecial`, `renameworkspace`, `moveworkspace` and `focusedmon`; the events
+  are only triggers, since their payload (name or address) differs between Hyprland versions.
+- **Keyboard layout** (3.1): `activelayout>>KEYBOARD,LAYOUT` (split on the first comma only),
+  initially `active_keymap` in `j/devices`. Hyprland keeps a layout per keyboard: the ZSA
+  keyboard's counts (by name), else the main keyboard's, e.g. behind a key remapper. The layouts
+  to choose from are that keyboard's `layout`/`variant` codes, named from
+  `/usr/share/X11/xkb/rules/evdev.lst` (`focus/xkb.py`).
+- Both are reported by `FocusWatcher.desktop-state-changed`, and only by sources with
+  `REPORTS_DESKTOP_STATE` (Hyprland).
 - Reconnects with backoff. `FocusWatcher` is the base class for every focus source.
 - Hyprland config is Lua (`hl.on`, `hl.exec_cmd`, `hl.bind`, `hl.dsp.exec_cmd`).
 - **Which source** (`focus.create_focus_watcher`, `desktop.current_desktop`): Hyprland when an
@@ -294,6 +306,11 @@ render node drawn with cairo: SVG and PNG (2× size) hold all layers stacked, a 
   - `CLASS_PATTERN`: regex that must `re.fullmatch` the class.
   - `STEAM_GAME`: empty `app_class` means any Steam game; an app id means that game (still
     matched and editable, no longer creatable from the UI).
+  - `WORKSPACE`, `KEYBOARD_LAYOUT` (3.1, `RuleMatch.is_desktop`): `app_class` is the exact name of
+    the active workspace or the selected keyboard layout ("Danish"), whatever app has focus, also
+    with none. Only where the focus source reports them (`desktop_rules_supported`: Hyprland);
+    elsewhere the kinds aren't offered and such a rule's row says it's never used. Older versions
+    skip these rules when reading the file (and drop them when saving).
 - **On-screen activity per rule** (additive, 1.8; `show_pointer` 1.10): `show_hold_actions`,
   `show_held_modifiers` and `show_pointer` (missing = true). While the focused window matches an
   enabled rule with one off, that pill (4.3.1–4.3.3) doesn't show, e.g. no Ctrl in games via All
@@ -305,7 +322,14 @@ render node drawn with cairo: SVG and PNG (2× size) hold all layers stacked, a 
   flips are debounced ~50 ms.
 - A title-only change (same class) sends a layer only when the matched target changes, so a
   shell setting its title per command doesn't undo a layer toggled by hand. Focusing another
-  app, enabling, connecting and rule edits re-assert the target.
+  app, enabling, connecting and rule edits re-assert the target. A new workspace or keyboard
+  layout counts like a title change. Until a focus is known only desktop rules are used.
+- **Hold** (3.1, `hold_layer(index)`, `hold_layer(None)`, `get_layer_hold`, `layer-hold-changed`):
+  switches to a layer and sends nothing else until released, also with Smart Layers off. Layer
+  keys on the keyboard still work. `request_layer` moves the hold along. Release evaluates the
+  rules; when they pick no layer and the keyboard is still on the held one, it goes to layer 0.
+  Not saved: a disconnect or quit ends it. Set from the Smart Layers page's Hold Layer row, the
+  tray, D-Bus and the command line (4.9).
 - While any key is held, switching waits until the last key is released (10 s timeout in case
   a KEYUP is lost). Set-layer is `layer_move`, which would drop a held MO/LT layer, e.g. when
   Super+arrow on a held layer moves focus.
@@ -343,8 +367,10 @@ render node drawn with cairo: SVG and PNG (2× size) hold all layers stacked, a 
   window's rule (`rules_model.rule_for_window`: the winning rule, else a disabled app rule for
   that exact class) or Add Rule on the details step prefilled with the window's class (a Steam
   game keeps its name and icon; Back leads to the rule kinds, e.g. All Steam Games). Add Rule offers **App** (running or installed apps), **All Steam
-  Games** and **Window Class Pattern** (live regex validation and "matches: …" preview). New
-  specific rules go above catch-all rules.
+  Games**, **Workspace** (name, prefilled with the active one), **Keyboard Layout** (a list) and
+  **Window Class Pattern** (live regex validation and "matches: …" preview). New specific rules go
+  above catch-all rules, workspace and keyboard layout rules above all app rules.
+  A **Hold Layer** combo (Off, then the layers) sits under the status row, which shows "Held on …".
 
 ### 4.3 Overlay
 A see-through, click-through drawing of the active layer with live key presses. Code:
@@ -489,6 +515,12 @@ UI: opt-in status page when off; when on, a heatmap keyboard (sequential ramp re
 light and dark, counts on keys, legend), period toggle, layer filter, totals and top keys,
 pause and reset (confirmation dialog), and an App filter (hidden while no app has counts).
 
+**Presses per Day** (3.1, `widgets.DailyGroup`, also on Insights): a bar per day from
+`get_daily_counts(days, layer, app)` (`DayCount`, oldest first, gaps as 0, ends today), with the
+page's filters. Today and 7 Days show the last 7 days, All Time everything since the first press,
+at least 7 and at most 90 days. The average leaves out days without presses. A week labels every
+bar; longer spans the busiest one, and every day's count is in its tooltip. Hidden without presses.
+
 #### 4.4.1 Key pairs, ergo score and the Insights page
 - **Finger map:** `geometries.FINGERS[model]` (one `Finger` per Oryx index) and `HOME_KEYS[model]`
   for all four boards, from the usual column convention (outer two columns pinky, then ring,
@@ -508,7 +540,7 @@ pause and reset (confirmation dialog), and an App filter (hidden while no app ha
 - The mock's Voyager geometry is the real one (`geometries.py`) in a row-interleaved key order, so it maps through `MOCK_TO_ORYX` before scoring. Report
   keys (`worst_same_finger`, which carries the `finger`) use the service's own indices, so the mock maps
   them back.
-- **Insights page** (sidebar, Ctrl+5): Finger Load only (since 1.5.0), with its own Period toggle and
+- **Insights page** (sidebar, Ctrl+5): Finger Load (since 1.5.0) and Presses per Day (4.4), with its own Period toggle and
   App filter: a bar per finger with a capacity line (warning colour above it) and the hand split, from
   `ErgoReport.finger_load` and `left_share`. A Recording group holds the key-press opt-in. States: no
   layout, recording off with no data (opt-in status page), no finger map, no presses yet.
@@ -533,8 +565,8 @@ Hyprland has no minimise, so with "Show in tray" on and a tray host present, clo
 window hides it to a StatusNotifierItem (`org.kde.StatusNotifierItem` + `com.canonical.dbusmenu`
 over Gio D-Bus, no GTK). `--background` starts in the tray; without a tray, "Run in
 background" keeps the app alive with `Gio.Application.hold`. Left click toggles the window.
-Menu: status header (keyboard and layer) / Show|Hide Vibemapp / Smart Layers / Show Overlay /
-Preferences / Quit, without mnemonics. Re-registers if the watcher restarts.
+Menu: status header (keyboard and layer) / Show|Hide Vibemapp / Smart Layers / Hold Layer (holds
+the current layer, 4.2) / Show Overlay / Preferences / Quit, without mnemonics. Re-registers if the watcher restarts.
 
 ### 4.6 Preferences
 `Adw.PreferencesDialog`: run in background, show in tray, notify on layer changes and a Silent Layers
@@ -635,6 +667,26 @@ telling which animation the keyboard shows when there are dozens enabled.
   with their cycle number and "This One". With no question left and more than 12, they're a list.
 - **Choosing** sets the Follow Keyboard estimate to that animation (plus the sliders), turns
   following on and shows it.
+
+### 4.9 D-Bus and command line
+For status bars, scripts and compositor binds. Additive only: people's configs depend on the names.
+- **D-Bus** (`layer_bus.py`): interface `io.github.albertflindt.Vibemapp.Layers` on the app's own
+  session-bus name and object path (`/io/github/albertflindt/Vibemapp`; dev runs `…/Devel`).
+  Exported in `do_dbus_register`, so it's there as soon as the name is.
+  - Methods: `SetLayer(i)`, `CycleLayer(i step)` (wraps around), `HoldLayer(i)`, `ReleaseLayer()`.
+    Errors: `….Layers.Error.NoKeyboard` and `….Error.InvalidLayer`.
+  - Properties, with `PropertiesChanged` (only what changed): `Keyboard`, `Layer`, `LayerName`,
+    `LayerColor`, `LayerNames`, `HeldLayer`. No keyboard: `Layer` is -1; no hold: `HeldLayer` is -1.
+- **Command line** (`cli.py`), handled in the entry points before GTK is imported and without
+  starting the app: `--layer` (print; `--json`, `--watch`), `--layer N|next|prev`,
+  `--hold-layer [N]`, `--toggle-hold [N]`, `--release-layer`. Exit status 1 when Vibemapp isn't
+  running, no keyboard is connected or the layer doesn't exist, 2 for wrong arguments.
+  - Text output is `2 Media`; JSON is Waybar's custom-module format (`text`, `alt`, `tooltip`,
+    `class`: `layer-N`, `held`, `disconnected`) plus `layer`, `held` and `color`.
+  - `--watch` prints a line per change and outlives the app: an empty line (JSON: empty `text`)
+    while there's no app or keyboard.
+  - Output and messages aren't translated, as scripts read them. `VIBEMAPP_DEVEL=1` talks to the dev run.
+- Setting a layer without holding it lasts until Smart Layers next switches.
 
 ## 5. Rename and migration
 Formerly KeyMapp for Linux. On first start, `~/.config/keymappforlinux/` and

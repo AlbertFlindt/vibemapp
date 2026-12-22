@@ -37,7 +37,7 @@ from typing import Any, Callable
 
 from gi.repository import Gio, GLib
 
-from ..models import (AppRule, Device, ErgoReport, LayoutComparison, FocusedWindow, HeatmapApp, HeatmapPeriod, Layout, LayoutSync,
+from ..models import (AppRule, DayCount, Device, ErgoReport, LayoutComparison, FocusedWindow, HeatmapApp, HeatmapPeriod, Layout, LayoutSync,
                       PointerActivity, PointerKind, RunningApp, SteamGame)
 from ..service import KeyboardService
 from . import devices as devmod
@@ -170,6 +170,7 @@ class ZsaKeyboardService(KeyboardService):
         self._watcher.connect("focus-changed", self._on_focus_changed)
         self._watcher.connect("availability-changed", self._on_focus_source_changed)
         self._watcher.connect("monitor-changed", self._on_monitor_changed)
+        self._watcher.connect("desktop-state-changed", self._on_desktop_state_changed)
         self._repo = repository or LayoutRepository(LayoutCache(cache_dir))
         self._connection_factory = connection_factory or (
             lambda path, on_event, on_closed: OryxConnection(path, on_event, on_closed))
@@ -220,7 +221,8 @@ class ZsaKeyboardService(KeyboardService):
         self._engine = SmartLayersEngine(
             RulesStore(rules_path), send_layer=self._engine_send_layer,
             on_applied=lambda cls, layer: self.emit("rule-applied", cls, layer),
-            on_rules_changed=lambda: self.emit("rules-changed"))
+            on_rules_changed=lambda: self.emit("rules-changed"),
+            on_hold_changed=lambda: self.emit("layer-hold-changed"))
         self.connect("notify::smart-layers-enabled", self._on_enabled_changed)
         self.connect("notify::auto-connect", self._on_auto_connect_changed)
         self.connect("notify::heatmap-recording", self._on_heatmap_recording_changed)
@@ -242,6 +244,7 @@ class ZsaKeyboardService(KeyboardService):
         current = self._watcher.current()
         if current and not is_own_app_class(current[0]):
             self._update_focus(*current)
+        self._on_desktop_state_changed(self._watcher)
         # Warm the Steam manifest cache off the focus path.
         GLib.idle_add(lambda: (self._steam.games(), GLib.SOURCE_REMOVE)[1])
         # Let the UI connect its handlers before the first auto-connect.
@@ -663,21 +666,37 @@ class ZsaKeyboardService(KeyboardService):
     def get_pressed_keys(self) -> set[int]:
         return set(self._pressed)
 
+    def get_layer_hold(self) -> int | None:
+        return self._engine.held
+
+    def hold_layer(self, index: int | None) -> None:
+        if index is None:
+            self._engine.release()
+        elif self._check_layer(index):
+            self._engine.hold(index)
+
     def request_layer(self, index: int) -> None:
+        if self._engine.held is not None:
+            self.hold_layer(index)
+        elif self._check_layer(index):
+            try:
+                self._conn.set_layer(index)
+            except (OryxError, ValueError, OSError) as exc:
+                self.emit("error", _("Couldn't switch layer: {error}").format(error=exc))
+
+    def _check_layer(self, index: int) -> bool:
+        """Whether the keyboard can switch to ``index``; says why not with ``error``."""
         if self._device is None:
             self.emit("error", _("No keyboard is connected"))
-            return
+            return False
         if not self._device.oryx_available or self._conn is None:
             self.emit("error", _("This keyboard's firmware does not support Oryx"))
-            return
+            return False
         n_layers = len(self._layout.layers) if self._layout else 32
         if not 0 <= index < n_layers:
             self.emit("error", _("Layer {index} does not exist").format(index=index))
-            return
-        try:
-            self._conn.set_layer(index)
-        except (OryxError, ValueError, OSError) as exc:
-            self.emit("error", _("Couldn't switch layer: {error}").format(error=exc))
+            return False
+        return True
 
     # --- smart layers -------------------------------------------------------------
 
@@ -733,6 +752,26 @@ class ZsaKeyboardService(KeyboardService):
     def _on_monitor_changed(self, _watcher: FocusWatcher, monitor: str) -> None:
         # Watchers emit from GLib sources, i.e. already on the main loop.
         self.emit("focused-monitor-changed", monitor)
+
+    def desktop_rules_supported(self) -> bool:
+        return self._watcher.REPORTS_DESKTOP_STATE
+
+    def get_active_workspace(self) -> str | None:
+        return self._watcher.current_workspace()
+
+    def get_keyboard_layout(self) -> str | None:
+        return self._watcher.current_keyboard_layout()
+
+    def list_workspaces(self) -> list[str]:
+        return self._watcher.list_workspaces()
+
+    def list_keyboard_layouts(self) -> list[str]:
+        return self._watcher.list_keyboard_layouts()
+
+    def _on_desktop_state_changed(self, watcher: FocusWatcher) -> None:
+        self._engine.set_desktop_state(watcher.current_workspace(),
+                                       watcher.current_keyboard_layout())
+        self.emit("desktop-state-changed")
 
     def _update_focus(self, app_class: str, title: str) -> FocusedWindow:
         try:
@@ -929,6 +968,10 @@ class ZsaKeyboardService(KeyboardService):
 
     def list_heatmap_apps(self, period: HeatmapPeriod) -> list[HeatmapApp]:
         return self._heatmap.apps(period)
+
+    def get_daily_counts(self, days: int | None = None, layer: int | None = None,
+                         app: str | None = None) -> list[DayCount]:
+        return self._heatmap.daily(days, layer, app)
 
     def _record_pair(self, index: int, app: str | None) -> None:
         """Pair this press with the previous one if it was within PAIR_WINDOW_S."""

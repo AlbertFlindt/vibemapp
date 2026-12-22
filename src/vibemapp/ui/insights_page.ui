@@ -183,6 +183,9 @@ Only counts are stored, never what you type. They stay on this computer.</proper
                               </object>
                             </child>
                             <child>
+                              <object class="KmlDailyGroup" id="daily_group"/>
+                            </child>
+                            <child>
                               <object class="AdwPreferencesGroup">
                                 <property name="title" translatable="yes">Recording</property>
                                 <child>

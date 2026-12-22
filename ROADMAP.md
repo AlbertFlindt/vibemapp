@@ -6,14 +6,14 @@ worked on right now is under "Next steps" in `PROGRESS.md`.
 
 ## 4.0: Integration
 Goal: the desktop and scripts can see and steer the layer, and Smart Layers reacts to more than the app.
-- [ ] Current layer over D-Bus and the command line (e.g. `vibemapp --layer`), so status bars
+- [x] Current layer over D-Bus and the command line (e.g. `vibemapp --layer`), so status bars
       (Waybar, Noctalia) can show it and scripts can react to it.
-- [ ] Set or cycle the layer from the host (D-Bus, `vibemapp --layer N`, a compositor bind), and
+- [x] Set or cycle the layer from the host (D-Bus, `vibemapp --layer N`, a compositor bind), and
       hold a chosen layer so Smart Layers doesn't replace it until released.
-- [ ] Smart Layers rules by the active workspace (e.g. workspace 3 → layer 2, whatever app has
+- [x] Smart Layers rules by the active workspace (e.g. workspace 3 → layer 2, whatever app has
       focus) and by the selected keyboard layout (switching xkb layouts, e.g. us ↔ dk), from
       Hyprland's events. Not a key combination.
-- [ ] Heatmap and Insights over time: today, this week and all time, and presses per day.
+- [x] Heatmap and Insights over time: today, this week and all time, and presses per day.
 
 ## Later
 - [ ] Published on the AUR (`packaging/arch/aur-publish.sh`), with the README's install section

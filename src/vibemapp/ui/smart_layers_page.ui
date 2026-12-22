@@ -69,9 +69,19 @@
               </object>
             </child>
             <child>
+              <object class="AdwPreferencesGroup" id="hold_group">
+                <child>
+                  <object class="AdwComboRow" id="hold_row">
+                    <property name="title" translatable="yes">Hold Layer</property>
+                    <property name="subtitle" translatable="yes">Stay on one layer, whatever the rules say, until you turn this off</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
               <object class="AdwPreferencesGroup" id="rules_group">
                 <property name="title" translatable="yes">Rules</property>
-                <property name="description" translatable="yes">The first enabled rule that matches the focused window is used. Drag rules to change their order.</property>
+                <property name="description" translatable="yes">The first enabled rule that matches is used. Drag rules to change their order.</property>
                 <property name="header-suffix">
                   <object class="GtkButton" id="add_button">
                     <property name="action-name">win.add-rule</property>
@@ -107,7 +117,7 @@
                 <child>
                   <object class="AdwComboRow" id="fallback_row">
                     <property name="title" translatable="yes">Fallback Layer</property>
-                    <property name="subtitle" translatable="yes">Used when no rule matches the focused window</property>
+                    <property name="subtitle" translatable="yes">Used when no rule matches</property>
                   </object>
                 </child>
               </object>

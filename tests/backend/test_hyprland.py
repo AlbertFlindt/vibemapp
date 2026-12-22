@@ -10,10 +10,15 @@ import unittest
 from vibemapp.backend.focus import NullFocusWatcher, create_focus_watcher
 from vibemapp.backend.focus.hyprland import (HyprlandFocusWatcher,
                                                     find_hyprland_instance,
+                                                    is_zsa_keyboard,
+                                                    parse_active_workspace_json,
+                                                    parse_activelayout,
                                                     parse_activewindow,
                                                     parse_activewindow_json,
                                                     parse_clients_json, parse_event_line,
-                                                    parse_focusedmon, parse_monitors_json)
+                                                    parse_focusedmon, parse_monitors_json,
+                                                    parse_workspaces_json, pick_keyboard)
+from vibemapp.backend.focus.xkb import layout_names, parse_rules_list
 
 from ._util import drain, spin
 
@@ -36,6 +41,8 @@ class FakeHyprland:
             "address": "0x2", "class": "kitty", "title": "nvim, a, b"}
         self.queries: list[str] = []
         self.monitors = [{"name": "DP-1", "focused": False}, {"name": "HDMI-A-1", "focused": True}]
+        self.workspaces = [{"id": 1, "name": "1"}]
+        self.keyboards: list[dict] = []
         self.event_clients: list[socket.socket] = []
         self._cmd = self._listen(".socket.sock")
         self._evt = self._listen(".socket2.sock")
@@ -70,6 +77,10 @@ class FakeHyprland:
                         c.sendall(json.dumps(CLIENTS).encode())
                     elif q == "j/monitors":
                         c.sendall(json.dumps(self.monitors).encode())
+                    elif q == "j/workspaces":
+                        c.sendall(json.dumps(self.workspaces).encode())
+                    elif q == "j/devices":
+                        c.sendall(json.dumps({"keyboards": self.keyboards}).encode())
                     else:
                         c.sendall(b"unknown request")
                 except OSError:
@@ -140,6 +151,52 @@ class MonitorParseTests(unittest.TestCase):
         self.assertIsNone(parse_monitors_json('[{"name": "DP-1", "focused": false}]'))
         self.assertIsNone(parse_monitors_json("unknown request"))
         self.assertIsNone(parse_monitors_json('{"name": "DP-1"}'))
+
+
+def monitors(active: str, special: str = "") -> list[dict]:
+    """``j/monitors`` with ``active`` on the focused one."""
+    return [{"name": "DP-1", "focused": False, "activeWorkspace": {"id": 9, "name": "9"},
+             "specialWorkspace": {"id": 0, "name": ""}},
+            {"name": "HDMI-A-1", "focused": True, "activeWorkspace": {"id": 1, "name": active},
+             "specialWorkspace": {"id": -98 if special else 0, "name": special}}]
+
+
+VOYAGER = {"name": "zsa-technology-labs-voyager", "layout": "us,dk", "variant": "",
+           "active_keymap": "English (US)", "main": False}
+LAPTOP = {"name": "at-translated-set-2-keyboard", "layout": "de", "variant": "",
+          "active_keymap": "German", "main": True}
+
+
+class DesktopParseTests(unittest.TestCase):
+    def test_active_workspace(self) -> None:
+        self.assertEqual(parse_active_workspace_json(json.dumps(monitors("web"))), "web")
+        self.assertEqual(parse_active_workspace_json(json.dumps(monitors("1", "special:magic"))),
+                         "special:magic")
+        for bad in ("unknown request", "{}", '[{"focused": true}]', "[1]"):
+            self.assertIsNone(parse_active_workspace_json(bad))
+
+    def test_workspaces_sorted_numbers_first(self) -> None:
+        text = json.dumps([{"name": n} for n in ("web", "10", "2", "special:magic", "2")])
+        self.assertEqual(parse_workspaces_json(text), ["2", "10", "special:magic", "web"])
+        self.assertEqual(parse_workspaces_json("nope"), [])
+
+    def test_activelayout_and_keyboard_choice(self) -> None:
+        self.assertEqual(parse_activelayout("kb,English (US, intl., with dead keys)"),
+                         ("kb", "English (US, intl., with dead keys)"))
+        self.assertTrue(is_zsa_keyboard(VOYAGER["name"]))
+        self.assertFalse(is_zsa_keyboard(LAPTOP["name"]))
+        self.assertIs(pick_keyboard([LAPTOP, VOYAGER]), VOYAGER)
+        self.assertIs(pick_keyboard([{"name": "mouse"}, LAPTOP]), LAPTOP)
+        self.assertIsNone(pick_keyboard([]))
+
+    def test_xkb_names(self) -> None:
+        names = parse_rules_list("! model\n  pc104 Generic\n! layout\n  us   English (US)\n"
+                                 "  dk   Danish\n! variant\n"
+                                 "  intl  us: English (US, intl.)\n! option\n  grp  Switching\n")
+        self.assertEqual(layout_names("us,dk", "", names), ["English (US)", "Danish"])
+        self.assertEqual(layout_names("us, dk", "intl,", names), ["English (US, intl.)", "Danish"])
+        self.assertEqual(layout_names("xx,dk", "", names), ["Danish"])
+        self.assertEqual(layout_names("", "", names), [])
 
 
 class WatcherTests(unittest.TestCase):
@@ -219,6 +276,45 @@ class WatcherTests(unittest.TestCase):
         self.assertTrue(spin(lambda: monitors == ["DP-1", "HDMI-A-1"]))
         self.assertEqual(w.current_monitor(), "HDMI-A-1")
         self.assertIn("j/monitors", self.server.queries)
+
+    def test_workspace_follows_the_focused_monitor(self) -> None:
+        self.server.monitors = monitors("1")
+        w = self._start()
+        seen: list[str | None] = []
+        w.connect("desktop-state-changed", lambda _w: seen.append(w.current_workspace()))
+        self.assertEqual(w.current_workspace(), "1")
+        self.assertTrue(spin(lambda: len(self.server.event_clients) == 1))
+        # The payload is a name in some Hyprland versions and an address in others.
+        for state, event in ((monitors("3"), "workspace>>0x55d0c0"),
+                             (monitors("3", "special:magic"), "activespecial>>special:magic,DP-1"),
+                             (monitors("3"), "activespecial>>,DP-1"),
+                             (monitors("web"), "renameworkspace>>3,web")):
+            self.server.monitors = state
+            n = len(seen)
+            self.server.emit(event)
+            self.assertTrue(spin(lambda: len(seen) > n), event)
+        self.assertEqual(seen, ["3", "special:magic", "3", "web"])
+        self.server.emit("workspace>>web")          # nothing new: no signal
+        drain(0.05)
+        self.assertEqual(len(seen), 4)
+        self.server.workspaces = [{"name": "web"}, {"name": "2"}]
+        self.assertEqual(w.list_workspaces(), ["2", "web"])
+
+    def test_keyboard_layout_is_the_zsa_keyboards(self) -> None:
+        self.server.keyboards = [LAPTOP, VOYAGER]
+        w = self._start()
+        seen: list[str | None] = []
+        w.connect("desktop-state-changed", lambda _w: seen.append(w.current_keyboard_layout()))
+        self.assertEqual(w.current_keyboard_layout(), "English (US)")
+        self.assertTrue(spin(lambda: len(self.server.event_clients) == 1))
+        self.server.emit(f"activelayout>>{LAPTOP['name']},French",
+                         f"activelayout>>{VOYAGER['name']},Danish",
+                         f"activelayout>>{VOYAGER['name']},error")
+        self.assertTrue(spin(lambda: bool(seen)))
+        drain(0.05)
+        self.assertEqual(seen, ["Danish"])
+        self.assertIn("Danish", w.list_keyboard_layouts())
+        self.assertTrue(all(q.startswith("j/") for q in self.server.queries))
 
     def test_query_refuses_dispatch(self) -> None:
         w = HyprlandFocusWatcher(runtime_dir=self.runtime)

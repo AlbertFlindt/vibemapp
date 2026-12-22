@@ -19,7 +19,7 @@ from typing import Callable
 
 from gi.repository import Gio, GObject
 
-from .models import (AppRule, Device, ErgoReport, LayoutComparison, FocusedWindow, HeatmapApp, HeatmapPeriod, Layout,
+from .models import (AppRule, DayCount, Device, ErgoReport, LayoutComparison, FocusedWindow, HeatmapApp, HeatmapPeriod, Layout,
                      LayoutSync, PointerActivity, PointerKind, RunningApp, SteamGame)
 
 
@@ -72,6 +72,10 @@ class KeyboardService(GObject.Object):
         # A PointerActivity (models.py). Additive (1.10). Only emitted while
         # pointer_tracking is True.
         "pointer-activity": (GObject.SignalFlags.RUN_LAST, None, (object,)),
+        # get_layer_hold() changed. Additive (3.1).
+        "layer-hold-changed": (GObject.SignalFlags.RUN_LAST, None, ()),
+        # get_active_workspace() or get_keyboard_layout() changed. Additive (3.1).
+        "desktop-state-changed": (GObject.SignalFlags.RUN_LAST, None, ()),
         # Human-readable, user-presentable error (shown as a toast).
         "error": (GObject.SignalFlags.RUN_LAST, None, (str,)),
     }
@@ -147,7 +151,19 @@ class KeyboardService(GObject.Object):
         return set()
 
     def request_layer(self, index: int) -> None:
-        """Ask the keyboard to switch to ``index`` (Oryx set-layer, RAM only)."""
+        """Ask the keyboard to switch to ``index`` (Oryx set-layer, RAM only).
+        While a layer is held, ``index`` becomes the held layer."""
+        raise NotImplementedError
+
+    def get_layer_hold(self) -> int | None:
+        """The layer held with ``hold_layer``, or None. Additive (3.1)."""
+        return None
+
+    def hold_layer(self, index: int | None) -> None:
+        """Switch to ``index`` and keep Smart Layers from replacing it until
+        ``hold_layer(None)``. The keyboard's own layer keys still work. Releasing
+        applies the rules again; if they pick no layer, the keyboard goes back
+        to layer 0. A hold ends when the keyboard disconnects. Additive (3.1)."""
         raise NotImplementedError
 
     # --- smart layers --------------------------------------------------
@@ -193,6 +209,28 @@ class KeyboardService(GObject.Object):
         None when unknown. Additive (1.1); see ``focused-monitor-changed``."""
         return None
 
+    def desktop_rules_supported(self) -> bool:
+        """True when the focus source also reports the active workspace and the
+        keyboard layout, so such rules can match. Additive (3.1)."""
+        return False
+
+    def get_active_workspace(self) -> str | None:
+        """Name of the focused monitor's workspace, None if unknown. Additive (3.1)."""
+        return None
+
+    def get_keyboard_layout(self) -> str | None:
+        """Name of the selected keyboard layout ("Danish"), None if unknown.
+        Additive (3.1)."""
+        return None
+
+    def list_workspaces(self) -> list[str]:
+        """Names of the workspaces that exist right now. Additive (3.1)."""
+        return []
+
+    def list_keyboard_layouts(self) -> list[str]:
+        """Names of the configured keyboard layouts. Additive (3.1)."""
+        return []
+
     def list_steam_games(self) -> list[SteamGame]:
         """Installed Steam games (all Steam libraries), sorted by name, without
         Proton/runtime/redistributable tools. [] when Steam isn't installed."""
@@ -222,6 +260,13 @@ class KeyboardService(GObject.Object):
     def list_heatmap_apps(self, period: HeatmapPeriod) -> list[HeatmapApp]:
         """Apps with presses in ``period`` for the current layout, most presses
         first. Additive (1.2): the default knows of no apps."""
+        return []
+
+    def get_daily_counts(self, days: int | None = None, layer: int | None = None,
+                         app: str | None = None) -> list[DayCount]:
+        """Key presses per day for the current layout, oldest first and ending
+        today, with days without presses as 0. ``days`` is how many; None goes
+        back to the first recorded day. [] without a layout. Additive (3.1)."""
         return []
 
     def get_ergo_report(self, period: HeatmapPeriod,

@@ -23,6 +23,7 @@ like the real backend. Behaviour can be tuned with environment variables:
                                or rolls, wheel and clicks (trackball) plays. The
                                layout lists it as its Navigator (none: no Navigator)
 ``VIBEMAPP_MOCK_POINTER_SIDE`` ``right`` (default) or ``left``: the Navigator's half
+``VIBEMAPP_MOCK_NO_DESKTOP_RULES=1`` no workspaces or keyboard layouts (not Hyprland)
 
 Tests construct it with ``autostart=False`` and drive it through the
 ``simulate_*`` methods.
@@ -41,11 +42,12 @@ from typing import Callable
 
 from gi.repository import Gio, GLib
 
-from .models import (AppRule, Device, ErgoReport, LayoutComparison, FocusedWindow, HeatmapApp, HeatmapPeriod, RuleMatch, SteamGame, KeyBinding, KeyboardModel, KeyGeometry,
+from .models import (AppRule, DayCount, Device, ErgoReport, LayoutComparison, FocusedWindow, HeatmapApp, HeatmapPeriod, RuleMatch, SteamGame, KeyBinding, KeyboardModel, KeyGeometry,
                      Layer, Layout, LayoutSync, Navigator, PointerActivity, PointerKind,
                      RunningApp)
 from .backend import ergo, geometries, layouts
 from .backend import pointer as pointermod
+from .backend.heatmap import fill_days
 from .service import KeyboardService
 from .ui.i18n import _
 from .ui.rules_model import OWN_APP_CLASS, is_own_app_class, target_layer
@@ -400,6 +402,10 @@ class MockKeyboardService(KeyboardService):
         self._focused: tuple[str, str] | None = None
         self._focus_step = 0
         self._last_sent: int | None = None
+        self._held: int | None = None
+        self._desktop_rules = not _env_flag("VIBEMAPP_MOCK_NO_DESKTOP_RULES", False)
+        self._workspace = "1"
+        self._keyboard_layout = "English (US)"
         # layout id -> {(iso day, layer, key index): presses}
         self._counts: dict[str, dict[tuple[str, int, int], int]] = {}
         # layout id -> {(iso day, layer, key index, app key): presses}; sums to _counts
@@ -534,6 +540,7 @@ class MockKeyboardService(KeyboardService):
         self._active_layer = 0
         self._pressed.clear()
         self._last_sent = None
+        self._set_held(None)
         self.emit("disconnected")
 
     # --- public simulation hooks (tests) ---------------------------------
@@ -555,6 +562,14 @@ class MockKeyboardService(KeyboardService):
         self._focused = (app_class, title)
         self._prev_press = None
         self.emit("focus-changed", app_class, title)
+        self._evaluate()
+
+    def simulate_desktop_state(self, workspace: str | None = None,
+                               keyboard_layout: str | None = None) -> None:
+        """Another workspace or keyboard layout was picked."""
+        self._workspace = workspace or self._workspace
+        self._keyboard_layout = keyboard_layout or self._keyboard_layout
+        self.emit("desktop-state-changed")
         self._evaluate()
 
     def simulate_focus_source(self, available: bool) -> None:
@@ -755,6 +770,17 @@ class MockKeyboardService(KeyboardService):
                 out[key] = out.get(key, 0) + n
         return out
 
+    def get_daily_counts(self, days: int | None = None, layer: int | None = None,
+                         app: str | None = None) -> list[DayCount]:
+        if self._layout is None:
+            return []
+        presses: dict[str, int] = {}
+        source = self._counts if app is None else self._app_counts
+        for key, n in source.get(self._layout.id, {}).items():
+            if (app is None or key[3] == app) and (layer is None or key[1] == layer):
+                presses[key[0]] = presses.get(key[0], 0) + n
+        return fill_days(presses, days, self._today())
+
     def list_heatmap_apps(self, period: HeatmapPeriod) -> list[HeatmapApp]:
         if self._layout is None:
             return []
@@ -861,15 +887,17 @@ class MockKeyboardService(KeyboardService):
         return self._rule_sets.get(self._device.layout_id, ([], 0))
 
     def _evaluate(self) -> None:
-        if (not self.props.smart_layers_enabled or self._device is None
-                or self._layout is None or self._focused is None):
+        if (not self.props.smart_layers_enabled or self._device is None or self._held is not None
+                or self._layout is None):
             return
-        app_class, title = self._focused
-        if is_own_app_class(app_class):
-            return
+        known = self._focused is not None and not is_own_app_class(self._focused[0])
+        app_class, title = self._focused if known else ("", "")
         rules, fallback = self._rule_set()
         target, rule = target_layer(rules, fallback, app_class, title,
-                                    steam_app_id_for(app_class))
+                                    steam_app_id_for(app_class), self.get_active_workspace(),
+                                    self.get_keyboard_layout())
+        if not known and (rule is None or not rule.match.is_desktop):
+            return
         if target is None or not 0 <= target < len(self._layout.layers):
             return
         if target == self._active_layer and target == self._last_sent:
@@ -977,7 +1005,31 @@ class MockKeyboardService(KeyboardService):
                 self.emit("layer-changed", index)
 
         self._last_sent = index
+        if self._held is not None:
+            self._set_held(index)
         self._after(25, finish)
+
+    def get_layer_hold(self) -> int | None:
+        return self._held
+
+    def _set_held(self, index: int | None) -> None:
+        if index != self._held:
+            self._held = index
+            self.emit("layer-hold-changed")
+
+    def hold_layer(self, index: int | None) -> None:
+        if index is not None:
+            if self._device is not None and self._layout is not None \
+                    and 0 <= index < len(self._layout.layers):
+                self._set_held(index)
+            self.request_layer(index)       # also says what's wrong
+            return
+        released = self._held
+        self._set_held(None)
+        self._last_sent = None
+        self._evaluate()
+        if released is not None and self._last_sent is None and self._active_layer == released:
+            self.request_layer(0)           # nothing else picks a layer
 
     # --- KeyboardService: smart layers -----------------------------------
 
@@ -1027,6 +1079,21 @@ class MockKeyboardService(KeyboardService):
         name = next((g.name for g in MOCK_STEAM_GAMES if g.app_id == app_id), None)
         return FocusedWindow(app_class, title, pid=4242, steam_app_id=app_id,
                              steam_game_name=name)
+
+    def desktop_rules_supported(self) -> bool:
+        return self._desktop_rules
+
+    def get_active_workspace(self) -> str | None:
+        return self._workspace if self._desktop_rules else None
+
+    def get_keyboard_layout(self) -> str | None:
+        return self._keyboard_layout if self._desktop_rules else None
+
+    def list_workspaces(self) -> list[str]:
+        return ["1", "2", "3"] if self._desktop_rules else []
+
+    def list_keyboard_layouts(self) -> list[str]:
+        return ["English (US)", "Danish"] if self._desktop_rules else []
 
     def list_steam_games(self) -> list[SteamGame]:
         if _env_flag("VIBEMAPP_MOCK_NO_STEAM", False):

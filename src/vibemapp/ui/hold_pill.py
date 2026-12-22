@@ -423,13 +423,14 @@ class HoldPillController(GObject.Object):
             self._after_release()
 
     def _focused_rule(self) -> AppRule | None:
-        """The Smart Layers rule matching the focused window: its switches can
+        """The Smart Layers rule in effect for the focused window: its switches can
         turn the pills off there (e.g. in games)."""
         window = self.service.get_focused_window()
         if window is None:
             return None
         return match_rule(self.service.get_rules(), window.app_class, window.title,
-                          window.steam_app_id)
+                          window.steam_app_id, self.service.get_active_workspace(),
+                          self.service.get_keyboard_layout())
 
     def _lookup(self, index: int) -> HoldAction | None:
         if not self.settings.get_boolean(ENABLED_KEY):

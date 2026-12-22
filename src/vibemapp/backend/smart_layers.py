@@ -249,8 +249,13 @@ def valid_pattern(pattern: str) -> bool:
     return _compile(pattern) is not None
 
 
-def _class_matches(rule: AppRule, app_class: str, steam_app_id: str | None) -> bool:
+def _target_matches(rule: AppRule, app_class: str, steam_app_id: str | None,
+                    workspace: str | None, keyboard_layout: str | None) -> bool:
     kind = RuleMatch(rule.match)
+    if kind == RuleMatch.WORKSPACE:
+        return rule.app_class == workspace
+    if kind == RuleMatch.KEYBOARD_LAYOUT:
+        return rule.app_class == keyboard_layout
     if kind == RuleMatch.APP:
         return rule.app_class == app_class
     if kind == RuleMatch.CLASS_PATTERN:
@@ -264,8 +269,10 @@ def _class_matches(rule: AppRule, app_class: str, steam_app_id: str | None) -> b
 
 
 def rule_matches(rule: AppRule, app_class: str, title: str,
-                 steam_app_id: str | None = None) -> bool:
-    if not rule.enabled or not _class_matches(rule, app_class, steam_app_id):
+                 steam_app_id: str | None = None, workspace: str | None = None,
+                 keyboard_layout: str | None = None) -> bool:
+    if not rule.enabled or not _target_matches(rule, app_class, steam_app_id,
+                                               workspace, keyboard_layout):
         return False
     if rule.title_pattern:
         rx = _compile(rule.title_pattern)
@@ -275,10 +282,12 @@ def rule_matches(rule: AppRule, app_class: str, title: str,
 
 
 def match_rule(rules: list[AppRule], app_class: str, title: str,
-               steam_app_id: str | None = None) -> AppRule | None:
-    """First enabled matching rule (see ``RuleMatch``) whose title regex also matches."""
+               steam_app_id: str | None = None, workspace: str | None = None,
+               keyboard_layout: str | None = None) -> AppRule | None:
+    """First enabled matching rule (see ``RuleMatch``) whose title regex also matches.
+    With no focused window ``app_class`` is ""; desktop rules match all the same."""
     for rule in rules:
-        if rule_matches(rule, app_class, title, steam_app_id):
+        if rule_matches(rule, app_class, title, steam_app_id, workspace, keyboard_layout):
             return rule
     return None
 
@@ -324,13 +333,19 @@ class SmartLayersEngine:
     A focus change to another app (and enable, connect, rule edits) re-asserts
     the target layer even if it's unchanged. A title-only change (same class)
     sends a layer only when the matched target changes, so a shell that sets
-    the title on every command doesn't undo a layer the user toggled by hand.
+    the title on every command doesn't undo a layer the user toggled by hand. The
+    same goes for a new workspace or keyboard layout (``set_desktop_state``).
+
+    A held layer (``hold``) is left alone whatever happens until it's released or the
+    keyboard disconnects. Releasing evaluates again; when that picks no layer
+    and the keyboard is still on the held one, it goes back to layer 0.
     """
 
     def __init__(self, store: RulesStore,
                  send_layer: Callable[[int], None],
                  on_applied: Callable[[str, int], None] | None = None,
                  on_rules_changed: Callable[[], None] | None = None,
+                 on_hold_changed: Callable[[], None] | None = None,
                  *, scheduler: Scheduler | None = None,
                  debounce_ms: int = DEFAULT_DEBOUNCE_MS,
                  held_timeout_ms: int = HELD_KEYS_TIMEOUT_MS,
@@ -339,6 +354,7 @@ class SmartLayersEngine:
         self._send_layer = send_layer
         self._on_applied = on_applied
         self._on_rules_changed = on_rules_changed
+        self._on_hold_changed = on_hold_changed
         self._scheduler: Scheduler = scheduler or GLibScheduler()
         self._debounce_ms = debounce_ms
         self._held_timeout_ms = held_timeout_ms
@@ -353,6 +369,10 @@ class SmartLayersEngine:
 
         self._focus: tuple[str, str] | None = None
         self._focus_steam_app_id: str | None = None
+        self._workspace: str | None = None
+        self._keyboard_layout: str | None = None
+        self._held: int | None = None
+        self._released: int | None = None      # just released, not evaluated yet
         self._last_sent: int | None = None
         self._reported: int | None = None
         self._pending: object | None = None
@@ -392,6 +412,33 @@ class SmartLayersEngine:
     def last_sent(self) -> int | None:
         return self._last_sent
 
+    @property
+    def held(self) -> int | None:
+        return self._held
+
+    def hold(self, layer: int) -> None:
+        """Switch to ``layer`` and keep it until ``release`` (also with Smart Layers off)."""
+        if not self._connected:
+            return
+        changed, self._held = self._held != layer, layer
+        self._released = None
+        self._cancel_pending()
+        # Taken as confirmed, so a release right after knows which layer to leave.
+        self._last_sent = self._reported = layer
+        self._send_layer(layer)
+        if changed:
+            self._notify_hold()
+
+    def release(self) -> None:
+        if self._held is None:
+            return
+        self._released, self._held = self._held, None
+        if self._active:
+            self.reevaluate()
+        else:
+            self._leave_released()
+        self._notify_hold()
+
     def set_layout(self, layout_id: str | None) -> None:
         """Load the rule set for ``layout_id`` (None means no layout, so no rules)."""
         self._layout_id = layout_id
@@ -427,6 +474,7 @@ class SmartLayersEngine:
             self.reevaluate()
         else:
             self._cancel_pending()
+            self._leave_released()
 
     def set_connected(self, connected: bool) -> None:
         self._connected = connected
@@ -434,6 +482,10 @@ class SmartLayersEngine:
         self._reported = None
         if not connected:
             self._release_keys()
+            self._released = None
+            if self._held is not None:
+                self._held = None
+                self._notify_hold()
         if connected:
             self.reevaluate()
         else:
@@ -468,6 +520,13 @@ class SmartLayersEngine:
         if self._active:
             self._schedule(self._debounce_ms)
 
+    def set_desktop_state(self, workspace: str | None, keyboard_layout: str | None) -> None:
+        if (workspace, keyboard_layout) == (self._workspace, self._keyboard_layout):
+            return
+        self._workspace, self._keyboard_layout = workspace, keyboard_layout
+        if self._active:
+            self._schedule(self._debounce_ms)
+
     def reevaluate(self) -> None:
         """Evaluate the current focus right now (no debounce)."""
         self._reassert = True
@@ -484,6 +543,18 @@ class SmartLayersEngine:
     def _notify_rules(self) -> None:
         if self._on_rules_changed is not None:
             self._on_rules_changed()
+
+    def _notify_hold(self) -> None:
+        if self._on_hold_changed is not None:
+            self._on_hold_changed()
+
+    def _leave_released(self) -> None:
+        """Nothing else picks a layer after a hold: back to layer 0, unless the
+        keyboard has left the held layer by itself."""
+        released, self._released = self._released, None
+        if released and self._reported == released:
+            self._last_sent = 0
+            self._send_layer(0)
 
     def _cancel_held_timer(self) -> None:
         if self._held_timer is not None:
@@ -516,19 +587,25 @@ class SmartLayersEngine:
 
     def target_for(self, app_class: str, title: str,
                    steam_app_id: str | None = None) -> tuple[AppRule | None, int | None]:
-        rule = match_rule(self._rules, app_class, title, steam_app_id)
+        rule = match_rule(self._rules, app_class, title, steam_app_id,
+                          self._workspace, self._keyboard_layout)
         if rule is not None:
             return rule, rule.layer_index
         return None, self._fallback
 
     def _evaluate(self) -> None:
-        if self._focus is None:
+        if self._held is not None:
             return
         if self._keys_held:
             self._deferred = True        # evaluated again on release (key_activity)
             return
-        app_class, title = self._focus
+        app_class, title = self._focus or ("", "")
         rule, target = self.target_for(app_class, title, self._focus_steam_app_id)
+        if self._focus is None and (rule is None or not rule.match.is_desktop):
+            rule = target = None         # focus not known yet: too early for the fallback
+        if target is None:
+            self._leave_released()
+        self._released = None
         if not self._reassert and target == self._last_target:
             return                       # title-only change, same target: keep the user's layer
         self._reassert = False

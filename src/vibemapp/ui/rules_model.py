@@ -41,17 +41,25 @@ def _class_pattern_matches(pattern: str, app_class: str) -> bool:
 
 
 def rule_matches(rule: AppRule, app_class: str, title: str,
-                 steam_app_id: str | None = None) -> bool:
+                 steam_app_id: str | None = None, workspace: str | None = None,
+                 keyboard_layout: str | None = None) -> bool:
     """Mirror of the engine's matching (display only).
 
-    APP: exact class. CLASS_PATTERN: ``re.fullmatch`` on the class.
+    WORKSPACE, KEYBOARD_LAYOUT: the active one's name. APP: exact class.
+    CLASS_PATTERN: ``re.fullmatch`` on the class.
     STEAM_GAME: the window is a Steam game (``steam_app_id`` set) and the rule
     is for any game (``app_class == ""``) or this game's app id. The optional
     title pattern must then ``re.search`` the title.
     """
     if not rule.enabled:
         return False
-    if rule.match == RuleMatch.CLASS_PATTERN:
+    if rule.match == RuleMatch.WORKSPACE:
+        if rule.app_class != workspace:
+            return False
+    elif rule.match == RuleMatch.KEYBOARD_LAYOUT:
+        if rule.app_class != keyboard_layout:
+            return False
+    elif rule.match == RuleMatch.CLASS_PATTERN:
         if not _class_pattern_matches(rule.app_class, app_class):
             return False
     elif rule.match == RuleMatch.STEAM_GAME:
@@ -68,19 +76,21 @@ def rule_matches(rule: AppRule, app_class: str, title: str,
 
 
 def find_matching_rule(rules: list[AppRule], app_class: str, title: str,
-                       steam_app_id: str | None = None) -> tuple[int, AppRule] | None:
+                       steam_app_id: str | None = None, workspace: str | None = None,
+                       keyboard_layout: str | None = None) -> tuple[int, AppRule] | None:
     """First enabled matching rule wins. Returns ``(position, rule)``."""
     for pos, rule in enumerate(rules):
-        if rule_matches(rule, app_class, title, steam_app_id):
+        if rule_matches(rule, app_class, title, steam_app_id, workspace, keyboard_layout):
             return pos, rule
     return None
 
 
 def target_layer(rules: list[AppRule], fallback: int | None, app_class: str, title: str,
-                 steam_app_id: str | None = None
-                 ) -> tuple[int | None, AppRule | None]:
+                 steam_app_id: str | None = None, workspace: str | None = None,
+                 keyboard_layout: str | None = None) -> tuple[int | None, AppRule | None]:
     """Layer Smart Layers would apply for this focus, and the rule that won."""
-    hit = find_matching_rule(rules, app_class, title, steam_app_id)
+    hit = find_matching_rule(rules, app_class, title, steam_app_id, workspace,
+                             keyboard_layout)
     if hit is not None:
         return hit[1].layer_index, hit[1]
     return fallback, None
@@ -90,7 +100,8 @@ def rule_for_window(rules: list[AppRule], app_class: str, title: str,
                     steam_app_id: str | None = None) -> int | None:
     """Position of the rule to edit for a focused window, or ``None`` to add one.
 
-    The rule that wins, else a disabled app rule for exactly this class (so
+    The app rule that wins (workspace and keyboard layout rules aren't about the
+    window), else a disabled app rule for exactly this class (so
     clicking the window doesn't create a duplicate of a rule that is just off).
     """
     hit = find_matching_rule(rules, app_class, title, steam_app_id)
@@ -157,9 +168,15 @@ def add_rule(rules: list[AppRule], rule: AppRule) -> list[AppRule]:
       catch-all rule (All Steam Games, class patterns).
     * A rule with a title pattern goes above the pattern-less rule for the
       same target, which would otherwise always match first.
+    * Workspace and keyboard layout rules go first, after the ones already
+      there: they apply whatever app has focus.
     * Catch-all rules are appended.
     """
     out = list(rules)
+    if rule.match.is_desktop:
+        first = next((i for i, r in enumerate(out) if not r.match.is_desktop), len(out))
+        out.insert(first, rule)
+        return out
     candidates: list[int] = []
     if not is_catch_all(rule):
         candidates += [i for i, r in enumerate(out) if is_catch_all(r)][:1]
@@ -176,6 +193,8 @@ def add_rule(rules: list[AppRule], rule: AppRule) -> list[AppRule]:
 def _covers(earlier: AppRule, later: AppRule) -> bool:
     """True if ``earlier`` (enabled, no title pattern) matches every window
     ``later`` could match, so ``later`` can never win."""
+    if earlier.match.is_desktop or later.match.is_desktop:
+        return _same_target(earlier, later)
     if earlier.match == RuleMatch.APP:
         return later.match == RuleMatch.APP and later.app_class == earlier.app_class
     if earlier.match == RuleMatch.STEAM_GAME:

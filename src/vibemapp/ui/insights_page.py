@@ -1,4 +1,4 @@
-"""Insights page: how the recorded typing is spread over the fingers (Finger Load)."""
+"""Insights page: how the recorded typing is spread over the fingers (Finger Load) and days."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from ..service import KeyboardService  # noqa: E402
 from .controller import DeviceController  # noqa: E402
 from .i18n import _  # noqa: E402
 from .resources import ui_file  # noqa: E402
-from .widgets import FingerLoadChart  # noqa: E402,F401  (registers the type)
+from .widgets import DailyGroup, FingerLoadChart  # noqa: E402,F401  (registers the type)
 
 # --- pure helpers (unit-tested) ----------------------------------------------
 
@@ -57,6 +57,7 @@ class InsightsPage(Adw.Bin):
     empty_status: Adw.StatusPage = Gtk.Template.Child()
     results_box: Gtk.Box = Gtk.Template.Child()
     finger_chart: FingerLoadChart = Gtk.Template.Child()
+    daily_group: DailyGroup = Gtk.Template.Child()
     hands_row: Adw.ActionRow = Gtk.Template.Child()
     record_row: Adw.SwitchRow = Gtk.Template.Child()
 
@@ -179,6 +180,7 @@ class InsightsPage(Adw.Bin):
         self.results_box.set_visible(has_presses)
         if has_presses:
             self._fill_fingers(report)
+        self.daily_group.show_days(self.service, self.period(), app=self.app_filter())
 
     # --- report ----------------------------------------------------------
 

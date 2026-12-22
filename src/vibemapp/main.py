@@ -23,6 +23,7 @@ except (ImportError, ValueError, AttributeError):   # pragma: no cover - older G
     _signal_add = GLib.unix_signal_add
 
 from .appid import application_id  # noqa: E402
+from .layer_bus import LayerBus  # noqa: E402
 from .service import KeyboardService  # noqa: E402
 from .ui.i18n import _  # noqa: E402
 from .ui.resources import APP_ID, app_title, load_css, ui_file, version  # noqa: E402
@@ -63,6 +64,7 @@ class Application(Adw.Application):
         self.hold_pill = None
         self.layer_notifier = None
         self._overlay_last_on: str | None = None
+        self._layer_bus: LayerBus | None = None
 
         self.add_main_option("background", ord("b"), GLib.OptionFlags.NONE,
                              GLib.OptionArg.NONE,
@@ -72,6 +74,16 @@ class Application(Adw.Application):
                              GLib.OptionArg.NONE,
                              _("Turn the layout overlay on or off in the running app"),
                              None)
+        # Only here for --help: cli.py answers these before the app is made.
+        for name, description, argument in (
+                ("layer", _("Print the keyboard's active layer (add --json or --watch), or "
+                            "switch to a layer"), "[N|next|prev]"),
+                ("hold-layer", _("Hold a layer, so Smart Layers doesn't change it"), "[N]"),
+                ("toggle-hold", _("Hold a layer, or release the held one"), "[N]")):
+            self.add_main_option(name, 0, GLib.OptionFlags.NONE, GLib.OptionArg.STRING,
+                                 description, argument)
+        self.add_main_option("release-layer", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+                             _("Release the held layer"), None)
         self.connect("window-removed", self._on_window_removed)
         self.add_main_option("version", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
                              _("Show the version and exit"), None)
@@ -84,6 +96,22 @@ class Application(Adw.Application):
             return 0
         return -1
 
+    def do_dbus_register(self, connection: Gio.DBusConnection, object_path: str) -> bool:
+        # Runs before the app owns its bus name, so clients never find it missing.
+        if not Adw.Application.do_dbus_register(self, connection, object_path):
+            return False
+        try:
+            self._layer_bus = LayerBus(connection, object_path)
+        except GLib.Error as exc:
+            log.warning("Couldn't put the layer on the session bus: %s", exc.message)
+        return True
+
+    def do_dbus_unregister(self, connection: Gio.DBusConnection, object_path: str) -> None:
+        if self._layer_bus is not None:
+            self._layer_bus.close()
+            self._layer_bus = None
+        Adw.Application.do_dbus_unregister(self, connection, object_path)
+
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
         GLib.set_application_name(app_title())
@@ -95,6 +123,8 @@ class Application(Adw.Application):
 
         self.settings = create_settings()
         self.service, self._using_fallback_mock = create_service()
+        if self._layer_bus is not None:
+            self._layer_bus.attach(self.service)
         self.settings.bind("auto-connect", self.service, "auto-connect",
                            Gio.SettingsBindFlags.GET)
         # Recording is toggled from the Heatmap page through the service
@@ -172,6 +202,8 @@ class Application(Adw.Application):
             self.lighting_tracker.shutdown()
             self.lighting_tracker = None
             self.layer_notifier = None
+        if self._layer_bus is not None:
+            self._layer_bus.detach()
         if self.service is not None:
             try:
                 self.service.shutdown()

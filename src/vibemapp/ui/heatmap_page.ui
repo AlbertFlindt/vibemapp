@@ -182,6 +182,9 @@ Only per-key press counts and the focused app's name are stored, never window ti
                                   </object>
                                 </child>
                                 <child>
+                                  <object class="KmlDailyGroup" id="daily_group"/>
+                                </child>
+                                <child>
                                   <object class="AdwPreferencesGroup" id="top_group">
                                     <property name="title" translatable="yes">Top Keys</property>
                                     <child>

@@ -3,6 +3,22 @@
 All notable changes to Vibemapp. Each version is a tag and a GitHub release; the version at the
 top marked "(unreleased)" is out as one pre-release (`vX.Y.Z-pre`), updated on every merge.
 
+## 3.1.0 (unreleased)
+
+### Added
+- **The layer in your status bar and scripts.** `vibemapp --layer` prints the active layer, with
+  `--watch` a new line at every change and with `--json` in the format Waybar reads. The README has
+  a ready-made Waybar module. Programs can use the same over D-Bus.
+- **Switch layers from the computer.** `vibemapp --layer 2`, `--layer next` and `--layer prev`,
+  e.g. from a compositor bind.
+- **Hold Layer** keeps one layer until you release it, whatever Smart Layers' rules say: on the
+  Smart Layers page, in the tray menu, or with `--hold-layer`, `--toggle-hold` and
+  `--release-layer`.
+- **Smart Layers rules by workspace and keyboard layout** (Hyprland): e.g. workspace 3 → layer 2
+  whatever app has focus, or another layer while the Danish layout is selected.
+- **Presses per Day** on the Heatmap and Insights pages: a bar for each of the last 7 days, or
+  with All Time up to 90 days, for the chosen layer and app.
+
 ## 3.0.0 (2026-12-11)
 
 ### Added

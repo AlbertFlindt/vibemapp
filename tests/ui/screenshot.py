@@ -82,7 +82,13 @@ def main() -> int:
                         help="Test Keys with these key indices pressed; a key given twice chatters")
     parser.add_argument("--search", default="")
     parser.add_argument("--pick")
-    parser.add_argument("--kind", choices=["app", "steam-any", "pattern"])
+    parser.add_argument("--kind", choices=["app", "steam-any", "pattern", "workspace",
+                                           "keyboard-layout"])
+    parser.add_argument("--period", choices=["today", "week", "all"],
+                        help="period on the Heatmap or Insights page")
+    parser.add_argument("--desktop-rules", action="store_true",
+                        help="add a workspace and a keyboard layout rule; workspace 3 is active")
+    parser.add_argument("--hold", type=int, metavar="LAYER", help="hold a layer")
     parser.add_argument("--focus", default="firefox|Lo-fi beats — YouTube — Mozilla Firefox",
                         help="class|title of the simulated focused window")
     parser.add_argument("--heatmap-app", help="app key to select on the Heatmap or Insights page")
@@ -172,6 +178,17 @@ def main() -> int:
                 page.app_dropdown.set_selected(keys.index(args.heatmap_app) + 1)
             else:
                 print(f"heatmap app {args.heatmap_app!r} not in {keys}")
+        if args.period:
+            page = win.insights_page if args.page == "insights" else win.heatmap_page
+            page.period_group.set_active_name(args.period)
+        if args.desktop_rules:
+            from vibemapp.models import AppRule, RuleMatch
+            svc.simulate_desktop_state(workspace="3")
+            svc.set_rules([AppRule("3", "Workspace 3", 2, match=RuleMatch.WORKSPACE),
+                           AppRule("Danish", "Danish", 1, match=RuleMatch.KEYBOARD_LAYOUT),
+                           *svc.get_rules()])
+        if args.hold is not None:
+            svc.hold_layer(args.hold)
         mock = hasattr(svc, "simulate_focus")
         if mock:
             svc.simulate_focus(*args.focus.split("|", 1))
@@ -193,7 +210,9 @@ def main() -> int:
             dlg = win.get_visible_dialog()
             if args.kind:
                 row = {"app": dlg.kind_app_row, "steam-any": dlg.kind_steam_any_row,
-                       "pattern": dlg.kind_pattern_row}[args.kind]
+                       "pattern": dlg.kind_pattern_row,
+                       "workspace": dlg.kind_workspace_row,
+                       "keyboard-layout": dlg.kind_keyboard_layout_row}[args.kind]
                 dlg.on_kind_activated(row)
             if args.search:
                 dlg.search_entry.set_text(args.search)
